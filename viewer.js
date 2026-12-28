@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=b133b529';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=6fe0480a';
 
 const $=id=>document.getElementById(id),stage=$('stage');
 // Size M, millimetres. Origin is the bottom bracket, +x forward, +y up, +z the rider's right.
@@ -86,19 +86,21 @@ const TAPES={black:['黑','#48484b'],white:['白','#d8d7d3'],grey:['灰','#7d7f8
 let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'{}');for(const k in BASE)if(typeof o[k]===typeof BASE[k])cfg[k]=o[k];if(!Object.hasOwn(PRODS,cfg.prod)||!PAINTS[cfg.main]||!PAINTS[cfg.second]||!PAINTS[cfg.logo]||!TYPES[cfg.type]||!SADDLES[cfg.saddle]||![33,36].includes(cfg.cas)||!GRADES[cfg.grade])cfg={...BASE}}catch{}
 
 // ---- logos: each file keeps its own shape and is scaled to fit. The custom templates let the buyer pick the logo colour, so there the file is filled with that colour.
-const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','後下叉兩側、上管前段'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
-// Official files shown by default, as SVG text by slot. Add propel and cadex to logos.json when they arrive.
-const files=fetch('./logos.json?v=b133b529').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','上管前段，白晝流星和自選配色還有後下叉兩側'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
+// Official files shown by default, as SVG text by slot. PROPEL is the outlined word from Giant Taiwan's 2026 bike flyer (PDF), only turned upright. Add cadex to logos.json when it arrives.
+// The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
+const files=fetch('./logos.json?v=6fe0480a').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
 const note=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
- for(const m of list){const[,slot,n]=m.name.split('_'),im=img[k],hide=(slot==='fork'&&cfg.type!==2||slot==='forklow'&&prod()!=='miami')||slot.startsWith('fork')&&!im||slot.startsWith('cadex')&&(slot!=='cadex'+cfg.rim||cfg.grade==='PRO');m.visible=!hide&&(!!im||open);if(!m.visible)continue;
+ for(const m of list){const[,slot,n]=m.name.split('_'),im=img[k],hide=(slot==='fork'&&cfg.type!==2||slot==='forklow'&&prod()!=='miami')||slot.startsWith('fork')&&!im||slot==='propel'&&+n<2&&!cfg.type&&(cfg.grade==='PRO'||prod()!=='day')||slot.startsWith('cadex')&&(slot!=='cadex'+cfg.rim||cfg.grade==='PRO');m.visible=!hide&&(!!im||open);if(!m.visible)continue;
  const[aw,ah]=m.userData.size,W=aw>150?2048:1024,H=Math.round(W*ah/aw),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
  // TYPE 2 changes colour part way up the down tube, so the name is smaller there and sits below the border.
  const low=slot==='giant'&&cfg.type===2,w0=low?W*.76:W,x0=low&&n==='1'?W-w0:0,own=cfg.type>0&&k!=='cadex',p=PAINTS[cfg.logo],silver=!cfg.type&&(cfg.grade==='PRO'||prod()==='silver')&&k!=='cadex',white=prod()==='miami'&&k!=='cadex';
  if(im){const iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(w0*.96/iw,H*.9/ih);x.drawImage(im,x0+(w0-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);
   if(own){x.globalCompositeOperation='source-in';let f=p.c;if(p.kind>1&&p.kind<4){f=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)f.addColorStop(i/8,i%2?p.c2:p.c)}x.fillStyle=f;x.fillRect(0,0,W,H)}
   if(white){x.globalCompositeOperation='source-in';x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}
+  if(k==='propel'&&!own&&!silver&&!white){x.globalCompositeOperation='source-in';x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
   if(silver){x.globalCompositeOperation='source-in';const f=x.createLinearGradient(0,0,0,H);[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]].forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}}
  else{const w=Math.max(4,H*.05);x.fillStyle='rgba(0,80,252,.2)';x.fillRect(0,0,W,H);x.strokeStyle='#0050fc';x.lineWidth=w;x.setLineDash([w*5,w*3]);x.strokeRect(w/2,w/2,W-w,H-w)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();m.material.map?.dispose();m.material.map=t;
@@ -217,7 +219,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json?v=b133b529';
+const url='./bike.json?v=6fe0480a';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');

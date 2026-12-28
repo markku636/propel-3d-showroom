@@ -35,7 +35,7 @@
 - `viewer.js`：3D 畫面、客製步驟和價格小計
 - `paint.js`：色卡、版型和塗裝紋理
 - `bike.json`：3D 模型
-- `logos.json`：商標檔
+- `logos.json`：商標檔。GIANT 字樣和車頭標誌來自捷安特官網，PROPEL 來自捷安特台灣官網 2026 車款單張的向量字樣，形狀都沒有改。輪框的 CADEX 字樣還沒有官方檔，先空著
 - `vendor/`：three.js 和 meshoptimizer 的解碼器，MIT 授權，見 `vendor/LICENSE.txt`
 
 要更新網站，把改好的檔案推到 `main`，GitHub Pages 會自動更新。
