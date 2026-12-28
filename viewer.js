@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=b133b529';
 
 const $=id=>document.getElementById(id),stage=$('stage');
 // Size M, millimetres. Origin is the bottom bracket, +x forward, +y up, +z the rider's right.
@@ -73,7 +73,7 @@ function place(){if(!dimsOn)return;const s=Math.abs(q.copy(cam.position).sub(ctl
 $('dims').onclick=()=>{const on=dimsOn=!dimsOn;side=true;dims.visible=on;$('dims').setAttribute('aria-pressed',on);tags.forEach(t=>t.e.hidden=!on);if(on)go(1);draw()};
 
 // ---- the build: what the person has chosen so far, kept in this browser
-const BASE={grade:'SL',step:2,type:0,prod:'day',matte:0,main:'WT-001',second:'BU-003',logo:'BU-002',rim:50,crank:170,stem:100,bar:400,cas:36,saddle:'amp',tape:'black'};
+const BASE={grade:'SL',step:2,type:0,prod:'day',matte:0,main:'WT-001',second:'BU-003',logo:'BU-002',rim:50,crank:170,stem:100,bar:400,cas:36,saddle:'amp',tape:'black',cage:0};
 // The two grades, from the spec tables on Giant Taiwan's site: Propel Advanced SL 1 Force and Propel Advanced Pro 0-AXS, size M
 const GRADES={SL:{name:'Advanced SL',bike:'Propel Advanced SL 1 Force',post:'一體式座桿',color:'白晝流星',price:258000,stock:{crank:170,cas:36,rim:50,bar:400,stem:100,saddle:'amp'},rings:'46/33T',wheel:'CADEX Ultra 50'},
  PRO:{name:'Advanced Pro',bike:'Propel Advanced Pro 0-AXS',post:'Vector 複合材料座桿',color:'黑',price:188000,stock:{crank:170,cas:33,rim:50,bar:400,stem:100,saddle:'sl'},rings:'48/35T',wheel:'Giant SLR 0 50'}};
@@ -88,7 +88,7 @@ let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'
 // ---- logos: each file keeps its own shape and is scaled to fit. The custom templates let the buyer pick the logo colour, so there the file is filled with that colour.
 const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','後下叉兩側、上管前段'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
 // Official files shown by default, as SVG text by slot. Add propel and cadex to logos.json when they arrive.
-const files=fetch('./logos.json').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const files=fetch('./logos.json?v=b133b529').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
 const note=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
@@ -126,7 +126,7 @@ function applyPaint(){foil.value=cfg.type||cfg.grade==='PRO'||prod()!=='day'?0:1
  U.uKind.value.set(own?a.kind:cfg.grade==='PRO'?1:0,b.kind);U.uType.value=cfg.type;const mt=own&&cfg.matte;U.uMatte.value=mt?1:0;for(const m of coats){m.clearcoat=mt?0:1}LOGOS.forEach(l=>paint(l[0]));draw()}
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function applyParts(){for(const[n,m]of Object.entries(parts)){const[k,v]=n.split('_');const pro=cfg.grade==='PRO',rings=pro?48:46;if(k==='rim')m.visible=+v===cfg.rim;if(k==='spoke'||k==='nip')m.visible=v===cfg.rim+''||v===(cfg.rim===50&&!pro?'c50':'s'+cfg.rim);
-  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings')m.visible=+v===rings;if(k==='fd'||k==='fdm'){const at=m.userData.at??=m.position.clone();m.position.copy(at);if(pro){m.position.x-=1.15;m.position.y+=3.88}}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
+  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings')m.visible=+v===rings;if(k==='fd'||k==='fdm'){const at=m.userData.at??=m.position.clone();m.position.copy(at);if(pro){m.position.x-=1.15;m.position.y+=3.88}}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='cage'||k==='cagem')m.visible=cfg.cage===1;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
  // The bar and stem are one moulded part, so a longer stem slides everything ahead of the steerer and a narrower bar moves both ends in.
  const dx=cfg.stem-100,dz=(cfg.bar-400)/2;for(const m of cockpit){const p=m.geometry.attributes.position,b=m.userData.base;for(let i=0;i<b.length;i+=3){const x=b[i],z=b[i+2],a=Math.abs(z);p.array[i]=x+dx*Math.max(ss(393,447,x),ss(28,62,a));p.array[i+2]=z+Math.sign(z)*dz*ss(40,130,a)}p.needsUpdate=true}
  if(parts.ck_tape)parts.ck_tape.material.color.set(TAPES[cfg.tape][1]);paint('cadex');renderer.shadowMap.needsUpdate=true;draw()}
@@ -151,11 +151,11 @@ const HTML=[
    GROUPS.map(([g,x,f])=>`<h4>${g}${x?`<span>${x}</span>`:''}</h4><div class="chips" role="group" aria-label="${g}">${Object.values(PAINTS).filter(f).map(q=>{const b=blocked(q,target);return`<button type="button" data-set="${target}" data-v="${q.id}" aria-pressed="${q.id===p.id}" ${b?`disabled title="${b}"`:''}><i style="background:${chip(q)}"></i>${q.name}</button>`}).join('')}</div>`).join('')+
    `<p>色名、色號和加價（新台幣）照官網色卡，螢幕上的顏色是從色卡圖取的近似色。官網最後一步的小標色（黑、白、銀）要有官方小標檔才能放，這裡先沒做。</p>`}return h},
  ()=>`<h3>大齒盤，腿長</h3>`+seg('crank',[[165,'165 mm'],[170,'170 mm','M 號原配']],cfg.crank)+`<p>這個等級的大盤齒數是 ${G_().rings}。</p>`+`<h3>飛輪，齒比</h3>`+seg('cas',cfg.grade==='PRO'?[[33,'10-33T','原配'],[36,'10-36T','Pro 1-AXS 的規格']]:[[36,'10-36T','原配'],[33,'10-33T','SL 0 RED 的規格']],cfg.cas)+`<h3>前後輪組，框高</h3>`+seg('rim',[[50,'50 mm',G_().wheel+'，原配'],[40,'40 mm','例：SLR 0 40']],cfg.rim)+`<h3>車把手，寬度</h3>`+seg('bar',[[380,'380 mm'],[400,'400 mm','M 號原配']],cfg.bar)+`<h3>車手豎桿，長度 mm</h3>`+seg('stem',[[80,'80'],[90,'90'],[100,'100','原配'],[110,'110']],cfg.stem)+`<h3>坐墊，款式</h3>`+seg('saddle',Object.entries(SADDLES).map(([k,s])=>[k,s[0],[s[4],k===STOCK().saddle?'原配':''].filter(Boolean).join('，')]),cfg.saddle,2)+`<p>座弓材質：${SADDLES[cfg.saddle][3]}。${cfg.saddle==='asl'||cfg.saddle==='app'?'Approach SL 和 Approach 外型相同，差在座弓材質。':'座弓材質跟著款式，不能另外選。'}</p>`+
-  `<h3>把手帶顏色<span class="own">原型選項，官網客製頁沒有</span></h3><div class="chips tape" role="group" aria-label="把手帶顏色">${Object.entries(TAPES).map(([k,t])=>`<button type="button" data-set="tape" data-v="${k}" aria-pressed="${k===cfg.tape}"><i style="background:${t[1]}"></i>${t[0]}</button>`).join('')}</div>`+
+  `<h3>把手帶顏色<span class="own">原型選項，官網客製頁沒有</span></h3><div class="chips tape" role="group" aria-label="把手帶顏色">${Object.entries(TAPES).map(([k,t])=>`<button type="button" data-set="tape" data-v="${k}" aria-pressed="${k===cfg.tape}"><i style="background:${t[1]}"></i>${t[0]}</button>`).join('')}</div>`+`<h3>水壺架<span class="own">原型選項，官網客製頁沒有</span></h3>`+seg('cage',[[0,'不裝'],[1,'裝兩個','照 SL 0 RED 照片做']],cfg.cage)+
   `<p>官網客製頁列了這六大零件，但沒有寫每項有哪些可選。這裡的選項取自 2027 Propel 的官網規格表和零件頁，哪些真的開放客製、能不能互搭，要由門市確認。11-34T 是 Shimano 車款的規格，這台是 SRAM，所以沒放。官網原配附功率計，這裡沒有另外做選項。</p>`,
  ()=>{const l=lines();return`<h3>價格小計</h3><div id="quote">${quoteHTML()}</div>${priceHTML()}<p>塗裝加價是 2026 年 12 月 25 日、整車價是 12 月 26 日、SL 0 RED 整車價是 12 月 28 日官網上的金額。這是試算，不是報價。</p><h3>配置清單</h3><dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p>最後的價格、尺寸和零件搭配，由客製化門市確認並簽工單。</p><div class="acts"><button type="button" id="copy" class="main">複製配置清單</button><button type="button" id="reset">重設</button></div><textarea id="text" readonly rows="6" hidden aria-label="配置清單"></textarea><p><a href="https://www.giant-bicycles.com/tw/custom-bike" target="_blank" rel="noopener">官網客製化頁和服務門市</a></p>`}];
 function lines(){const own=cfg.type>0,r=[['車款','Propel'],['等級',G_().name+'，M 號'],['座桿',G_().post],['版型',own?TYPES[cfg.type][0]:'量產色，'+prodName()]];if(own){r.push(['表面處理',cfg.matte?'消光':'亮光']);for(const[k,,t]of slots())r.push([t,nameOf(cfg[k])])}
- r.push(['大齒盤',`${G_().rings}，腿長 ${cfg.crank} mm`],['飛輪齒比',`10-${cfg.cas}T`],['輪組框高',cfg.rim+' mm'],['把手寬度',cfg.bar+' mm'],['豎桿長度',cfg.stem+' mm'],['坐墊',SADDLES[cfg.saddle][0]],...(cfg.saddle==='amp'?[]:[['座弓材質',SADDLES[cfg.saddle][3]]]),['把手帶（原型選項）',TAPES[cfg.tape][0]]);return r}
+ r.push(['大齒盤',`${G_().rings}，腿長 ${cfg.crank} mm`],['飛輪齒比',`10-${cfg.cas}T`],['輪組框高',cfg.rim+' mm'],['把手寬度',cfg.bar+' mm'],['豎桿長度',cfg.stem+' mm'],['坐墊',SADDLES[cfg.saddle][0]],...(cfg.saddle==='amp'?[]:[['座弓材質',SADDLES[cfg.saddle][3]]]),['把手帶（原型選項）',TAPES[cfg.tape][0]],['水壺架（原型選項）',cfg.cage?'裝兩個':'不裝']);return r}
 // ---- price subtotal. Bike price and paint surcharges are the ones Giant Taiwan's site shows (paint read 2026-12-25, bikes 2026-12-26).
 // The site says a part costs the difference between suggested retail prices but lists none, so parts start from WEB below and can be typed over.
 const RED=358000,GRADIENT=3000,bikeKey=()=>cfg.grade==='PRO'?'bikePRO':'bike',bikeP=()=>price[bikeKey()]??G_().price;
@@ -217,7 +217,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json';
+const url='./bike.json?v=b133b529';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
