@@ -50,14 +50,18 @@ EP-010 靛洋玫瑰 cb3484 4`;
 export const PAINTS=Object.fromEntries(rows.split('\n').map(l=>{const[id,name,c,k,c2]=l.split(' ');return[id,{id,name,c:'#'+c,c2:'#'+(c2||c),kind:+k}]}));
 export const GROUPS=[['經典塗裝','',p=>p.kind<2],['手工亂紋系列','+3,000／色',p=>p.kind===2],['變色龍系列','+3,000／色',p=>p.kind===3],['電鍍系列','+6,000／色',p=>p.kind===4]];
 export const extra=p=>[0,0,3000,3000,6000][p.kind];
-export const TYPES=[['量產色','官網這款的「白晝流星」：珍珠白車架，GIANT 字樣是會變色的彩虹光澤。選 TYPE 1 到 3 就能自己配色。'],['TYPE 1','全車一個顏色，再配商標顏色。'],['TYPE 2','車身主色，加上前後截色。電鍍系列不能用在這個版型。'],['TYPE 3','車身主色，往車頭和車尾漸層成第二個顏色。']];
+// Factory colours of the Advanced SL grade: name, bike, note, swatch
+export const PRODS={day:['白晝流星','Advanced SL 1 Force','官網「白晝流星」：珍珠白車架，GIANT 字樣是會變色的彩虹光澤。','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)'],
+ miami:['邁阿密霓彩','Advanced SL 0 RED','官網「邁阿密霓彩」：白色車架配粉紅、紫、藍漸層，上面有淺色的格紋和條紋。官網只有一張右側照，左側和正面是照右側推估的。','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)'],
+ silver:['銀／綠','Advanced SL 0 RED','官網「銀/綠」：車尾是銀色，往前漸層成湖水綠，綠色部分有不規則的碎片紋理。碎片是仿照片的隨機排法，每一片的位置和實車不同。','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)']};
+export const TYPES=[['量產色',''],['TYPE 1','全車一個顏色，再配商標顏色。'],['TYPE 2','車身主色，加上前後截色。電鍍系列不能用在這個版型。'],['TYPE 3','車身主色，往車頭和車尾漸層成第二個顏色。']];
 export const chip=p=>p.kind===2?[[12,30,9],[38,75,12],[62,25,10],[88,65,11],[20,88,7],[78,8,6]].map(([x,y,s])=>`radial-gradient(ellipse ${s*2}% ${s*1.5}% at ${x}% ${y}%,${p.c2} 40%,transparent 95%)`).join()+','+p.c:p.kind===3?`linear-gradient(135deg,${p.c},${p.c2})`:p.kind===4?`linear-gradient(180deg,color-mix(in srgb,${p.c},#fff 55%),${p.c} 42%,color-mix(in srgb,${p.c},#000 45%) 56%,${p.c})`:p.kind===1?`linear-gradient(180deg,color-mix(in srgb,${p.c},#fff 28%),${p.c} 60%)`:p.c;
 
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
-export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'paint'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'paint2'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=(modelMatrix*vec4(position,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vMm;uniform vec3 uA[4];uniform vec2 uKind;uniform float uType,uMatte;
+varying vec3 vMm;uniform vec3 uA[4];uniform vec2 uKind;uniform float uType,uMatte,uScheme;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return n3(p)*.5+n3(p*2.1+7.)*.28+n3(p*4.3+3.)*.15+n3(p*9.1)*.07;}
@@ -89,6 +93,57 @@ void coat(vec3 a,vec3 b,float k,vec3 p,float nv,out vec3 c,out float me,out floa
  else if(k>2.5){c=mix(b,a,smoothstep(.25,.92,nv));me=.55;ro=mix(.3,.48,uMatte);}
  else if(k>1.5){float n=fbm(p*vec3(.045,.03,.045)+fbm(p*.02)*3.);float v=smoothstep(.07,.0,abs(n-.5))*.85+smoothstep(.56,.66,n)*.6;c=mix(a,b,clamp(v,0.,1.));me=.15;ro=mix(.4,.6,uMatte);}
  else if(k>.5){float f=h3(floor(p*1.6));c=a*(.93+.22*f*f);me=.42;ro=mix(.34,.52,uMatte);}
-}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+}
+// ---- two factory colours of the 2027 Propel Advanced SL 0 RED. Zones are placed in bike millimetres, read off the side photos on Giant Taiwan's site.
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float sq(float x){float w=max(fwidth(x)*1.2,.02),f=abs(fract(x)-.5)*2.;return mix(smoothstep(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
+float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
+// Loose angular flakes: each has one crisp edge and fades out towards the other side.
+float flakes(vec2 q){float v=0.;for(int l=0;l<2;l++){float g=l==0?42.:30.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<.2)continue;
+ vec2 d=(o-k-vec2(.5)-vec2(t-.5,e-.6)*.8)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.x+=d.y*(t-.5)*.9;float hx=g*(.32+.25*t),hy=g*(.26+.24*e);
+ float w=.5+fwidth(d.x)*.7,m=smoothstep(w,-w,abs(d.x)-hx)*smoothstep(w,-w,abs(d.y)-hy);v=max(v,m*pow(clamp((d.y+hy)/(2.*hy),0.,1.),1.3)*(.7+.3*e));}}return v;}
+void silverTeal(vec3 p,out vec3 c,out float me,out float ro){float t=1.,f=1.;
+#if !FORK
+ if(p.x<-130.){t=p.y<130.?smoothstep(-232.,-172.,p.x):0.;f=smoothstep(-205.,-185.,p.x);}
+ else if(p.y>468.){t=smoothstep(82.,170.,p.x);f=smoothstep(180.,225.,p.x);}
+ else if(p.x<62.&&p.y>95.){t=1.-smoothstep(228.,305.,p.y);f=1.-smoothstep(100.,150.,p.y);}
+#endif
+ float k=flakes(vec2(p.x+p.z*.9,p.y+p.z*.3))*f*t;
+ vec3 teal=mix(lin(vec3(.19,.75,.735)),lin(vec3(.0,.585,.615)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
+ c=mix(silver,teal,t);me=mix(.42,.0,t);ro=mix(.36,.42,t);}
+vec3 neon(float m){vec3 b=lin(vec3(.18,.63,.90)),v=lin(vec3(.50,.36,.76)),k=lin(vec3(.865,.37,.575));return m<.5?mix(b,v,smoothstep(0.,1.,m*2.)):mix(v,k,smoothstep(0.,1.,m*2.-1.));}
+void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers the white, m = blue to pink, s = pale stripes on top
+ float col,w;
+#if FORK
+ a=1.-smoothstep(236.,300.,p.y);m=smoothstep(146.,196.,p.y);
+ w=p.x+(p.y-240.)*.42;col=floor(w/7.5);s=sq(p.y/9.5+mod(col,2.)*.5)*smoothstep(188.,204.,p.y)*(1.-smoothstep(252.,275.,p.y))*smoothstep(506.,513.,w)*.55;
+#else
+ float u=p.x*.6595+p.y*.7517,b=p.y*.6595-p.x*.7517;
+ if(p.x+.296*p.y<-26.&&(p.x<-130.?p.y<388.:false)){
+  if(p.y>92.&&p.x>-385.){a=1.-smoothstep(-262.,-196.,p.x);m=smoothstep(-326.,-286.,p.x);w=p.y*.735-p.x*.678;s=sq(w/6.+floor((p.x*.735+p.y*.678)/21.)*.37)*smoothstep(-292.,-270.,p.x)*(1.-smoothstep(-225.,-212.,p.x))*.5;}
+  else{a=1.-smoothstep(-296.,-236.,p.x);m=smoothstep(-376.,-336.,p.x);}
+ }else if(p.x<120.&&p.y>395.){
+  a=smoothstep(604.,540.,p.y)*smoothstep(428.,492.,p.y)*(1.-smoothstep(-20.,52.,p.x));m=1.;
+  w=p.x+(p.y-506.)*.55;float up=step(506.+p.x*.02,p.y);s=sq(w/11.+up*.5)*smoothstep(-70.,-60.,p.x)*(1.-smoothstep(30.,55.,p.x))*(1.-smoothstep(5.,8.,abs(p.y-506.-p.x*.03)))*.75;
+ }else if(p.x<72.&&p.y>98.&&b>42.){
+  float o=p.x+.296*p.y;a=(1.-smoothstep(-2.,24.,o))*(1.-smoothstep(268.,306.,p.y+o*.8))*smoothstep(98.,130.,p.y);m=0.;
+  float g=p.y+o*mix(.1,.9,smoothstep(200.,290.,p.y));col=floor((o+40.)/8.5);s=sq(g/12.+mod(col,2.)*.5)*smoothstep(172.,186.,p.y)*.6;
+ }else if(p.y>468.&&p.x<345.){a=smoothstep(280.,312.,p.x);m=0.;}
+ else{
+  // head tube: colour runs from blue behind to pink in front, and ends on a slanted line above the down tube
+  float line=p.y-(456.-(p.x-350.)*.34),d=p.x-.45*(p.y-430.);
+  float hd=smoothstep(-14.,12.,line),mh=smoothstep(368.,428.,d);
+  float ad=smoothstep(88.,126.,u)*(1.-smoothstep(500.,576.,u)),md=smoothstep(258.,352.,u);
+  a=mix(ad,1.,hd);m=mix(md,mh,hd);
+  float cx=p.x+(p.y-490.)*.02;float n=step(398.,cx)+step(422.-(470.-p.y)*.08,cx)+step(441.,cx);
+  float sl=mix(.62,.22,smoothstep(430.,545.,p.y));float hs=sq((p.y-sl*(p.x-385.))/15.5+n*.5)*smoothstep(358.,374.,p.x)*.62;
+  float cu=floor((u+b*.35)/27.),dir=mod(cu,2.);float ds=sq((u*mix(.75,.35,smoothstep(120.,260.,u))+b*(dir>.5?1.:-.55))/8.6+dir*.5)*smoothstep(108.,128.,u)*(1.-smoothstep(285.,325.,u))*.55;
+  float streak=smoothstep(.62,.8,n3(vec3(u*.012,b*.35,3.)))*smoothstep(300.,340.,u)*.28;
+  s=mix(max(ds,streak),hs,hd);
+ }
+#endif
+ vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
+ c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 {vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.),z=zone(vMm);vec3 c0,c1;float m0,m1,r0,r1;coat(uA[0],uA[1],uKind.x,vMm,nv,c0,m0,r0);coat(uA[2],uA[3],uKind.y,vMm,nv,c1,m1,r1);
-diffuseColor.rgb=mix(c0,c1,z);metalnessFactor=mix(m0,m1,z);roughnessFactor=mix(r0,r1,z);}`)};return mat}
+diffuseColor.rgb=mix(c0,c1,z);metalnessFactor=mix(m0,m1,z);roughnessFactor=mix(r0,r1,z);
+if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}
