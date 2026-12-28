@@ -153,32 +153,42 @@ const HTML=[
 function lines(){const own=cfg.type>0,r=[['車款','Propel'],['等級',G_().name+'，M 號'],['座桿',G_().post],['版型',own?TYPES[cfg.type][0]:'量產色，'+G_().color]];if(own){r.push(['表面處理',cfg.matte?'消光':'亮光']);for(const[k,,t]of slots())r.push([t,nameOf(cfg[k])])}
  r.push(['大齒盤',`${G_().rings}，腿長 ${cfg.crank} mm`],['飛輪齒比',`10-${cfg.cas}T`],['輪組框高',cfg.rim+' mm'],['把手寬度',cfg.bar+' mm'],['豎桿長度',cfg.stem+' mm'],['坐墊',SADDLES[cfg.saddle][0]],...(cfg.saddle==='amp'?[]:[['座弓材質',SADDLES[cfg.saddle][3]]]),['把手帶（原型選項）',TAPES[cfg.tape][0]]);return r}
 // ---- price subtotal. Bike price and paint surcharges are the ones Giant Taiwan's site shows (paint read 2026-12-25, bikes 2026-12-26).
-// The site says a part costs the difference between suggested retail prices, but lists no prices, so those are typed in here.
+// The site says a part costs the difference between suggested retail prices but lists none, so parts start from WEB below and can be typed over.
 const GRADIENT=3000,bikeKey=()=>cfg.grade==='PRO'?'bikePRO':'bike',bikeP=()=>price[bikeKey()]??G_().price;
 // The 50 mm wheelset is a different product in each grade, so its price is kept apart.
 const PK=(k,o)=>k==='rim'&&o===50&&cfg.grade==='PRO'?'rim:50PRO':k+':'+o;
 const PARTS=[['crank','大齒盤',[[165,'165 mm'],[170,'170 mm']]],['cas','飛輪',[[36,'10-36T'],[33,'10-33T']]],['rim','前後輪組',[[50,'50 mm'],[40,'40 mm']]],['bar','車把手',[[380,'380 mm'],[400,'400 mm']]],['stem','車手豎桿',[[80,'80 mm'],[90,'90 mm'],[100,'100 mm'],[110,'110 mm']]],['saddle','坐墊',Object.entries(SADDLES).map(([k,s])=>[k,s[0]])]];
+// Public stand-alone prices read 2026-12-28. Not Giant's custom-swap prices. [NT$, kind, where]. US list prices x 33.031 (Taipei close that day), rounded to NT$100.
+const RATE=33.031,us=(n,w)=>[Math.round(n*RATE/100)*100,'us',`${w} US$${n}`],each=(k,o,v)=>Object.fromEntries(o.map(x=>[k+':'+x,v]));
+const WEB={...each('crank',[165,170],us(865,'SRAM 官網')),...each('cas',[36,33],us(215,'SRAM 官網')),'rim:50':[95000,'tw','CADEX 台灣官網'],'rim:40':[55800,'shop','SLR 0 40，台灣網路店家'],
+ ...each('bar',[380,400],us(650,'捷安特美國官網')),...each('stem',[80,90,100,110],[0,'one','和把手一體，價格算在把手']),
+ 'saddle:amp':[10800,'tw','CADEX 台灣官網'],'saddle:slr':us(190,'捷安特美國官網'),'saddle:sl':us(90,'捷安特美國官網'),'saddle:asl':us(70,'捷安特美國官網'),'saddle:app':us(50,'捷安特美國官網')};
+// No Taiwan price was found for the SLR 0 50, but Giant Japan lists it and the SLR 0 40 at the same price, so the difference counts as 0.
+const SAME=new Set(['rim:40|rim:50PRO','rim:50PRO|rim:40']);
+const KIND={tw:'官方建議售價',shop:'店家售價，不是官方',one:''},P=k=>price[k]??WEB[k]?.[0];
+const srcOf=k=>price[k]!=null?'你填的價格':WEB[k]?(WEB[k][1]==='us'?WEB[k][2]+' 換算，約':[KIND[WEB[k][1]],WEB[k][2]].filter(Boolean).join('，')):k==='rim:50PRO'?'台灣售價沒查到。日本官網和 SLR 0 40 同價，價差先算 0':'';
+const SRC=[['CADEX Ultra 50','https://www.cadex-cycling.com/tw/cadex-ultra-50-disc-tubeless'],['CADEX AMP','https://www.cadex-cycling.com/tw/showcase/amp-saddle'],['Fleet SLR','https://www.giant-bicycles.com/us/fleet-slr'],['Fleet SL','https://www.giant-bicycles.com/us/fleet-sl-saddle'],['Approach SL','https://www.giant-bicycles.com/us/approach-sl-saddle'],['Approach','https://www.giant-bicycles.com/us/approach-saddle'],['Contact SLR 0 Aero 一體把','https://www.giant-bicycles.com/us/contact-slr-0-aero-integrated-handlebar-2026'],['Force E1 功率計大盤','https://www.sram.com/en/sram/models/fc-frc-p-e1'],['Force E1 飛輪','https://www.sram.com/en/sram/models/cs-xg-1270-e1'],['SLR 0 40 店家售價','https://biggo.com.tw/s/GIANT+SLR+0/'],['SLR 0 50 日本售價','https://www.giant-bicycles.com/jp/slr-50-0-wheelsystem-2026'],['SLR 0 40 日本售價','https://www.giant-bicycles.com/jp/slr-0-40-disc']];
 let price={};try{const o=JSON.parse(localStorage.getItem('bike-prices-1')||'{}');for(const k in o)if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<1e8)price[k]=o[k]}catch{}
 const digits=t=>{const s=t.normalize('NFKC').replace(/[^\d]/g,'').slice(0,8);return s?+s:null};
-function quote(){const rows=[[`整車 ${G_().name}，量產色售價`,bikeP()]],todo=[],cheap=[];
+function quote(){const rows=[[`整車 ${G_().name}，量產色售價`,bikeP()]],todo=[],cheap=[];let web=0;
  if(cfg.type){let any=0;for(const[k,,t]of slots()){const p=PAINTS[cfg[k]],e=extra(p);if(e){rows.push([`${t}：${p.name}`,e]);any=1}}if(cfg.type===3){rows.push(['漸層塗裝，先算 1 色',GRADIENT]);any=1}if(!any)rows.push(['塗裝：經典色',0])}else rows.push(['塗裝：量產色',0]);
- let same=0;for(const[k,n,opt]of PARTS){const c=cfg[k];if(c===STOCK()[k]){same++;continue}const a=price[PK(k,c)],b=price[PK(k,STOCK()[k])],name=`${n}：${opt.find(o=>o[0]===c)[1]}`;
-  if(a==null||b==null){todo.push(name);rows.push([name,null])}else{if(a<b)cheap.push(name);rows.push([name,Math.max(0,a-b)])}}
+ let same=0;for(const[k,n,opt]of PARTS){const c=cfg[k];if(c===STOCK()[k]){same++;continue}const ka=PK(k,c),kb=PK(k,STOCK()[k]),flat=SAME.has(ka+'|'+kb)&&price[ka]==null&&price[kb]==null,a=flat?0:P(ka),b=flat?0:P(kb),name=`${n}：${opt.find(o=>o[0]===c)[1]}`;
+  if(a==null||b==null){todo.push(name);rows.push([name,null])}else{if(price[ka]==null||price[kb]==null)web++;if(a<b)cheap.push(name);rows.push([name,Math.max(0,a-b)])}}
  if(same)rows.push([same===PARTS.length?'零件：全部原配':`零件：其他 ${same} 項原配`,0]);
- return{rows,todo,cheap,sum:rows.reduce((s,r)=>s+(r[1]||0),0)}}
+ return{rows,todo,cheap,web,sum:rows.reduce((s,r)=>s+(r[1]||0),0)}}
 const money=(n,i)=>n==null?'<em>還沒填價格</em>':i&&n?'+'+nt(n):nt(n);
-const short=q=>q.todo.length?`${q.todo.length} 項零件還沒算`:'塗裝和零件都算了';
+const short=q=>q.todo.length?`${q.todo.length} 項零件還沒算`:q.web?'零件用網路售價估算':'塗裝和零件都算了';
 const quoteHTML=()=>{const q=quote();return`<dl class="sum">${q.rows.map((r,i)=>`<dt>${r[0]}</dt><dd>${money(r[1],i)}</dd>`).join('')}<dt>小計</dt><dd>${nt(q.sum)}</dd></dl>`+
- (q.todo.length?`<p>小計還沒包含${q.todo.join('、')}。在下面填原配和這個選項的建議售價，就會算出價差。</p>`:'')+(q.cheap.length?`<p>${q.cheap.join('、')}比原配便宜，官網沒寫會不會退價差，所以先不扣。</p>`:'')+
+ (q.todo.length?`<p>小計還沒包含${q.todo.join('、')}。在下面填原配和這個選項的建議售價，就會算出價差。</p>`:'')+(q.web?`<p>零件價差是用 2026 年 12 月 28 日網路上查到的單買價相減，<b>不是捷安特的客製換件加價</b>。來源在下面，知道實際價格可以直接改。</p>`:'')+(q.cheap.length?`<p>${q.cheap.join('、')}比原配便宜，官網沒寫會不會退價差，所以先不扣。</p>`:'')+
  (cfg.type===3?`<p>官網寫漸層每色加 ${nt(GRADIENT)}，沒寫 TYPE 3 算幾色。這裡先算 1 色，算 2 色就再加 ${nt(GRADIENT)}。</p>`:'')+(cfg.type?`<p>官網沒寫換成 TYPE 版型本身要不要加價。特殊小標另加 ${nt(3000)}，這裡沒有這個選項，所以沒算。</p>`:'')};
-const priceHTML=()=>`<details id="prices"${pricesOpen?' open':''}><summary>填零件的建議售價</summary><p>官網寫零件只補建議售價的價差，但沒有列出金額。填好的價格只留在這個瀏覽器裡。</p>
+const priceHTML=()=>`<details id="prices"${pricesOpen?' open':''}><summary>零件單買價和來源</summary><p>官網寫零件只補建議售價的價差，但沒有列出零件金額。這裡先放 2026 年 12 月 28 日在網路上查到的單買價，門市的換件加價可能不同。你改的價格會蓋過去，只留在這個瀏覽器裡。</p>
  <div class="pr"><b>整車</b><label><span>量產色售價</span><input data-price="${bikeKey()}" inputmode="numeric" autocomplete="off" value="${(bikeP()).toLocaleString('en-US')}"></label></div>`+
- [...PARTS].sort((a,b)=>(cfg[b[0]]!==STOCK()[b[0]])-(cfg[a[0]]!==STOCK()[a[0]])).map(([k,n,opt])=>`<div class="pr"><b>${n}</b>${opt.map(([o,t])=>`<label><span>${t}${o===STOCK()[k]?'，原配':''}</span><input data-price="${PK(k,o)}" inputmode="numeric" autocomplete="off" placeholder="建議售價" value="${price[PK(k,o)]?.toLocaleString('en-US')??''}"></label>`).join('')}</div>`).join('')+`<button type="button" id="noprice">清掉填過的價格</button></details>`;
+ [...PARTS].sort((a,b)=>(cfg[b[0]]!==STOCK()[b[0]])-(cfg[a[0]]!==STOCK()[a[0]])).map(([k,n,opt])=>`<div class="pr"><b>${n}</b>${opt.map(([o,t])=>`<label><span>${t}${o===STOCK()[k]?'，原配':''}<small>${srcOf(PK(k,o))}</small></span><input data-price="${PK(k,o)}" inputmode="numeric" autocomplete="off" placeholder="沒查到" value="${P(PK(k,o))?.toLocaleString('en-US')??''}"></label>`).join('')}</div>`).join('')+`<div class="pr"><b>來源，2026 年 12 月 28 日查</b><p>美元以當天台北外匯收盤 1 美元兌新台幣 33.031 元換算，取到百元，沒有加台灣的稅和運費。</p><p class="src">${SRC.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></div><button type="button" id="noprice">改回查到的價格</button></details>`;
 let pricesOpen=false;
 function totals(){const q=quote();$('total').innerHTML=`<span>小計<small>${short(q)}</small></span><b>${nt(q.sum)}</b>`;const e=$('quote');if(e)e.innerHTML=quoteHTML()}
-$('config').addEventListener('input',e=>{const k=e.target.dataset?.price;if(!k)return;const n=digits(e.target.value);if(n==null)delete price[k];else price[k]=n;try{localStorage.setItem('bike-prices-1',JSON.stringify(price))}catch{}totals()});
-$('config').addEventListener('focusout',e=>{const k=e.target.dataset?.price;if(k)e.target.value=(k===bikeKey()?bikeP():price[k])?.toLocaleString('en-US')??''});
-const textOf=()=>{const q=quote();return['3D 雛形配置清單',...lines().map(r=>r.join('：')),'','價格小計（新台幣）',...q.rows.map((r,i)=>`${r[0]}  ${r[1]==null?'還沒填價格':(i&&r[1]?'+':'')+nt(r[1])}`),`小計  ${nt(q.sum)}${q.todo.length?`（${short(q)}）`:''}`,'這是試算，不是報價。價格與相容性由客製化門市確認'].join('\n')};
+$('config').addEventListener('input',e=>{const k=e.target.dataset?.price;if(!k)return;const n=digits(e.target.value);if(n==null)delete price[k];else price[k]=n;try{localStorage.setItem('bike-prices-1',JSON.stringify(price))}catch{}const m=e.target.parentNode.querySelector('small');if(m)m.textContent=srcOf(k);totals()});
+$('config').addEventListener('focusout',e=>{const k=e.target.dataset?.price;if(k)e.target.value=(k===bikeKey()?bikeP():P(k))?.toLocaleString('en-US')??''});
+const textOf=()=>{const q=quote();return['3D 雛形配置清單',...lines().map(r=>r.join('：')),'','價格小計（新台幣）',...q.rows.map((r,i)=>`${r[0]}  ${r[1]==null?'還沒填價格':(i&&r[1]?'+':'')+nt(r[1])}`),`小計  ${nt(q.sum)}${q.todo.length?`（${short(q)}）`:''}`,...(q.web?['零件價差用 2026 年 12 月 28 日網路上的單買價估算，不是捷安特的客製換件加價']:[]),'這是試算，不是報價。價格與相容性由客製化門市確認'].join('\n')};
 function ui(){$('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-step="${i}" aria-current="${i===cfg.step?'step':'false'}"><b>${i+1}</b>${s}</button>`).join('');$('body').innerHTML=HTML[cfg.step]();$('files').hidden=cfg.step!==2;$('back').hidden=cfg.step===0;$('next').hidden=cfg.step===4;if(cfg.step<4)$('next').textContent='下一步：'+STEPS[cfg.step+1];$('total').disabled=cfg.step===4;const pd=$('prices');if(pd)pd.ontoggle=()=>pricesOpen=pd.open;totals()}
 const keep=()=>{try{localStorage.setItem('bike-build-2',JSON.stringify(cfg))}catch{}};
 const LOOK={grade:10,crank:3,cas:7,rim:1,bar:4,stem:2,tape:2,saddle:6};let look='';   // the view moves to a part when it is first picked, then stays where the person leaves it
@@ -187,7 +197,7 @@ function set(k,v){if(!(k in cfg))return;if(k in LOOK){if(look!==k)go(LOOK[k]);lo
 function refresh(){const a=document.activeElement?.dataset,y=$('config').scrollTop;ui();$('config').scrollTop=y;if(a?.set)$('body').querySelector(`[data-set="${a.set}"][data-v="${a.v}"]`)?.focus({preventScroll:true});else if(a?.target)$('body').querySelector(`[data-target="${a.target}"]`)?.focus({preventScroll:true})}
 function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(getComputedStyle(stage).position==='sticky'&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
 $('config').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.step)step(+d.step);else if(d.target){target=d.target;refresh()}else if(d.set)set(d.set,d.v);
- else if(b.id==='total')step(4);else if(b.id==='noprice'){price={};try{localStorage.removeItem('bike-prices-1')}catch{}refresh();note('已清掉填過的價格。')}
+ else if(b.id==='total')step(4);else if(b.id==='noprice'){price={};try{localStorage.removeItem('bike-prices-1')}catch{}refresh();note('已改回查到的價格。')}
  else if(b.id==='next')step(cfg.step+1);else if(b.id==='back')step(cfg.step-1);
  else if(b.id==='reset'){const s=cfg.step;{const g=cfg.grade;Object.assign(cfg,BASE,GRADES[g].stock,{step:s,grade:g})}keep();applyPaint();applyParts();ui();note('已重設成預設的配色和零件。')}
  else if(b.id==='copy'){const t=textOf();try{await navigator.clipboard.writeText(t);note('已複製配置清單。')}catch{const x=$('text');x.value=t;x.hidden=false;x.focus();x.select();note('請長按或按 Ctrl+C 複製下方文字。')}}});
