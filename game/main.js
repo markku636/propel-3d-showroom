@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12290900';
 import {Race,LEVELS,EVEN,tell,prizes,close} from './physics.js?v=12291200';
-import {Peloton} from './riders.js?v=12290900';
+import {Peloton} from './riders.js?v=12291900';
 import {buildWorld} from './world.js?v=12290900';
-import {PRODS,BIKES} from './paint.js?v=12290900';
-import {Garage} from './garage.js?v=12290900';
+import {BIKES} from './paint.js?v=12291900';
+import {safe,read,nameOf} from './finish.js?v=12291900';
+import {Shop} from './shop.js?v=12291900';
+import {Garage} from './garage.js?v=12291900';
 import {Sound} from './audio.js?v=12290900';
 import {Extras} from './fx.js?v=12291200';
 import {Post} from './post.js?v=12290900';
@@ -19,7 +21,7 @@ const NAMES=['','阿嵐','小石','橘子','青山','晚風'];
 const outline=t=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<t.n;i++){a=Math.min(a,t.x[i]);b=Math.max(b,t.x[i]);c=Math.min(c,t.z[i]);d=Math.max(d,t.z[i])}const s=Math.min(54/(b-a),42/(d-c)),p=[];for(let i=0;i<t.n;i+=12)p.push(((t.x[i]-(a+b)/2)*s+29).toFixed(1)+' '+((t.z[i]-(c+d)/2)*s+23).toFixed(1));return`<svg viewBox="0 0 58 46" aria-hidden="true"><path d="M${p.join('L')}Z"/></svg>`};
 const touch=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');let tier=store.get('tier',null)??(touch?1:2);document.documentElement.classList.toggle('touch',touch);
 const OPEN=['mountain','coast','city'];           // circuits that can be ridden
-const pick={bike:'sl',track:'mountain',prod:'day',level:'mid',laps:2,mode:'race',dir:'a',light:'day',ride:'race',...store.get('pick',{})};if(!OPEN.includes(pick.track))pick.track='mountain';if(!BIKES[pick.bike])pick.bike='sl';if(!BIKES[pick.bike].prods.includes(pick.prod))pick.prod=BIKES[pick.bike].prods[0];if(!LEVELS[pick.level])pick.level='mid';if(!['race','trial'].includes(pick.mode))pick.mode='race';if(![1,2,3].includes(pick.laps))pick.laps=2;
+const pick={bike:'sl',track:'mountain',prod:'day',level:'mid',laps:2,mode:'race',dir:'a',light:'day',ride:'race',...store.get('pick',{})};if(!OPEN.includes(pick.track))pick.track='mountain';if(!BIKES[pick.bike])pick.bike='sl';pick.prod=safe(pick.prod,pick.bike);if(!LEVELS[pick.level])pick.level='mid';if(!['race','trial'].includes(pick.mode))pick.mode='race';if(![1,2,3].includes(pick.laps))pick.laps=2;
 const fmt=(t,d=1)=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+s.toFixed(d).padStart(3+d,'0')};
 const lapText=t=>Number.isFinite(t)?fmt(t,2):'–';   // a lap that was not ridden from the line has no time
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),angle=(a,b,t)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*t};
@@ -35,7 +37,7 @@ function size(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(quality)
  if(mode==='garage'){const g=garageFree();cam.setViewOffset(w,h,0,Math.round(h/2-(g.top+g.h/2)),w,h)}else if(mode==='menu'&&r.width){const tall=r.top>10;tall?cam.setViewOffset(w,h,0,Math.round((h-r.top)/2),w,h):cam.setViewOffset(w,h,-Math.round(r.right/2),0,w,h)}else if(mode==='result'||mode==='pause'){const b=$(mode==='pause'?'pause':'res').firstElementChild.getBoundingClientRect(),tall=b.width>w*.8;resFree=tall?Math.max(.2,b.top/h):1;tall?cam.setViewOffset(w,h,0,Math.round((h-b.top)/2),w,h):cam.setViewOffset(w,h,b.left<w-b.right?-Math.round(b.right/2):Math.round((w-b.left)/2),0,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
 addEventListener('resize',size);const setPixels=()=>{quality=top_=pixels();size()};
 // the part of the screen the choosing screen leaves for the bike
-function garageFree(){const H=innerHeight,p=$('g-panel').getBoundingClientRect(),v=$('g-views').getBoundingClientRect(),t=innerWidth<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=innerWidth<=560?v.top:p.top;return{top:t,h:Math.max(80,b-t),w:innerWidth,H}}
+function garageFree(){const H=innerHeight,W=innerWidth,p=$(shop.on?'shop':'g-panel').getBoundingClientRect(),side=shop.on&&p.left>1,v=$('g-views').getBoundingClientRect(),t=W<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=W<=560?v.top:side?H-t:p.top;return{top:t,h:Math.max(80,b-t),x:0,w:side?p.left:W,H,W}}
 async function getJSON(url,onto){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!onto)return r.json();const rd=r.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onto(n)}return JSON.parse(await new Blob(parts).text())}
 let wanting=0,folk=null;
 async function setTrack(k){const my=++wanting;$('r-light').hidden=k==='city'||tour();$('go').disabled=true;$('go').textContent='正在鋪路';await new Promise(r=>setTimeout(r,30));const w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${k}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',people:await folk});if(my!==wanting){w.dispose();return}
@@ -52,16 +54,16 @@ const gear={kg:70,ftp:150,slope:false,feel:50,share:true,...store.get('trainer',
 const even=()=>({kg:70,keys:true});   // on the keys, but by the same laws as someone on a trainer
 let duel=null,named=[];const called=r=>r.player?'你':named[r.name]||NAMES[r.name];
 const trial=()=>pick.mode==='trial',back=()=>pick.dir==='b',tapeKey=()=>`tape-${pick.track}${back()?'-b':''}-${pick.laps}${byPower()}`;
-function newRace(){const D=duel,others=D?D.field.length-1:trial()?0:5;race=new Race(pick.track,{laps:pick.laps,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:trial()?11:Date.now()%1e6,ride:BIKES[pick.bike].ride,human:human()||(D?.field.some(p=>p.watt)?even():null),slot:D?D.slot:null,group:D?.set.ride==='group'});race.n=D?D.n:0;$('power').hidden=pedals();$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:[];fx?.sprint(D?race.track:null);fx?.names(D?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=trial()?new Tape():null;rival=trial()?Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());fx?.clear();showLap()}
+function newRace(){const D=duel,others=D?D.field.length-1:trial()?0:5;race=new Race(pick.track,{laps:pick.laps,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:trial()?11:Date.now()%1e6,ride:BIKES[pick.bike].ride,human:human()||(D?.field.some(p=>p.watt)?even():null),slot:D?D.slot:null,group:D?.set.ride==='group'});race.n=D?D.n:0;$('power').hidden=pedals();$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:[];fx?.sprint(D?race.track:null);fx?.names(D?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=trial()?new Tape():null;rival=trial()?Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());{const l=D?D.field.filter((_,i)=>i!==D.slot):[];for(let i=0;i<5;i++)peloton?.dress(i,l[i]?.look)}fx?.clear();showLap()}
 
 // ---- menu
 const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerHTML=items.map(([v,t,s,sw,off])=>`<button type="button" data-v="${v}" ${off?'disabled':''} ${sw&&key==='prod'?`aria-label="${t}" title="${t}"`:''}>${sw?(key==='prod'?`<i style="background:${sw}"></i>`:sw+`<b>${t}</b>`):t}${s?`<small>${s}</small>`:''}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(pick_[key]))};mark();if(pick_===pick)marks.push(mark);
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=key==='laps'?+b.dataset.v:b.dataset.v;if(String(pick_[key])===String(v))return;pick_[key]=v;mark();if(pick_===pick){store.set('pick',pick);best();room.change(pick);room.tellMe({look:lookCode()})}cb?.(v)}};
 seg('o-track',Object.entries(TRACKS).map(([k,t])=>{const T=new Track(k);return[k,t.name,(T.L/1000).toFixed(1)+' 公里',outline(T)]}),'track',k=>setTrack(k).catch(fail));
 const BAR=['極速','加速','過彎','體力恢復'];
-function bikeInfo(){const b=BIKES[pick.bike];$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${b.bars[i]}%"></i></dd>`).join('');seg('o-prod',b.prods.map(k=>[k,PRODS[k][0],'',PRODS[k][1]]),'prod',repaint);$('g-paint').textContent=PRODS[pick.prod][0]}
-const repaint=()=>{$('g-paint').textContent=PRODS[pick.prod][0];peloton?.paint(pick.prod);garage?.paint(pick.prod)};
-let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;const l=BIKES[pick.bike].prods,o=store.get('prod-'+pick.bike,'');pick.prod=l.includes(o)?o:l[0];store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
+function bikeInfo(){const b=BIKES[pick.bike];$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${b.bars[i]}%"></i></dd>`).join('');shop.show()}
+const repaint=(live=false)=>{peloton?.paint(pick.prod);if(garage){garage.live=live;garage.paint(pick.prod)}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint);
+let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
 {const el=$('o-tier');el.innerHTML=['低','中','高'].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
 seg('o-mode',[['race','一場比賽'],['tour','三站賽'],['trial','計時']],'mode',()=>{leg=0;sums.fill(0);if(tour()&&(pick.track!=='mountain'||pick.light==='dusk')){pick.track='mountain';store.set('pick',pick);setTrack('mountain').catch(fail)}else if(!tour()&&world&&pick.track==='mountain'&&pick.light==='dusk')setTrack('mountain').catch(fail);else world&&newRace();stages()});
@@ -78,7 +80,7 @@ function open(m){if(m==='garage')lend(false);mode=m;$('menu').hidden=m!=='menu';
 let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:reduce)').matches){f();return}clearTimeout(veilT);$('veil').classList.add('on');veilT=setTimeout(()=>{f();requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').classList.remove('on')))},290)}
 function start(){if(duel){if(mode==='result')toMenu();return}if(room.in){roomOpen();return}if(!world||mode==='load')return;if(trainer.state==='lost'){say('訓練台還沒連回來，請等一下',2500);return}sound.wake();newRace();open('race');race.start();say();if(trial()&&!rival)say('先留下一次成績，下次就能和自己的影子比',5200);if(tour())say(`第 ${leg+1} 站，${TRACKS[race.key].name}`,3200);$('view').focus({preventScroll:true})}
 function toMenu(){if(duel){quit();return}if(tour()&&(race.key!=='mountain'||leg)){leg=0;sums.fill(0);if(race.key!=='mountain'){pick.track='mountain';setTrack('mountain').then(stages).catch(fail)}}newRace();open('menu')}
-$('go').onclick=()=>{sound.wake();if(room.in){roomOpen();return}if(tour()){leg=0;sums.fill(0)}via(start)};$('next').onclick=()=>via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
+$('go').onclick=()=>{sound.wake();if(room.in){roomOpen();return}if(tour()){leg=0;sums.fill(0)}via(start)};$('next').onclick=()=>shop.on?shop.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
 const markView=n=>{for(const b of $('g-views').children)b.setAttribute('aria-pressed',b.dataset.view===n)};markView();$('g-views').onclick=e=>{const v=e.target.closest('button')?.dataset.view;if(v){garage.view(v);markView(v)}};
 $('p-on').onclick=()=>{if(pedals()&&!trainer.on&&!duel){gearOpen();return}open('race');$('view').focus()};$('p-re').onclick=$('r-st').onclick=start;$('r-re').onclick=()=>{if(!tour())return start();if(leg===2)return stage(0).catch(fail);for(const r of race.riders)sums[r.name]+=race.guess(r);stage(leg+1).catch(fail)};$('p-menu').onclick=$('r-menu').onclick=()=>via(toMenu);
 const VIEWN=['追車','近距離','車側','車前回看','第一人稱'];let cut=0;
@@ -145,7 +147,7 @@ const room=new Room({
  sprint(n,id,k,time){tell_.sprint(n,id,k,time)},fin(n,id,time,tally){tell_.fin(n,id,time,tally)},out(n,id){tell_.out(n,id)},
  away(n,id){const r=rider(n,id);if(r&&!r.out){r.away=1;if(mode==='race'&&!r.done)say(`${called(r)} 斷線了，位置先留著`,2500)}},
  in(n,id,who){if(!live(n))return;let r=rider(n,id);if(r){r.out=r.away=0;if(mode==='race')say(`${called(r)} 回來了`,2200);return}
-  if(race.riders.length>=6||seat(id)!==race.riders.length)return;r=race.add();r.name=named.length;named.push(who.name);if(who.watt&&!race.human){race.human=even()}prev.push(snap(r));fx.names(named.slice(1));peloton.show(race.riders.length-1);showLap();if(mode==='race')say(`${who.name} 加入了`,2500)}});
+  if(race.riders.length>=6||seat(id)!==race.riders.length)return;r=race.add();r.name=named.length;named.push(who.name);if(who.watt&&!race.human){race.human=even()}prev.push(snap(r));fx.names(named.slice(1));peloton.show(race.riders.length-1);peloton.dress(race.riders.length-2,who.look);showLap();if(mode==='race')say(`${who.name} 加入了`,2500)}});
 // news about the others that also counts when it is heard late
 const tell_={
  sprint(n,id,k,time){const r=rider(n,id);if(!r||k>=race.laps||time<least(k+.5))return;const place=race.cross(r,k,time);if(place===1&&race.sprints[k].length===1&&mode==='race'&&race.now-time<5)say(`${called(r)} 搶下衝刺點`,2200);if(mode==='result')result()},
@@ -164,7 +166,7 @@ function quit(){const n=duel.n;duel=null;tab.set('seat',null);room.back(n);newRa
 // a page that is reloaded finds its way back: the address holds the room, this tab the rest
 function remember(){const u=new URL(location.href),had=u.searchParams.get('room');if(room.in){tab.set('room',{code:room.code,n:room.n});if(had!==room.code){u.searchParams.set('room',room.code);history.replaceState(null,'',u)}}else if(room.state==='off'&&!room.error&&had&&tab.get('room')){tab.set('room',null);u.searchParams.delete('room');history.replaceState(null,'',u)}}
 function roomOpen(){roomShow();if(!$('room').open)$('room').showModal()}
-const lookCode=()=>pick.bike+':'+pick.prod,bikeText=c=>{const[b,p]=String(c||'').split(':');return Object.hasOwn(BIKES,b)?BIKES[b].name+(Object.hasOwn(PRODS,p)?'，'+PRODS[p][0]:''):''};
+const lookCode=()=>pick.prod,bikeText=c=>{const f=read(c);return f?BIKES[f.bike].name+'，'+nameOf(c):''};   // the paint code names the bike too
 function roomShow(){const on=room.in,wait=room.state==='wait',lost=room.state==='lost',host=room.host,P=room.players,S=room.set,building=!!duel&&!duel.at,here=P.filter(p=>!p.away).length,riding=P.filter(p=>p.busy).length,R=document.documentElement.classList;R.toggle('inroom',on);R.toggle('guest',on&&!host);if(on&&host&&pick.mode!=='race'){pick.mode='race';for(const m of marks)m();stages();if(world&&!duel)newRace()}
  put('b-room',on?`房間 ${room.code.toUpperCase()}，${P.length} 人`:'和朋友一起騎');if(!$('go').disabled)goText();$('m-out').hidden=on;$('m-in').hidden=!on;$('m-acts').hidden=!on&&!wait;$('m-go').hidden=!on||!host;$('m-edit').hidden=!on||!host||building;$('m-open').disabled=$('m-join').disabled=wait;$('m-err').hidden=!room.error;put('m-err',room.error);put('m-no',room.code);put('m-leave',wait?'取消':'離開房間');
  $('m-hop').hidden=!on||lost||building||!!duel||!room.roomy;$('m-go').disabled=here<2||building||lost;put('m-go',building?'準備中':here<2?'等朋友加入':riding?`重新開始（${here} 人）`:`開始（${here} 人）`);
@@ -261,3 +263,4 @@ async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tou
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
 window.__ride={scene,set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,set auto(f){auto=f},set view(v){view=v},pick,key};
+window.__ride.dress=(i,code)=>peloton?.dress(i,code);

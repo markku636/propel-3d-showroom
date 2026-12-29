@@ -1,6 +1,7 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=12290900';
+import {patch,ZONE} from './paint.js?v=12291900';
+import {read,colours,inks} from './finish.js?v=12291900';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -13,6 +14,7 @@ function half(g,side){const p=g.attributes.position,ix=g.index.array,o=[];for(le
 // one material for everything that is not frame paint: colour, metal and roughness come with the points, team colours with the rider
 const CLOTH=`
 varying vec3 vP,vIA,vIB;varying float vSkin,vCode;
+${ZONE}
 float ln(float w,float d){float a=max(fwidth(d),.001);return clamp((w-abs(d))/a+.5,0.,1.);}      // a line of half width w around d = 0
 float up(float d){float a=max(fwidth(d),.001);return clamp(d/a+.5,0.,1.);}
 float hv(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -35,7 +37,8 @@ void cloth(inout vec3 c,inout float me,inout float ro){vec3 p=vP,A=vIA,B=vIB,ski
  else if(k<7.5){if(p.y>-10.){c=vec3(.76,.76,.74);ro=.88;}else if(p.y>-88.){c=mix(vec3(.80,.80,.79),A*.9+.05,.0);float d1=length(vec2(p.x-44.,p.z)),d2=length(vec2(p.x-98.,p.z));c=mix(c,vec3(.03),max(up(13.5-d1)*up(p.y+30.),up(13.5-d2)*up(p.y+48.)));c=mix(c,B,ln(4.,p.x+6.+p.y*.25));vec2 g=fract(p.xz/11.)-.5;c=mix(c,vec3(.12),up(.20-length(g))*up(p.x-120.)*up(28.-z)*.8);}}
  else if(k<9.5){c=mix(skin*(1.+.10*(vn(p*.02)-.5)),A,up(216.-p.y));c=mix(c,B,ln(7.,p.y-203.));ro=mix(.50,.74,up(212.-p.y));c=mix(c,vec3(.022),up(p.y-592.));if(p.y>592.)ro=.7;}
  else if(k<10.5){float sk=max(max(up(627.-p.y)*up(z-197.),up(603.-p.y)),max(up(159.-z)*up(p.x-572.),up(p.x-625.)));c=mix(vec3(.022),skin*vec3(1.04,.94,.92),sk);c=mix(c,B,up(p.y-650.)*ln(5.,p.x-540.));ro=mix(.72,.5,sk);}
- else{float s=p.x*.6595+p.y*.7517;if(k>11.5)s=700.-p.y*1.15;c=mix(A,B,up(s-250.)*up(412.-s));c=mix(c,vec3(.02),ln(5.,s-250.)+ln(5.,s-412.));me=.1;ro=.34;}}
+ // frame of a simple bike: a band in the second colour, or that rider's own TYPE 2 or 3, which travels as 2 or 4 added to the red of the second colour
+ else{float ty=floor(B.r*.5+.01);B.r-=ty*2.;if(ty>.5)c=mix(A,B,zone(p,ty+1.,k>11.5,false));else{float s=p.x*.6595+p.y*.7517;if(k>11.5)s=700.-p.y*1.15;c=mix(A,B,up(s-250.)*up(412.-s));c=mix(c,vec3(.02),ln(5.,s-250.)+ln(5.,s-412.));}me=.1;ro=.34;}}
 #ifdef FOLD
 // height of folds, seams and ribs in mm
 float fr(vec3 q){float a=1.-abs(2.*vn(q)-1.);return a*a*a;}
@@ -77,7 +80,7 @@ void surface(inout vec3 c,inout float me,inout float ro){float k=floor(vCode+.5)
 // Riders and bikes write 0 into the alpha of the picture: the motion blur leaves them sharp
 const SHADE=[.10,.75,.25,.95,.45];   // skin shade of each rival, which also tells the shader whom it is drawing
 const FADE={blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor};
-function partMaterial(near,hd,fold){const m=hd?new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.2}):new THREE.MeshStandardMaterial();m.customProgramCacheKey=()=>'part5'+(near?'n':'')+(hd?'h':'')+(fold?'f':'');if(fold)m.defines={...m.defines,FOLD:1};if(near)Object.assign(m,FADE,{transparent:true});m.onBeforeCompile=s=>{s.uniforms.uSeen={value:near||[1,1,1,1,1]};
+function partMaterial(near,hd,fold){const m=hd?new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.2}):new THREE.MeshStandardMaterial();m.customProgramCacheKey=()=>'part6'+(near?'n':'')+(hd?'h':'')+(fold?'f':'');if(fold)m.defines={...m.defines,FOLD:1};if(near)Object.assign(m,FADE,{transparent:true});m.onBeforeCompile=s=>{s.uniforms.uSeen={value:near||[1,1,1,1,1]};
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aCol,iB;attribute vec4 iA;attribute float iK;attribute vec2 aMr,aTint;varying vec3 vCol,vP,vIA,vIB;varying vec2 vMr;varying float vSkin,vCode,vAo,vSeen;uniform float uSeen[5];').replace('#include <begin_vertex>','#include <begin_vertex>\nvCol=aCol*aCol;vMr=aMr;vP=position;vIA=iA.rgb;vIB=iB;vSkin=iA.a;vCode=aTint.x*25.5;vAo=aTint.y;vSeen=1.;'+(near?SHADE.map((v,i)=>`if(abs(iA.a-${v.toFixed(2)})<.02)vSeen=uSeen[${i}];`).join(''):'')+BENDP).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+BENDN);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCol;varying vec2 vMr;varying float vAo,vSeen;float gAo=1.;'+CLOTH).replace('#include <map_fragment>','if(vSeen<.05)discard;gAo=vAo;vec3 pc=vCol;float pMe=vMr.x,pRo=vMr.y;if(vCode>.5&&vCode<12.6)cloth(pc,pMe,pRo);diffuseColor.rgb=pc;').replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\n#ifdef FOLD\nif(vCode>.5&&vCode<10.6)normal=relief(normal);\n#endif').replace('#include <dithering_fragment>','gl_FragColor.a='+(near?'vSeen':'0.')+';').replace('#include <roughnessmap_fragment>','float roughnessFactor=pRo;').replace('#include <metalnessmap_fragment>','float metalnessFactor=pMe;').replace('#include <aomap_fragment>',AO);
  if(hd){s.uniforms.tM=SURF;s.vertexShader=s.vertexShader.replace('varying vec3 vCol,','varying vec3 vN;varying vec3 vCol,').replace('vCol=aCol*aCol;','vCol=aCol*aCol;vN=normal;');
@@ -87,7 +90,6 @@ export async function surfaces(j,renderer){const im=await createImageBitmap(new 
  const t=new THREE.DataArrayTexture(out,S,S,j.n);Object.assign(t,{wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy()),needsUpdate:true});SURF.value=t}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4();
 const AX=V(-Math.cos(73*Math.PI/180),Math.sin(73*Math.PI/180),0),HEAD=V(388,546,0);
-const JERSEY={prism:['#e9e8e4','#4b4289'],day:['#e6e3da','#26344f'],miami:['#c9607f','#5f9dbf'],silver:['#3f8f8b','#d9d9d2'],black:['#2b2d31','#d8d5cb']};
 const TEAMS=[['#a3473a','#e3ddcf','#8a3a30'],['#33506e','#dcdcd6','#2b4560'],['#c49a45','#26272a','#b08838'],['#4f6b52','#e4e0d2','#445e48'],['#6b5168','#d9c3a0','#5a4358']];
 const lin=c=>new THREE.Color(c);
 const LEG=[475,490],ARM=[325,300];
@@ -95,20 +97,25 @@ const LEG=[475,490],ARM=[325,300];
 // One bike of either grade, with the showroom's paint and word marks. Used by the player in the race and on the choosing screen.
 const SILVERY=[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]];
 export class Bike{
- constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U={uScheme:this.scheme};
+ constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U=this.own={uScheme:this.scheme,uA:{value:[0,1,2,3].map(()=>new THREE.Color())},uKind:{value:new THREE.Vector2()},uOwn:{value:new THREE.Vector3()}};
   const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U),pf=paint(false);
-  const pk=paint(true),not=o=>o.userData.not='tcr';not(add(geom(parts.coat),pf,'body'));not(add(geom(parts.coatf),pk,'steer'));add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro','tcr'])if(parts[g])for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}
+  const pk=paint(true);this.coats=[pf,pk];const not=o=>o.userData.not='tcr';not(add(geom(parts.coat),pf,'body'));not(add(geom(parts.coatf),pk,'steer'));add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro','tcr'])if(parts[g])for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}
   for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}
  foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform float uFoil;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 if(uFoil>.5){vec3 V=normalize(vViewPosition);float ft=1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7;if(uFoil>1.5){float q=sin(vMapUv.y*6.+vMapUv.x*9.+dot(normal,V)*5.+V.x*4.);diffuseColor.rgb=mix(mix(vec3(.050,.030,.23),vec3(.035,.085,.34),smoothstep(-.5,.6,q)),vec3(.24,.075,.29),smoothstep(.55,1.,-q));}else diffuseColor.rgb=band(ft);roughnessFactor=.32;metalnessFactor=.2;}`)}}
- // colours: same word mark treatment as the showroom, the shape of the official files is never touched
- async paint(prod){this.prod=prod;this.grade=prod==='black'?'pro':prod==='prism'?'tcr':'sl';this.scheme.value=['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
-  if(this.prod!==prod)return;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'||slot==='forklow'&&prod!=='miami'||slot==='propel'&&+n<2&&prod!=='day';if(m.userData.off)continue;
-   const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(W*.96/iw,H*.9/ih);x.drawImage(im,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
-   if(prod==='miami'){x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}else if(silver){const f=x.createLinearGradient(0,0,0,H);SILVERY.forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}else if(slot==='propel'){x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
-   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=silver?.45:0;m.material.needsUpdate=true}this.vis()}
+ // colours: same word mark treatment as the showroom, the shape of the official files is never touched. code = a factory colour or an own design, see finish.js
+ async paint(code){this.prod=code;const f=read(code)??read('day'),prod=f.prod,own=!prod,U=this.own;this.grade=f.bike;this.scheme.value=own?5:['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;
+  if(own){const l=inks(f);l.slice(0,2).forEach((p,i)=>{U.uA.value[i*2].set(p.c);U.uA.value[i*2+1].set(p.c2)});U.uKind.value.set(l[0].kind,l[1].kind);U.uOwn.value.set(f.type,f.matte?1:0,f.bike==='tcr'?1:0)}
+  for(const m of this.coats)m.clearcoat=f.matte?1e-4:1;   // never quite 0, which would build the shader anew
+  this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
+  if(this.prod!==code)return;const ink=own?inks(f)[2]:null;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'&&f.type!==2||slot==='forklow'&&prod!=='miami'||slot==='propel'&&+n<2&&!own&&prod!=='day';if(m.userData.off)continue;
+   // TYPE 2 changes colour part way up the down tube, so the name is smaller there and sits below the border; the TCR's shorter one already does
+   const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const w0=slot==='giant'&&f.type===2?W*.76:W,x0=n==='1'?W-w0:0,iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(w0*.96/iw,H*.9/ih);x.drawImage(im,x0+(w0-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
+   if(ink){let c=ink.c;if(ink.kind>1&&ink.kind<4){c=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)c.addColorStop(i/8,i%2?ink.c2:ink.c)}x.fillStyle=c;x.fillRect(0,0,W,H)}
+   else if(prod==='miami'){x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}else if(silver){const f=x.createLinearGradient(0,0,0,H);SILVERY.forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}else if(slot==='propel'){x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=ink?[0,.4,.1,.5,1][ink.kind]:silver?.45:0;m.material.roughness=ink?.kind===4?(f.matte?.36:.14):f.matte?.62:.42;m.material.needsUpdate=true}this.vis()}
  vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}}
  place(P){for(const m of this.all){m.matrix.copy(P[m.userData.on]);m.matrixWorldNeedsUpdate=true}}
 }
@@ -121,13 +128,18 @@ export class Peloton{
   const human=r=>[['torso',geom(r.torso)],['head',geom(r.head)],['leg',geom(r.leg),2],['shoe',geom(r.shoe),2],['arm',geom(r.arm),2],['handR',half(geom(r.hands),1)],['handL',half(geom(r.hands),-1)]];
   this.bike=new Bike(scene,B.hi,B.logo,logos);this.me=set(human(R.hi),[0],this.mat);
   // rivals: one team colour with a band across the frame, painted by the same shader as the cloth
-  const coat=(o,code)=>{const g=geom(o),n=o.n,t=new Uint8Array(n*2);for(let i=0;i<n;i++)t[i*2]=code;g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(n*3).fill(228),3,true));g.setAttribute('aMr',new THREE.BufferAttribute(new Uint8Array(n*2).fill(80),2,true));g.setAttribute('aTint',new THREE.BufferAttribute(t,2,true));return g};
+  const coat=(o,code)=>{const g=geom(o),n=o.n,t=new Uint8Array(n*2),was=g.attributes.aTint;for(let i=0;i<n;i++){t[i*2]=code;t[i*2+1]=was?was.array[i*2+1]:215}   // the second number is how open to the sky a point is; at 0 the frames were nearly black in the shade
+   g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(n*3).fill(228),3,true));g.setAttribute('aMr',new THREE.BufferAttribute(new Uint8Array(n*2).fill(80),2,true));g.setAttribute('aTint',new THREE.BufferAttribute(t,2,true));return g};
   if(N>0){const b={...B.lo,...B.lo.sl};this.others=set([['body',geom(b.body)],['steer',geom(b.steer)],['wf',geom(b.wf)],['wr',geom(b.wr)],['crank',geom(b.crank)],['coat',coat(b.coat,110),1,'body'],['coat2',coat(b.coat2,110),1,'body'],['coatf',coat(b.coatf,120),1,'steer'],...human(R.lo)],Array.from({length:N},(_,i)=>i+1),this.matFar);
-   const c=new THREE.Color();TEAMS.slice(0,N).forEach((t,i)=>{for(const k in this.others.mesh){const m=this.others.mesh[k],g=m.geometry,per=m.userData.per;for(let q=i*per;q<(i+1)*per;q++){c.set(k.startsWith('coat')?t[2]:t[0]);g.attributes.iA.setXYZW(q,c.r,c.g,c.b,SHADE[i]);c.set(t[1]);g.attributes.iB.setXYZ(q,c.r,c.g,c.b)}}})}
+   for(let i=0;i<N;i++)this.dress(i)}
   // a see-through rider for the time trial: only the outline glows
-  this.ghost=partMaterial(0,false,true);{const f=this.ghost.onBeforeCompile;this.ghost.customProgramCacheKey=()=>'ghost1';Object.assign(this.ghost,{transparent:true,depthWrite:false});this.ghost.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float gr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.5);gl_FragColor=vec4(vec3(.30,.55,.68)*(.7+1.3*gr),(.24+.5*gr)*smoothstep(1.2,3.2,length(vViewPosition)));')}}
+  this.ghost=partMaterial(0,false,true);{const f=this.ghost.onBeforeCompile;this.ghost.customProgramCacheKey=()=>'ghost2';Object.assign(this.ghost,{transparent:true,depthWrite:false});this.ghost.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float gr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.5);gl_FragColor=vec4(vec3(.30,.55,.68)*(.7+1.3*gr),(.24+.5*gr)*smoothstep(1.2,3.2,length(vViewPosition)));')}}
   this.show(count-1);this.poses=Array.from({length:count},()=>({stand:0,cheer:0,parts:{},bend:{}}))}
- async paint(prod){const c=new THREE.Color(),J=JERSEY[prod];for(const k in this.me.mesh){const m=this.me.mesh[k],g=m.geometry;for(let q=0;q<m.userData.per;q++){c.set(J[0]);g.attributes.iA.setXYZW(q,c.r,c.g,c.b,.12);c.set(J[1]);g.attributes.iB.setXYZ(q,c.r,c.g,c.b)}g.attributes.iA.needsUpdate=g.attributes.iB.needsUpdate=true}await this.bike.paint(prod)}
+ // clothes and frame of one group of riders: tops = main and second colour, frame = the same for the bike with the type added
+ tint(set,i,tops,frame,shade){const c=new THREE.Color();for(const k in set.mesh){const m=set.mesh[k],{iA,iB}=m.geometry.attributes,per=m.userData.per,coat=k.startsWith('coat'),[a,b]=coat?frame:tops;for(let q=i*per;q<(i+1)*per;q++){c.set(a);iA.setXYZW(q,c.r,c.g,c.b,shade);c.set(b);iB.setXYZ(q,c.r+(coat?(frame[2]||0)*2:0),c.g,c.b)}iA.needsUpdate=iB.needsUpdate=true}}
+ // the i-th other rider (0 to 4): with a code, that rider's own bike colours and matching clothes; without one, the colours of the game's own teams
+ dress(i,code){if(!this.others||!(i>=0&&i<this.n-1))return;const f=code&&colours(code),t=TEAMS[i%TEAMS.length];this.tint(this.others,i,f?f.tops:t,f?[f.main,f.second,f.type>1?f.type-1:0]:[t[2],t[1]],SHADE[i])}
+ async paint(code){this.tint(this.me,0,colours(code).tops,[],.12);await this.bike.paint(code)}
  // riders: list of {x,y,z,h,lean,steer,crank,wheel,v,sprint,pedal,grade}; slot 0 is always the player
  update(riders,dt,time){
   riders.forEach((r,i)=>this.pose(this.poses[i],r,dt,time+i*1.7));
