@@ -2,12 +2,12 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12290900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12292100';
-import {Peloton} from './riders.js?v=12292100';
+import {Peloton} from './riders.js?v=12292200';
 import {buildWorld} from './world.js?v=12290900';
-import {BIKES} from './paint.js?v=12292100';
-import {safe,read,nameOf} from './finish.js?v=12292100';
-import {Shop} from './shop.js?v=12292100';
-import {Garage} from './garage.js?v=12292100';
+import {BIKES} from './paint.js?v=12292200';
+import {safe,read,nameOf} from './finish.js?v=12292200';
+import {Shop} from './shop.js?v=12292200';
+import {Garage} from './garage.js?v=12292200';
 import {Sound} from './audio.js?v=12290900';
 import {Extras} from './fx.js?v=12291200';
 import {Post} from './post.js?v=12290900';

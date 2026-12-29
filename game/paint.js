@@ -1,4 +1,4 @@
-import {LOOKS} from './looks.js?v=12292100';
+import {LOOKS} from './looks.js?v=12292200';
 // Frame paint: five factory colours and the buyer's own TYPE 1 to 3 taken from the showroom page, and Giant Taiwan's other production colours for these bikes, drawn by the shader in bike millimetres.
 // The production colours of Giant Taiwan's site, read on 2026-12-29 (list with page addresses in README.md). code: [name, bike, year and version, layout, matt?, paints, word mark, all word marks shown?]
 // Names are the site's. How each one is drawn on the bike is in looks.js; the layout and paints here, sampled from the product pictures, serve the round picture in the shop and the simpler bikes of the other riders. Paints are [colour, companion, kind], kind: 0 solid, 1 metallic, 3 colour-shifting, 4 polished, 5 speckled, 6 flakes.
