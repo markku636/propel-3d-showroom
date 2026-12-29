@@ -10,6 +10,9 @@ const PRE='ride3-',ABC='23456789abcdefghjkmnpqrstuvwxyz',NAMES=4;   // names a r
 const NET={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 const now=()=>performance.now(),wait=ms=>new Promise(r=>setTimeout(r,ms)),num=(x,a,b)=>typeof x==='number'&&Number.isFinite(x)?Math.min(b,Math.max(a,x)):a,int=(x,a,b)=>Math.round(num(x,a,b));
 
+// a time limit in steps: a page that is busy building the road for some seconds must not take an answer that is already waiting for silence
+const limit=(ms,f)=>{const step=Math.min(250,ms/8);let n=0;const t=setInterval(()=>{if(++n>=ms/step){clearInterval(t);f()}},step);return()=>clearInterval(t)};
+
 // ---- checking what others send
 export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`]/gu,'').trim()].slice(0,8).join('').trim()||'車友';
 export const cleanCode=s=>{const t=String(s??'').trim(),m=/[?&]room=([^&#]+)/.exec(t);return(m?m[1]:t).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)};
@@ -50,8 +53,8 @@ export class Room{
  leave(soft=false){const p=this.peer;if(this.hub?.open)this.hub.send({t:'bye',soft});if(this.host)this.tell({t:'end',soft});this.reset();if(p)setTimeout(()=>p.destroy(),200)}
 
  // ---- finding each other
- async dial(id){await load();return new Promise((ok,no)=>{const p=new globalThis.Peer(id,{...NET,...globalThis.__peer});let done=false;const end=why=>{if(done)return;done=true;clearTimeout(t);p.destroy();no(new Error(why))},t=setTimeout(()=>end('network'),TIME.broker);
-  p.on('open',()=>{if(done)return;done=true;clearTimeout(t);ok(p)});p.on('error',e=>end(e.type));p.on('disconnected',()=>this.again(p,0))})}
+ async dial(id){await load();return new Promise((ok,no)=>{const p=new globalThis.Peer(id,{...NET,...globalThis.__peer});let done=false;const end=why=>{if(done)return;done=true;stop();p.destroy();no(new Error(why))},stop=limit(TIME.broker,()=>end('network'));
+  p.on('open',()=>{if(done)return;done=true;stop();ok(p)});p.on('error',e=>end(e.type));p.on('disconnected',()=>this.again(p,0))})}
  // riders who are connected stay so without the server, but new ones need it
  again(p,k){if(p!==this.peer||p.destroyed)return;setTimeout(()=>{if(p!==this.peer||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch{}setTimeout(()=>{if(p.disconnected)this.again(p,k+1)},4000)},Math.min(30000,1000*2**k))}
  async open(mine,set){this.leave();const run=this.run;Object.assign(this,{state:'wait',host:true,set:cleanSet(set),mine});this.on.change();const k=await mark(mine.key);
@@ -64,7 +67,7 @@ export class Room{
   for(const g of far){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return}   // a first attempt can get lost on the way
   this.fail(far.length?WHY.far:WHY['peer-unavailable'])}
  // tries the hub under one name: 'in', 'gone' (nobody has that name), 'silent' (no way through) or 'no' (turned away)
- knock(p,g,limit){const run=this.run,to=this.name(g);return new Promise(ok=>{let c,done=false;const end=r=>{if(done)return;done=true;clearTimeout(t);p.off('error',err);if(r!=='in')c?.close();ok(r)},err=e=>{if(e.type==='peer-unavailable'&&String(e.message).endsWith(to))end('gone')},t=setTimeout(()=>end('silent'),limit);p.on('error',err);
+ knock(p,g,ms){const run=this.run,to=this.name(g);return new Promise(ok=>{let c,done=false;const end=r=>{if(done)return;done=true;stop();p.off('error',err);if(r!=='in')c?.close();ok(r)},err=e=>{if(e.type==='peer-unavailable'&&String(e.message).endsWith(to))end('gone')},stop=limit(ms,()=>end('silent'));p.on('error',err);
   try{c=p.connect(to,{reliable:true,serialization:'json'})}catch{}if(!c)return end('silent');c.seen=now();
   c.on('open',()=>{this.quick(c,m=>this.hub===c&&this.told(m));c.send({t:'hello',v:PROTO,name:this.mine.name,watt:!!this.mine.watt,look:this.mine.look||'',key:this.mine.key||'',n:this.riding?this.n:this.was||0,live:this.riding})});
   c.on('data',m=>{if(run!==this.run||!m||typeof m!=='object')return;c.seen=now();if(this.hub===c)return this.told(m);if(done)return;
