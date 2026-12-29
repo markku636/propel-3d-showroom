@@ -1,6 +1,6 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=12290442';
+import {patch} from './paint.js?v=12290521';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -69,7 +69,7 @@ void surface(inout vec3 c,inout float me,inout float ro){float k=floor(vCode+.5)
  if(k<13.5){float a=atan(q.y,q.x)*330.,z=p.z,aw=max(fwidth(z),.05);float g=abs(fract((a+abs(z)*1.1)/(6.2832*330./190.))-.5)*2.,band=smoothstep(3.,4.,abs(z))*smoothstep(11.5,10.5,abs(z))*step(330.,r);float w=clamp(1.4-aw*1.2,0.,1.);
   c=mix(vec3(.030,.030,.031),vec3(.021,.021,.022),smoothstep(334.,326.,r));c*=1.-.62*band*smoothstep(.80,.90,g)*w;ro=mix(.62,.80,smoothstep(326.,334.,r));c*=1.+.35*w*(fract(sin(dot(floor(vec2(a*2.,z*2.+r)),vec2(12.9,78.2)))*43758.5)-.5);return;}
  if(k<16.5){c=vec3(.0215,.0220,.0232);me=0.;}else if(k<17.5||k>20.5)c=vec3(lu);else if(k>19.5)c=vec3(lu)*vec3(1.02,1.,.985)*1.25+.02;
- if(k<14.5){L=0.;tile=102.;nk=.35;tk=.30;ro=.40;gCc=.55;gCr=.24;}else if(k<15.5){L=0.;tile=60.;nk=.3;tk=.34;ro=.34;gCc=1.;gCr=.08;}else if(k<16.5){L=1.;tile=52.;nk=.6;tk=.75;ro=.36;gCc=.9;gCr=.10;}else if(k<17.5){L=2.;tile=64.;nk=1.2;tk=.8;rk=-.35;}else if(k<18.5){L=3.;tile=26.;nk=1.1;tk=.6;rk=-.3;}else if(k<19.5){L=4.;tile=60.;nk=1.5;tk=.9;}else if(k<20.5){L=5.;tile=100.;nk=.6;tk=.7;rk=.35;}
+ if(k<14.5){L=0.;tile=102.;nk=.35;tk=.30;ro=.40;gCc=.55;gCr=.24;}else if(k<15.5){L=0.;tile=60.;nk=.3;tk=.34;ro=.34;gCc=1.;gCr=.08;}else if(k<16.5){L=1.;tile=52.;nk=.6;tk=.75;ro=.36;gCc=.9;gCr=.10;}else if(k<17.5){L=2.;tile=64.;nk=1.2;tk=.8;rk=-.35;}else if(k<18.5){L=3.;tile=26.;nk=1.1;tk=.6;rk=-.3;}else if(k<19.5){L=4.;tile=60.;nk=1.5;tk=.9;}else if(k<20.5){L=5.;tile=100.;nk=.14;tk=.22;rk=.12;}
  vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 X=tap(p.zy/tile,L),Y=tap(p.xz/tile,L),Z;bool ring=k<14.5?r>250.:k>19.5&&k<20.5&&(r<98.||length(p.xy)<118.);
  if(ring){if(k>19.5&&length(p.xy)<118.)q=p.xy;float R=max(length(q),2.);vec2 e=q/R,t=vec2(-e.y,e.x),dx=dFdx(q),dy=dFdy(q);Z=textureGrad(tM,vec3(atan(q.y,q.x)*R/tile,R/tile,L),vec2(dot(dx,t),dot(dx,e))/tile,vec2(dot(dy,t),dot(dy,e))/tile).rgb;vec2 v=Z.xy*2.-1.;gD+=w.z*vec3(t*v.x+e*v.y,0.);}
  else{Z=tap(p.xy/tile,L);gD+=w.z*vec3(Z.xy*2.-1.,0.);}
@@ -121,13 +121,17 @@ export class Peloton{
   const coat=(o,code)=>{const g=geom(o),n=o.n,t=new Uint8Array(n*2);for(let i=0;i<n;i++)t[i*2]=code;g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(n*3).fill(228),3,true));g.setAttribute('aMr',new THREE.BufferAttribute(new Uint8Array(n*2).fill(80),2,true));g.setAttribute('aTint',new THREE.BufferAttribute(t,2,true));return g};
   if(N>0){const b={...B.lo,...B.lo.sl};this.others=set([['body',geom(b.body)],['steer',geom(b.steer)],['wf',geom(b.wf)],['wr',geom(b.wr)],['crank',geom(b.crank)],['coat',coat(b.coat,110),1,'body'],['coat2',coat(b.coat2,110),1,'body'],['coatf',coat(b.coatf,120),1,'steer'],...human(R.lo)],Array.from({length:N},(_,i)=>i+1),this.matFar);
    const c=new THREE.Color();TEAMS.slice(0,N).forEach((t,i)=>{for(const k in this.others.mesh){const m=this.others.mesh[k],g=m.geometry,per=m.userData.per;for(let q=i*per;q<(i+1)*per;q++){c.set(k.startsWith('coat')?t[2]:t[0]);g.attributes.iA.setXYZW(q,c.r,c.g,c.b,[.1,.75,.25,.95,.45][i]);c.set(t[1]);g.attributes.iB.setXYZ(q,c.r,c.g,c.b)}}})}
-  this.poses=Array.from({length:count},()=>({stand:0,cheer:0,parts:{},bend:{}}))}
+  // a see-through rider for the time trial: only the outline glows
+  this.ghost=partMaterial(0,false,true);{const f=this.ghost.onBeforeCompile;this.ghost.customProgramCacheKey=()=>'ghost1';Object.assign(this.ghost,{transparent:true,depthWrite:false});this.ghost.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float gr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.5);gl_FragColor=vec4(vec3(.30,.55,.68)*(.7+1.3*gr),(.24+.5*gr)*smoothstep(1.2,3.2,length(vViewPosition)));')}}
+  this.show(count-1);this.poses=Array.from({length:count},()=>({stand:0,cheer:0,parts:{},bend:{}}))}
  async paint(prod){const c=new THREE.Color(),J=JERSEY[prod];for(const k in this.me.mesh){const m=this.me.mesh[k],g=m.geometry;for(let q=0;q<m.userData.per;q++){c.set(J[0]);g.attributes.iA.setXYZW(q,c.r,c.g,c.b,.12);c.set(J[1]);g.attributes.iB.setXYZ(q,c.r,c.g,c.b)}g.attributes.iA.needsUpdate=g.attributes.iB.needsUpdate=true}await this.bike.paint(prod)}
  // riders: list of {x,y,z,h,lean,steer,crank,wheel,v,sprint,pedal,grade}; slot 0 is always the player
  update(riders,dt,time){
   riders.forEach((r,i)=>this.pose(this.poses[i],r,dt,time+i*1.7));
-  for(const s of this.sets){s.ids.forEach((id,j)=>{const p=this.poses[id];for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true}
+  for(const s of this.sets){s.ids.forEach((id,j)=>{if(id>=riders.length)return;const p=this.poses[id];for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true}
   this.bike.place(this.poses[0].parts)}
+ // how many riders besides the player, and whether the only one is the ghost
+ show(n,ghost=false){if(!this.others)return;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=ghost?this.ghost:this.matFar;m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
  firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','leg','shoe'])this.me.mesh[k].visible=!on}
  pose(p,r,dt,time){const P=p.parts,ease=(k,to,rate)=>p[k]+=(to-p[k])*(1-Math.exp(-dt*rate)),TAU=Math.PI*2;
   ease('stand',r.sprint>.5&&r.v>3&&!r.cheer?1:0,5);ease('cheer',r.cheer?1:0,3.2);const c=r.crank,right=V(170*Math.cos(c),-170*Math.sin(c),0),sway=p.stand*.115*Math.sin(c);p.sway=sway;

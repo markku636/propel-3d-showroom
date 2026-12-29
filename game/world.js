@@ -1,10 +1,10 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
 import * as THREE from 'three';
-import {wrap} from './track.js?v=12290442';
-import {LIN} from './post.js?v=12290442';
-import {geom} from './riders.js?v=12290442';
-import {treeKit} from './trees.js?v=12290442';
+import {wrap} from './track.js?v=12290521';
+import {LIN} from './post.js?v=12290521';
+import {geom} from './riders.js?v=12290521';
+import {treeKit} from './trees.js?v=12290521';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 uniform sampler2D tN;float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/256.).r;}
@@ -143,7 +143,7 @@ export async function buildWorld(track,{renderer,url,low,fine,people}){
 uniform float time;attribute vec3 aCol;attribute vec2 aTint;varying float vAo;float h1(float n){return fract(sin(n)*43758.5453);}`).replace('#include <color_vertex>',`{vec2 q=instanceMatrix[3].xz;float a=h1(q.x*3.1+q.y*7.7),b=h1(q.x*5.3-q.y*2.9),e=h1(q.x*1.7+q.y*4.1);vec3 w=aCol*aCol,tr=a<.4?vec3(.035,.045,.070):a<.7?vec3(.030,.030,.034):a<.86?vec3(.23,.19,.13):vec3(.11,.12,.13),sk=mix(vec3(.60,.36,.25),vec3(.17,.085,.05),b*b),ha=mix(vec3(.018,.013,.011),vec3(.11,.060,.030),e*e*e);if(e>.93)ha=vec3(.32);float o=max(0.,1.-w.x-w.y-w.z);if(position.y<.2)ha=mix(vec3(.55),vec3(.03),step(.4,b));vColor=instanceColor*w.x+tr*w.y+sk*w.z+ha*o;vAo=aTint.y;}`).replace('#include <begin_vertex>',`#include <begin_vertex>
 {float ph=instanceMatrix[3].x*3.1+instanceMatrix[3].z*1.7,f=fract(ph*.37),up=smoothstep(1.15,1.9,position.y)*smoothstep(.10,.22,abs(position.z)+max(0.,position.x)*.6);transformed.y+=abs(sin(time*(3.4+f)+ph))*.07*step(.55,f);transformed.xz+=vec2(sin(time*(5.+3.*f)+ph),cos(time*(4.+3.*f)+ph)*.8)*.09*up;transformed.x+=.02*sin(time*1.3+ph)*position.y;}`);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vAo;reflectedLight.directDiffuse*=mix(1.,vAo,.5);')};
-  const bodies=Object.values(people).map(p=>{const g=keep(geom(p[fine?'hi':'lo']));g.scale(.001,.001,.001);return g});
+  const bodies=Object.values(people).map(p=>{const g=keep(geom(p[fine?'hi':'lo']));g.translate(0,1000,0);g.scale(.001,.001,.001);return g});   // stored one metre lower, to fit the number format
   const folk=[],SH=['#8f3a33','#c9b88a','#3e5a7a','#dcd7cb','#4d6552','#2f3338','#6d5f57','#a9785a','#7f93a3'];const crowd=(s0,s1,side,den)=>{for(let s=s0;s<s1;s+=den)for(let r=0;r<2;r++){if(hash(s*10|0,r,91)<.22)continue;const d=side*(W+.95+r*.75+hash(s*10|0,r,92)*.3),a=at(wrap(s+hash(s*10|0,r,93)*.4,T.L),d),y=Math.max(ground(a.p.x,a.p.z),a.p.y-.45);if(y>a.p.y+1.3||y<a.p.y-1.2)continue;a.p.y=y;folk.push({...a,ry:a.ry+(side>0?Math.PI/2:-Math.PI/2)+(hash(s*10|0,r,94)-.5)*.7,s:.9+.16*hash(s*10|0,r,95),c:SH[hash(s*10|0,r,96)*9|0]})}};
   const c=low?1.1:.72;for(const side of[1,-1])crowd(-34,46,side,c);for(let i=0;i<n;i+=1){if(Math.abs(T.k[i])>.030&&Math.abs(T.k[i])>=Math.abs(T.k[wrap(i-6,n)])&&Math.abs(T.k[i])>Math.abs(T.k[wrap(i+6,n)])&&hash(i,97)<.10)crowd(i*T.ds-9,i*T.ds+9,-Math.sign(T.k[i]),c*1.4)}for(let k=0;k<4;k++)along(bodies[k],pm,folk.filter((_,i)=>hash(i,7,98)*4%4>>0===k))}
 
