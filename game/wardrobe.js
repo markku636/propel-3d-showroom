@@ -1,5 +1,5 @@
 // The rider's clothes on the choosing screen: a ready outfit first, then helmet, eyes, hair and build. Every pick shows at once on the rider in the studio and is kept in this browser.
-import {OUTFITS,HELMETS,EYES,LENS,SKINS,HAIRS,HAIR,BEARDS,BUILDS,FIRST,read,write,safe,fitted} from './kits.js?v=12292300';
+import {OUTFITS,HELMETS,EYES,LENS,SKINS,HAIRS,HAIR,BEARDS,BUILDS,FIRST,read,write,safe,fitted} from './kits.js?v=12292400';
 const $=id=>document.getElementById(id);
 const dots=(f,label,l)=>`<div class="fin"><span class="lab">${label}</span><div class="dots" role="group" aria-label="${label}" data-f="${f}">${l.map(([n,a,b],i)=>`<button type="button" data-v="${i}" aria-label="${n}" title="${n}"><i style="background:${b?`linear-gradient(120deg,${a} 35%,${b})`:a}"></i></button>`).join('')}</div></div>`;
 const words=(f,label,l)=>`<div class="row"><span class="lab">${label}</span><div class="pick" role="group" aria-label="${label}" data-f="${f}">${l.map((n,i)=>`<button type="button" data-v="${i}">${n}</button>`).join('')}</div></div>`;

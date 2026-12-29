@@ -1,6 +1,6 @@
 // What a rider looks like, as one short text: r1 and one letter or digit per choice, in the order of FIELDS, for example r1210310000.
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
-import {colours} from './finish.js?v=12291900';
+import {colours} from './finish.js?v=12292400';
 // ready-made outfits, all drawn for this game: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
  {name:'跟車同色',note:'顏色跟著車架走',c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
