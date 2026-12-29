@@ -16,7 +16,7 @@ for nd in J['nodes']:
     at=pr['attributes'];P[nm]=dict(p=acc(at['POSITION']).astype(np.float32),n=acc(at['NORMAL']).astype(np.float32),c=acc(at['COLOR_0'])[:,0].astype(np.float32) if 'COLOR_0' in at else None,i=acc(pr['indices']).reshape(-1,3).astype(np.uint32))
 print(len(P),'parts',sum(len(q['i']) for q in P.values()),'tris')
 import re
-KIND=[('tyre','ring'),('rim_','ring'),('rotor','disc'),('cas_','disc'),('casd_','disc'),('rings_','disc'),('ringm_','disc'),('ringx_','disc'),('pul_','disc'),('chain_','flat'),('spoke_','flat'),('nip_','flat'),('crankm_','disc'),('crank_','arm'),('ck_carbon','barz'),('postc_pro','post'),('rail_','flat'),('ck_seam','flat'),('ck_tape','wrap')]
+KIND=[('tyre','ring'),('rim_','ring'),('rotor','disc'),('cas_','disc'),('casd_','disc'),('casl_','disc'),('rings_','disc'),('ringm_','disc'),('ringx_','disc'),('pul_','disc'),('chain_','flat'),('spoke_','flat'),('nip_','flat'),('crankm_','disc'),('crank_','arm'),('ck_carbon','barz'),('postc_pro','post'),('rail_','flat'),('ck_seam','flat'),('ck_tape','wrap')]
 kind=lambda k:next((v for a,v in KIND if k.startswith(a)),'atlas')
 def split(q,uv,period):   # triangles that cross the start of a turn get their own vertices one turn further on
     i=q['i'].copy();u=uv[:,0][i];lo=u.min(1);hi=u.max(1);bad=np.where(hi-lo>period/2)[0]

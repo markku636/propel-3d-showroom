@@ -25,4 +25,4 @@ int main(int c,char**v){int W=atoi(v[1]);F lo=-34*M_PI/180,hi=36*M_PI/180;int Hh
       F tr=2.f+7.5f*fbm2(sx/9,3,4,55);if(e>=2.f&&e<tr&&bank<4000)col=V(.022f,.028f,.022f)+V(.16f,.11f,.05f)*(expf(-(e-2)/2.5f)*(.4f+.6f*n2(sx/2,e/1.2f,57)));
       F k=sx/26,g=(k-floorf(k)-.5f)*26,q=sqrtf(g*g+(e-6.2f)*(e-6.2f));if(bank<4000)col=col+V(1.f,.74f,.42f)*(1.6f*expf(-q*q*1.4f)+.10f*expf(-q*.55f));}
     acc=acc+col;}im.at(x,y)=acc*(1.f/N);}});
- blur(im,W/8192.f*1.15f);save(im,v[2],1.25f,1.05f);}
+ blur(im,.6f);save(im,v[2],1.25f,1.05f);}

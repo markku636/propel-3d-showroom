@@ -22,4 +22,4 @@ int main(int c,char**v){int W=atoi(v[1]);F lo=-34*M_PI/180,hi=36*M_PI/180;int Hh
     F cap=fbm2(p.x/9+p.z/50,p.z/2.6f,4,130);col=mix(col,V(.95f,.95f,.93f),ss(.74f,.80f,cap)*ss(3000,200,tw)*ss(40,140,tw)*.45f);T=tw;}
   if(T>0){F f=1-expf(-powf(T/21000,1.1f));V fc=mix(V(.62f,.74f,.90f),V(1.15f,.95f,.72f),powf(max(0.f,dot(d,SUN)),6)*.8f);col=mix(col,fc*.95f,f*.92f);}
   acc=acc+col;}im.at(x,y)=acc*(1.f/A);}});
- blur(im,W/8192.f*.9f);save(im,v[2],.90f,1.08f);}
+ blur(im,.6f);save(im,v[2],.90f,1.08f);}

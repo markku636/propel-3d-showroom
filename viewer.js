@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=37e7ab2f';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=a8bcd78c';
 // An old copy of the page kept by the browser has no frame colour row: ask once for the new page.
 if(!document.getElementById('placeset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
 
@@ -72,11 +72,12 @@ live.n=0;
 let world=null,place_='studio',want='studio';const studioSun=[sun.position.clone(),sun.color.clone(),sun.intensity,sun.shadow.radius],lowest=ctl.maxPolarAngle;
 function light(p,c,i,r,wide=0){Object.assign(sun.shadow.camera,{left:-900-wide,right:900+wide,top:700+wide,bottom:-700-wide,far:wide?5200:3000});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(p);sun.color.copy(c);sun.intensity=i;sun.shadow.radius=r;renderer.shadowMap.needsUpdate=true}
 async function setPlace(k,quiet){if(!Object.hasOwn(SCENES,k))k='studio';want=k;marks();if(k===place_)return;let w=null;
- if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=37e7ab2f');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=37e7ab2f`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
+ if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=a8bcd78c');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=a8bcd78c`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
   if(want!==k){w.dispose();return}}
  world?.dispose();world=w;place_=k;rested();ground.visible=!w;scene.environment=w?w.env:studioEnv;scene.environmentIntensity=w?w.envI:1;
  if(w){scene.add(w.group);light(new THREE.Vector3(...w.sun).normalize().multiplyScalar(2300).add(sun.target.position),new THREE.Color(w.sunC),w.sunI,w.shadow,450)}else light(...studioSun);cam.far=w?450000:12000;cam.updateProjectionMatrix();
- stage.dataset.place=k;if(view===0||view===5||view===8)go(view);try{localStorage.setItem('bike-place-1',k)}catch{}if(!quiet)note(k==='studio'?'回到攝影棚。':`換到${SCENES[k][0]}了。`);draw()}
+ stage.dataset.place=k;if(view===0||view===5||view===8)go(view);try{localStorage.setItem('bike-place-1',k)}catch{}if(!quiet)note(k==='studio'?'回到攝影棚。':`換到${SCENES[k][0]}了。`);draw()
+ if(w&&!matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>500&&renderer.capabilities.maxTextureSize>=8192&&!navigator.connection?.saveData)w.sharpen(`./far-${k}.json?v=a8bcd78c`,draw).catch(e=>console.warn('far picture',e))}
 $('placeset').innerHTML=Object.entries(SCENES).map(([k,q])=>`<button type="button" data-place="${k}"><i style="background:${q[1]}"></i><span>${q[0]}</span></button>`).join('');
 $('placeset').onclick=e=>{const k=e.target.closest('button')?.dataset.place;if(k)setPlace(k)};
 function marks(){for(const b of $('placeset').children)b.setAttribute('aria-pressed',b.dataset.place===want)}marks();
@@ -117,7 +118,7 @@ let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'
 const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','上管前段，白晝流星和自選配色還有後下叉兩側'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
 // Official files shown by default, as SVG text by slot. PROPEL is the outlined word from Giant Taiwan's 2026 bike flyer (PDF), only turned upright. Add cadex to logos.json when it arrives.
 // The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
-const files=fetch('./logos.json?v=37e7ab2f').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const files=fetch('./logos.json?v=a8bcd78c').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
 const note=(t,hold)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);if(!hold)say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
@@ -156,7 +157,7 @@ function applyPaint(){foil.value=cfg.type||cfg.grade==='PRO'||prod()!=='day'?0:1
  U.uKind.value.set(own?a.kind:cfg.grade==='PRO'?1:0,b.kind);U.uType.value=cfg.type;const mt=own&&cfg.matte;U.uMatte.value=mt?1:0;for(const m of coats){m.clearcoat=mt?0:1}LOGOS.forEach(l=>paint(l[0]));draw()}
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function applyParts(){for(const[n,m]of Object.entries(parts)){const[k,v]=n.split('_');const pro=cfg.grade==='PRO',rings=bigRing(),set=(red()?'R':'')+rings;if(k==='rim')m.visible=+v===cfg.rim;if(k==='spoke'||k==='nip')m.visible=v===cfg.rim+''||v===(cfg.rim===50&&!pro?'c50':'s'+cfg.rim);
-  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings'||k==='ringx')m.visible=v===set;if(k==='rdl'||k==='rdk')m.visible=v===(red()?'red':'force');if(k==='cal'||k==='fdt'){const[c,j,q]=(red()?{cal:[0x9b9da0,.85,.38],fdt:[0xc9cbcd,.9,.3]}:{cal:[0x3b3c3e,.35,.4],fdt:[0x5d5766,.8,.32]})[k];m.material.color.set(c);m.material.metalness=j;m.material.roughness=q}if(k==='fd'||k==='fdm'||k==='fdt'){const at=m.userData.at??=m.position.clone(),u=(rings-46)/2;m.position.copy(at);m.position.x-=1.15*u;m.position.y+=3.88*u}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='cage'||k==='cagem')m.visible=cfg.cage===1;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
+  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings'||k==='ringx')m.visible=v===set;if(k==='rdl'||k==='rdk')m.visible=v===(red()?'red':'force');if(k==='cal'||k==='fdt'||k==='cas'||k==='casl'||k==='chain'||k==='rim'||k==='spoke'||k==='crank'){const[c,j,q]=(red()?{cal:[0xc4c6c9,.9,.26],fdt:[0xc9cbcd,.9,.3],cas:[0x9b9485,1,.38],casl:[0xd4d6d8,.85,.4],chain:[0xc6c2bb,1,.32],rim:[0x323234,.1,.58],spoke:[0x363637,.2,.5],crank:[0x2b2b2d,.2,.38]}:{cal:[0x3b3c3e,.35,.4],fdt:[0x5d5766,.8,.32],cas:[0xaeaba7,1,.32],casl:[0xb6b4b0,1,.34],chain:[0xbdb9b2,1,.32],rim:[0x413f3d,.1,.56],spoke:[0x42403e,.25,.48],crank:[0x3a3938,.25,.4]})[k];m.material.color.set(c);m.material.metalness=j;m.material.roughness=q}if(k==='fd'||k==='fdm'||k==='fdt'){const at=m.userData.at??=m.position.clone(),u=(rings-46)/2;m.position.copy(at);m.position.x-=1.15*u;m.position.y+=3.88*u}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd'||k==='casl')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='cage'||k==='cagem')m.visible=cfg.cage===1;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
  // The bar and stem are one moulded part, so a longer stem slides everything ahead of the steerer and a narrower bar moves both ends in.
  const dx=cfg.stem-100,dz=(cfg.bar-400)/2;for(const m of cockpit){const p=m.geometry.attributes.position,b=m.userData.base;for(let i=0;i<b.length;i+=3){const x=b[i],z=b[i+2],a=Math.abs(z);p.array[i]=x+dx*Math.max(ss(393,447,x),ss(28,62,a));p.array[i+2]=z+Math.sign(z)*dz*ss(40,130,a)}p.needsUpdate=true}
  if(parts.ck_tape)parts.ck_tape.material.color.set(TAPES[cfg.tape][1]);paint('cadex');renderer.shadowMap.needsUpdate=true;draw()}
@@ -254,7 +255,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json?v=37e7ab2f';
+const url='./bike.json?v=a8bcd78c';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
@@ -280,7 +281,7 @@ const SMALL=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen
 const label=()=>{const b=$('hd');b.setAttribute('aria-pressed',fine);b.innerHTML=fine?'高精細':`高精細<small>${hd?'已下載':MB+' MB'}</small>`};label();
 function swap(on){lite??={parts:{...parts},cockpit:[...cockpit],coats:[...coats]};const a=on?hd:lite,b=on?lite:hd;for(const o of Object.values(b.parts))o.visible=false;for(const[k,o]of Object.entries(a.parts)){o.visible=true;parts[k]=o}
  cockpit.splice(0,9e9,...a.cockpit);coats.splice(0,9e9,...a.coats);if(on&&!hd.group.parent)scene.add(hd.group);fine=on;label();applyPaint();applyParts()}
-async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=37e7ab2f');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=37e7ab2f`,get=async n=>{const q=await fetch(url(n));if(!q.ok)throw q.status;const rd=q.body.getReader(),bits=[];for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;note(`正在下載高精細版，${(got/1e6).toFixed(0)} / ${MB} MB`,true)}return JSON.parse(await new Blob(bits).text())};
+async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=a8bcd78c');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=c7ad2626`,get=async n=>{const q=await fetch(url(n));if(!q.ok)throw q.status;const rd=q.body.getReader(),bits=[];for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;note(`正在下載高精細版，${(got/1e6).toFixed(0)} / ${MB} MB`,true)}return JSON.parse(await new Blob(bits).text())};
  return loadHD({renderer,lite:parts,U,small:SMALL,get,step:t=>note(t,true),parse:b=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b,'')})}
 async function setFine(on){if(busy||on===fine)return;if(on&&!hd){if(!document.body.dataset.ready)return note('車子還在載入，等一下再點。');busy=true;$('hd').disabled=true;try{hd=await getHD();swap(true);note('換成高精細版了，放大看漆面、輪胎和把帶最明顯。')}catch(e){console.error(e);note('高精細版沒有載入成功，請再點一次。')}busy=false;$('hd').disabled=false;label();return}
  swap(on);note(on?'換成高精細版了。':'換回輕量版了。')}
