@@ -101,7 +101,7 @@ export class Room{
    const name=seat?.name??this.unique(cleanName(m.name));p={id:seat?.id??this.fresh(),name,watt:false,look:'',kit:'',busy:false,host:false,away:false,k};this.players.push(p)}
   this.free(p.id);p.away=false;p.watt=!!m.watt;p.look=cleanLook(m.look);p.kit=cleanLook(m.kit);c.pid=p.id;this.links.set(p.id,c);c.send({t:'hi',id:p.id});const riding=p.busy;p.busy=same;this.share();
   if(!same){if(riding)this.cast({t:'out',n:this.n,id:p.id});if(this.race)c.send({t:'load',watch:true,race:this.race,late:this.sofar()});return}
-  if(m.live){this.cast({t:'in',n:this.n,id:p.id,who:cleanSeat(seat)},p.id);c.send({t:'log',n:this.n,log:this.log})}else this.enter(p.id)}
+  if(m.live){this.cast({t:'in',n:this.n,id:p.id,who:cleanSeat(seat)},p.id);c.send({t:'log',n:this.n,log:this.log});if(this.began)c.send({t:'go',n:this.n,at:this.clock})}else this.enter(p.id)}
  // a trainer room takes only riders with real power
  may(p){return this.set.kind!=='watt'||!!p.watt}
  over(id){return this.log.some(o=>o.t==='fin'&&o.id===id)}
@@ -135,7 +135,7 @@ export class Room{
   else if(m.t==='room'){const was=this.players.find(p=>p.host)?.id;this.players=cleanList(m.players);this.set=cleanSet(m.set);this.opening=int(m.open,0,1e6);const h=this.players.find(p=>p.host);if(was!==undefined&&h&&h.id!==was)this.on.news(`${h.name} 接手當房主`);this.on.change()}
   else if(m.t==='load'){const r=m.race,field=(Array.isArray(r?.field)?r.field:[]).slice(0,MAX).map(cleanSeat);const ride=!m.watch&&field.some(p=>p.id===this.id),race={n:int(r.n,1,1e6),seed:int(r.seed,0,1e6),set:cleanSet(r.set),field},l=m.late;if(m.watch&&this.riding&&race.n===this.n)return;this.forget(race.n,race);this.riding=ride;
    if(l){const clock=num(l.clock,-1,1e5);if(clock>=0)this.began=now()-clock*1000-this.rtt/2;for(const e of(Array.isArray(l.states)?l.states:[]).slice(0,MAX)){const a=cleanState(e?.[1]);if(a)this.last.set(int(e[0],0,1e6),a)}this.relog(l.log,true);if(ride)this.on.load(race,{clock:this.clock})}else if(ride)this.on.load(race,null)}
-  else if(m.t==='go'&&m.n===this.n&&!this.began)this.go(this.rtt/2000);
+  else if(m.t==='go'&&m.n===this.n&&!this.began)this.go(num(m.at,0,1e5)+this.rtt/2000);   // at: how long the race is under way, for a rider who lost the hub before the start
   else if(m.t==='log'&&m.n===this.n)this.relog(m.log);
   else if(m.t==='end'){const c=this.hub;this.hub=null;c.close();this.adrift(true,!m.soft)}
   else{const o=clean(m);if(o&&o.n===this.n&&o.id!==this.id)this.apply(o)}}

@@ -16,7 +16,7 @@ import {Post} from './post.js?v=12290900';
 import {Tape} from './tape.js?v=12290900';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12292100';
-import {Room,cleanName,cleanCode} from './net.js?v=12292300';
+import {Room,cleanName,cleanCode} from './net.js?v=12292500';
 import {Tilt} from './tilt.js?v=12292200';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 const NAMES=['','阿嵐','小石','橘子','青山','晚風'];
