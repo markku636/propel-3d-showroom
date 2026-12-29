@@ -113,7 +113,7 @@ void silverTeal(vec3 p,out vec3 c,out float me,out float ro){float t=1.,f=1.;
  else if(p.x<62.&&p.y>95.){t=1.-sst(228.,305.,p.y);f=1.-sst(100.,150.,p.y);}
 #endif
  float k=flakes(vec2(p.x+p.z*.62,p.y+p.z*.12),p)*f*t;
- vec3 teal=mix(lin(vec3(.19,.75,.735)),lin(vec3(.0,.53,.57)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
+ vec3 teal=mix(lin(vec3(.05,.74,.725)),lin(vec3(.0,.53,.57)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
  c=mix(silver,teal,t);me=mix(.42,.0,t);ro=mix(.36,.42,t);}
 vec3 neon(float m){vec3 b=lin(vec3(.18,.63,.90)),v=lin(vec3(.50,.36,.76)),k=lin(vec3(.865,.37,.575));return m<.5?mix(b,v,sst(0.,1.,m*2.)):mix(v,k,sst(0.,1.,m*2.-1.));}
 void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers the white, m = blue to pink, s = pale stripes on top

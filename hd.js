@@ -1,7 +1,7 @@
 // The high-detail version of the bike: a finer mesh with texture coordinates, and real surface textures (normal, roughness, tint, ambient occlusion).
 // Loaded only when it is asked for. Frame colours are still worked out live, so they stay sharp at any zoom; the textures add what the surface feels like.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=fec0eb2f';
+import {patch} from './paint.js?v=738d5432';
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 export const FILES=small=>['hd-mesh',...['a','b','c'].map(k=>`hd-${small?'s-':''}${k}`)];
 // tile = size of one texture repeat in mm, n = depth of the relief, t = how much the colour varies, r = how much the gloss varies, e = how bright worn outer edges get
@@ -17,7 +17,7 @@ const KIND={
  brushed:{x:'brushed',tile:100,n:.8,t:.75,r:.9,e:.25},
  turned:{x:'brushed',disc:1,tile:100,n:.8,t:.75,r:.9,e:.25,p:{anisotropy:.75}},
  satin:{x:'satin',tile:40,n:.75,t:.6,r:.8,e:1.15}};
-const WHAT=[[/^frame/,'paint'],[/^tyre/,'tyre'],[/^rim_/,'ud'],[/^crank_/,'gloss'],[/^ck_carbon/,'ud'],[/^(carbon|postc)/,'weave'],[/^cage_/,'ud'],[/^(rail_amp|rail_slr)/,'ud'],[/^ck_tape/,'tape'],[/^ck_rubber/,'rubber'],[/^sad_/,'saddle'],[/^(rotor|cas_|rings_|ringm_|crankm_)/,'turned'],[/^(chain|metal|postm|fdm|cagem|spoke|rail_)/,'brushed'],[/./,'satin']];
+const WHAT=[[/^frame/,'paint'],[/^tyre/,'tyre'],[/^rim_/,'ud'],[/^crank_/,'gloss'],[/^ck_carbon/,'ud'],[/^(carbon|postc)/,'weave'],[/^cage_/,'ud'],[/^(rail_amp|rail_slr)/,'ud'],[/^ck_tape/,'tape'],[/^ck_rubber/,'rubber'],[/^sad_/,'saddle'],[/^(rotor|cas_|rings_|ringm_|ringx_|crankm_)/,'turned'],[/^(chain|metal|postm|fdm|fdt|rdm|rdl|cagem|spoke|rail_)/,'brushed'],[/./,'satin']];
 
 export async function loadHD({renderer,lite,U,small,get,parse,step}){
  const names=FILES(small),J={};for(const n of names)J[n]=await get(n);
