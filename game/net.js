@@ -3,7 +3,7 @@
 // When the hub goes away, the rider who has been in the room longest becomes the new hub under the next name, and the others move over while they keep riding.
 // Everything that arrives comes from someone else's browser, so it is checked here before the game sees it.
 export const MAX=6,PROTO=3;
-export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:5000,turn:9000,search:40000,load:45000};   // ms; the tests shorten these
+export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:7000,second:1500,turn:9000,search:40000,load:45000};   // ms; the tests shorten these
 // kind 'play': everyone on keys, touch or a game controller. kind 'watt': only riders with a real power source ride. It is chosen when the room is opened and stays
 const PRE='ride3-',ABC='23456789abcdefghjkmnpqrstuvwxyz',NAMES=4;   // names a room can move through: code, code-1, code-2, code-3
 // Addresses are found with these two; there is no relay server, so some pairs of networks cannot reach each other
@@ -63,15 +63,16 @@ export class Room{
   if(run===this.run)this.fail(WHY['server-error'])}
  async join(code,mine,n=0){this.leave();const run=this.run;code=cleanCode(code);if(code.length!==6){this.error='房號是六個英文字母或數字。';this.on.change();return}
   Object.assign(this,{state:'wait',code,mine});this.was=n;this.on.change();let p;try{p=await this.dial()}catch(e){if(run===this.run)this.fail(WHY[e.message]||WHY.network);return}
-  if(run!==this.run){p.destroy();return}this.peer=p;let far=[];for(let g=0;g<NAMES;g++){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return;if(r==='silent')far.push(g)}
-  for(const g of far){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return}   // a first attempt can get lost on the way
+  if(run!==this.run){p.destroy();return}this.peer=p;// the server takes about five seconds to say that a name is not in use, so the later names are tried side by side
+  const got=await Promise.all(Array.from({length:NAMES},async(_,g)=>{if(g)await wait(TIME.second);return run!==this.run||this.state!=='wait'?'':this.knock(p,g,TIME.dial)}));if(run!==this.run||this.state!=='wait')return;
+  const far=got.flatMap((r,g)=>r==='silent'?[g]:[]);for(const g of far){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return}   // a first attempt can get lost on the way
   this.fail(far.length?WHY.far:WHY['peer-unavailable'])}
  // tries the hub under one name: 'in', 'gone' (nobody has that name), 'silent' (no way through) or 'no' (turned away)
  knock(p,g,ms){const run=this.run,to=this.name(g);return new Promise(ok=>{let c,done=false;const end=r=>{if(done)return;done=true;stop();p.off('error',err);if(r!=='in')c?.close();ok(r)},err=e=>{if(e.type==='peer-unavailable'&&String(e.message).endsWith(to))end('gone')},stop=limit(ms,()=>end('silent'));p.on('error',err);
   try{c=p.connect(to,{reliable:true,serialization:'json'})}catch{}if(!c)return end('silent');c.seen=now();
   c.on('open',()=>{this.quick(c,m=>this.hub===c&&this.told(m));c.send({t:'hello',v:PROTO,name:this.mine.name,watt:!!this.mine.watt,look:this.mine.look||'',key:this.mine.key||'',n:this.riding?this.n:this.was||0,live:this.riding})});
   c.on('data',m=>{if(run!==this.run||!m||typeof m!=='object')return;c.seen=now();if(this.hub===c)return this.told(m);if(done)return;
-   if(m.t==='hi'){if(this.host){for(const l of this.links.values()){l.pid=null;l.close()}this.links.clear();this.host=false}if(this.peer!==p)this.peer?.destroy();this.peer=p;this.hub=c;this.gen=g;this.id=int(m.id,0,1e6);this.state='on';this.error='';this.was=0;this.pulse();for(const o of this.own)c.send(o);this.on.change();end('in')}
+   if(m.t==='hi'){if(this.hub)return end('silent');if(this.host){for(const l of this.links.values()){l.pid=null;l.close()}this.links.clear();this.host=false}if(this.peer!==p)this.peer?.destroy();this.peer=p;this.hub=c;this.gen=g;this.id=int(m.id,0,1e6);this.state='on';this.error='';this.was=0;this.pulse();for(const o of this.own)c.send(o);this.on.change();end('in')}
    else if(m.t==='no'){end('no');this.fail(String(m.text).replace(/[<>&]/g,'').slice(0,60))}});
   const shut=()=>{if(this.hub===c){this.hub=null;this.adrift()}else end('silent')};c.on('close',shut);c.on('error',shut)})}
  // a second lane for positions: a late one is worthless, so it is never sent twice and never holds up the next

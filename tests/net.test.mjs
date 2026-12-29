@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {FakePeer,net} from './fake-peer.mjs';
 globalThis.Peer=FakePeer;
 const {Room,TIME,clean,cleanName,cleanCode,cleanSet,cleanState}=await import('../game/net.js');
-Object.assign(TIME,{beat:40,silent:200,hold:500,broker:400,dial:150,redial:120,turn:150,search:3000,load:600});
+Object.assign(TIME,{beat:40,silent:200,hold:500,broker:400,dial:150,redial:120,second:20,turn:150,search:3000,load:600});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,what,ms=2500)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)assert.fail('timed out: '+what);await wait(5)}};
 // a player who does what the game does: gets the road ready, then rides
