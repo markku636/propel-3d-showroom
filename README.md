@@ -19,8 +19,8 @@
 - **自己配色**：在「塗裝」選 TYPE 1 到 3，再挑車身和商標的顏色
 - **遊戲**：場景下方的按鈕會開「三景公路賽」，騎同一台車比賽，檔案在 `game/`
 - **遊戲裡的塗裝**：選車畫面的三台車都能換塗裝，每台車各自記住上次選的
-  - 官網量產色照舊：Propel Advanced SL 三款、TCR Advanced SL 一款、Propel Advanced Pro 一款
-  - 每台車另有六款現成設計，是這個遊戲自己配的，不是官方塗裝
+  - 官網車色共 27 款：Propel Advanced SL 十款、TCR Advanced SL 九款、Propel Advanced Pro 八款。名稱、年份和版本照捷安特台灣官網，清單和出處在「官網車色」一節
+  - 圖案、漸層、亮片、變色、消光和商標質感都是照官網產品照重新畫的，沒有用到官網的照片。細看的程度跟著裝置調整，手機畫得少一點
   - 「自己配色」用的是展示間同一張色卡和 TYPE 1 到 3，可以選亮光或消光，再挑主色、第二個顏色和商標顏色。電鍍系列不能用在 TYPE 2，商標不能和車身同色，這兩條也一樣。遊戲裡不列價錢
   - 騎士的車衣會跟著車子的顏色換
 - **傾斜轉向**：用手機或平板玩時，在遊戲的選賽道畫面或暫停畫面打開「傾斜」，左右傾斜手機就能轉彎。一開始是關著的，選過的會記住
@@ -52,6 +52,39 @@
 - 沒有中繼伺服器，所以有些公司、學校或行動網路之間會連不上，這時換個網路或手機熱點再試。配對伺服器是別人免費提供的，它停擺時不能開新房間、加入或換房主，已經連上的人可以繼續騎。
 - 每個人的位置由自己的瀏覽器決定。收到的資料會檢查格式、範圍和速度，但這是給朋友玩的，沒有防作弊。
 
+## 官網車色
+
+遊戲裡的車色名稱、年份和版本是 2026 年 12 月 29 日在捷安特台灣官網看到的。下面的頁面都在 `https://www.giant-bicycles.com/tw/` 底下。
+
+| 車款 | 車色 | 官網頁面 |
+|---|---|---|
+| Propel Advanced SL | 銀／綠、邁阿密霓彩、白晝流星 | `bikes-propel-advanced-sl-2027` |
+| | 碳纖黑 | `propel-advanced-sl-1-2027` |
+| | 賽博落日、極光變色龍 | `propel-advanced-sl-ff-2027` |
+| | 電漿石英白、電漿紅極光、電漿藍極光 | `propel-advanced-sl-ff--gts--2027` |
+| | Nitro Purple 車隊版 | `propel-advanced-sl-ff-team-2027` |
+| Propel Advanced Pro | 流金曜銀 | `propel-advanced-pro-0-dura-ace--gts--2027` |
+| | 幻綠曜銀、紫光曜銀 | `propel-advanced-pro-0-di2--gts--2027` |
+| | 黑 | `propel-advanced-pro-0-axs-2027` |
+| | 古典賽車綠 | `propel-advanced-pro-0-di2-2027` |
+| | 冷霜藍 | `propel-advanced-pro-1-axs-2027` |
+| | 冰川藍綠、電漿藍 | `propel-advanced-pro-ff-2027` |
+| TCR Advanced SL | 稜鏡珍珠 | `tcr-advanced-sl-0-red-2027` |
+| | 邁阿密霓彩 | `tcr-advanced-sl-1--gts--2027` |
+| | 石墨闇流、賽博落日 | `tcr-advanced-sl-ff-2027` |
+| | Purple Storm 車隊版（2026） | `tcr-advanced-sl-0-team` |
+| | Turbo Teal 淺藍（2026） | `tcr-advanced-sl-0--red-` |
+| | 等高線圖騰（2026 KOM SE） | `tcr-advanced-sl-1-kom-se` |
+| | Black Lava 黑熔岩紅（2025） | `tcr-advanced-sl-0-red-2025` |
+| | Blue Dragonfly / Iris 飛翔藍（2025） | `tcr-advanced-sl-1-axs-2025` |
+
+- 官網只拍右側。左側是把右側鏡射過去的，上管頂面、前叉和後叉的內側、五通底部也是推估的。
+- 顏色從產品照取樣，照片的燈光會影響深淺，所以不等於原廠色號。亮片大小、變色的角度和消光程度是看照片估的。
+- 冷霜藍、碳纖黑、幻綠曜銀和紫光曜銀只看過整車照，細節比其他款少。
+- Nitro Purple 的官網頁面沒有寫顏色名稱，名稱取自產品圖的檔名。
+- 車架尺寸貼紙和 UCI 標籤沒有畫。別家公司的標誌，例如車隊贊助商，也沒有放。官網另有一款 SL 0 Campagnolo 碳纖黑，因為帶有別家公司的名稱，沒有收進來，顏色和碳纖黑同名。
+- 2025 和 2026 年的 TCR 車色畫在同一個車架模型上。
+
 ## 數字從哪裡來
 
 - 車架比例照官網公開的 M 號尺寸，外型細節有些是看圖片估的。
@@ -74,10 +107,12 @@
 - `index.html`：頁面版面和文字
 - `viewer.js`：3D 畫面、客製步驟和價格小計
 - `paint.js`：色卡、版型和塗裝紋理
-- `game/finish.js`：遊戲的塗裝代碼和現成設計。每種塗裝都是一段短文字，例如 `pro-3g-BK003-BU003-GY001` 是 Propel Advanced Pro、TYPE 3、亮光、主色、第二個顏色、商標顏色
+- `game/finish.js`：遊戲的塗裝代碼和官網車色的代號。每種塗裝都是一段短文字，例如 `pro-3g-BK003-BU003-GY001` 是 Propel Advanced Pro、TYPE 3、亮光、主色、第二個顏色、商標顏色
 - `game/tilt.js`：傾斜轉向的計算、授權和開關
 - `game/shop.js`：選車畫面的塗裝選單和「自己配色」
-- `game/paint.js`：遊戲裡車架上色的程式。TCR 的上管是斜的，所以 TYPE 2 和 TYPE 3 換色的位置另外對過
+- `game/looks.js`：官網車色的畫法，一款一段，顯示時只執行正在用的那一款
+- `game/patterns.js`：火焰、點陣和等高線三種圖案的外形座標，選到那一款才下載
+- `game/paint.js`：官網車色清單，還有遊戲裡車架上色的程式。TCR 的上管是斜的，所以 TYPE 2 和 TYPE 3 換色的位置另外對過
 - `bike.json`：3D 模型
 - `logos.json`：商標檔。GIANT 字樣和車頭標誌來自捷安特官網，PROPEL 來自捷安特台灣官網 2026 車款單張的向量字樣，形狀都沒有改。輪框的 CADEX 字樣還沒有官方檔，先空著
 - `scenes.js`：山路、海邊和夜景的地面、草木、護欄和光線

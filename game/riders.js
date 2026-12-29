@@ -119,7 +119,7 @@ float mh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract(
 float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);float nv=dot(normal,V),up=(viewMatrix*vec4(0.,1.,0.,0.)).y,fw=fwidth(q.y);vec3 c=uMarkA;roughnessFactor=.30;metalnessFactor=.2;
  if(uFoil<3.5){   // a mirror: a dark strip of the surroundings lies across it and wanders off as the bike turns
-  float y=q.y-.5+(1.-nv)*1.1*sign(normal.y+.001)+V.x*.9,w=uMark.x*.5;c=mix(uMarkA*(.94+.10*q.y),uMarkB*(1.+.9*smoothstep(-w,w,-y)),smoothstep(w+.012+fw,w-.012-fw,abs(y)))*smoothstep(.85,.95,nv);roughnessFactor=.22;}
+  float y=q.y-.5+(1.-nv)*1.1*sign(normal.y+.001)+V.x*.9,w=uMark.x*.5;c=mix(uMarkA*(.94+.10*q.y)*mix(uMark.y,1.,smoothstep(.89,.97,vSide)),uMarkB*(1.+.9*smoothstep(-w,w,-y)),smoothstep(w+.012+fw,w-.012-fw,abs(y))*smoothstep(.89,.97,vSide));roughnessFactor=.22;}
  else if(uFoil<4.5){   // rainbow foil: the colours lie across the tube, broken by fine streaks along it
   float st=mix(.5,mn(vec2(q.x*2.2+3.,q.y*46.))*.6+mn(vec2(q.x*5.,q.y*110.))*.4,clamp(1.-fw*30.,0.,1.));float t=1.42+uAt-(q.y-.5)*uMark.x+q.x*uMark.y+V.x*.8-nv+(st-.5)*uMark.z*.45;
   float e=exp(-pow((q.y-.56+V.x*.25)/.27,2.));vec3 r=holo(t);c=mix(uMarkA*(.80+.45*st*uMark.z+.12),r*uMarkB*1.2+.02,e*uMark.w)*(1.+(st-.5)*uMark.z*.7);roughnessFactor=.26;}

@@ -22,7 +22,7 @@ vec3 rainbow(float t){return .5+.5*cos(6.2832*(t+vec3(0.,.33,.67)));}
 vec4 crystal(vec3 p,float nv){vec4 r=vec4(0.);if(gone(2.2)<=0.)return r;float group=sst(.30,.62,n3(p*.052+4.)*.65+n3(p*.15)*.35);
  for(int l=0;l<SHARDS;l++){float g=l==0?8.5:5.2;vec2 q=vec2(p.x+p.z*.5,p.y+p.z*.2)/g+float(l)*9.7,c=floor(q);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+51.7),t=hc(k+17.1);if(e>.06+.9*group)continue;
   vec2 d=(q-k-vec2(.5)-vec2(t-.5,e-.5)*.7)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.y+=.10*d.x*d.x*(t-.5);vec2 h=g*vec2(.26+.30*t,.07+.15*hc(k+77.));float in1=aa(h.y*(1.-.6*abs(d.x)/h.x)-abs(d.y))*step(abs(d.x),h.x);
-  float w=abs(fract(t*7.+nv*2.6+a)-.5)*2.;r=max(r,vec4(in1*(.25+.75*t),in1*pow(w,2.5)*mix(vec3(.75),rainbow(e*3.+nv*1.5+d.x*.08),.6)));}}
+  float w=abs(fract(t*7.+nv*2.6+a)-.5)*2.;r=max(r,vec4(in1*(.25+.75*t),in1*pow(w,2.5)*mix(vec3(.75),rainbow(e*3.+nv*1.5+d.x*.08),.7)));}}
  return r*gone(2.2);}
 // soft pale streaks blown backwards by the wind
 float wind(vec2 q,float k){float a=n3(vec3(q.x*.010,q.y*.20,k)),b=n3(vec3(q.x*.022,q.y*.47,k+5.));return sst(.46,.86,a*.68+b*.32);}
@@ -46,9 +46,9 @@ void candy(vec3 p,vec3 N,float nv,vec3 deep,vec3 lit,out vec3 c,out float me,out
 #if FORK
  t=1.;
 #else
- places(p);t=p.x<40.?0.:p.y>470.?sst(48.,185.,p.x):sst(300.,440.,hu);
+ places(p);t=p.x<40.?0.:p.y>470.?sst(48.,185.,p.x):sst(312.,470.,hu);
 #endif
- float m,r;vec3 s;base(p,nv,k,s,m,r);float g=n3(p*.30)*.5+n3(p*.11)*.5;vec3 q=mix(deep,lit,(1.-sst(.35,1.,nv))*.5+g*.55)*(.82+.45*k.x)+lit*k.yzw*.30;q*=flake(p,nv);
+ float m,r;vec3 s;base(p,nv,k,s,m,r);float g=n3(p*.30)*.5+n3(p*.11)*.5;vec3 q=mix(deep,lit,(1.-sst(.35,1.,nv))*.5+g*.55)*(.88+.24*k.x)+lit*k.yzw*.14;q*=flake(p,nv);
  c=s*pow(max(q,vec3(.002))/s,vec3(t*t));me=mix(m,.18,t);ro=mix(r,.24,t);}`;
 const TWO=`void ends(vec3 p,float nv,vec3 silver,vec3 tint,out vec3 c,out float me,out float ro){float t;
 #if FORK
@@ -151,8 +151,8 @@ const L={
  kom:['',`vec2 q=around(p,N,FORK==1?18.:22.);if(FORK==0&&p.y>440.)q.y-=4.5*sst(345.,300.,p.x);float v=texture2D(uPat,vec2((q.x-40.)/560.,(q.y-60.)/500.)).r*outer(p,N)*step(40.,q.x)*step(60.,q.y);c=mix(#e6e9e6,#3a3d3f,clamp(v*1.25,0.,1.));me=0.;ro=.34;`]};
 export const LOOKS=Object.fromEntries(Object.entries(L).map(([k,[need,body]])=>[k,glsl(`${HELP}${need}\nvoid look(vec3 p,vec3 N,float nv,out vec3 c,out float me,out float ro){places(p);\n${body}\n}`)]));
 export const DRAWN=new Set(['chameleon','plasma','kom']);   // these also need a drawn pattern, see patterns.js
-// How the word mark is made. foil: 3 mirror foil, 4 rainbow foil, 5 cracked blue lacquer, 6 brushed metal with fine slanted lines. a = its ground, b = what tints the glow, p = [width of the colours, drift along the word, streaks, strength], at = where in the rainbow it starts, top = the small word on the top tube
+// How the word mark is made. foil: 3 mirror foil, 4 rainbow foil, 5 cracked blue lacquer, 6 brushed metal with fine slanted lines. a = its ground, b = what tints the glow, p = [width of the colours, drift along the word, streaks, strength], at = where in the rainbow it starts, top = the small word on the top tube. For mirror foil p = [width of the dark strip, how bright it is away from the side view]
 export const MARKS={
- aurared:{foil:3,a:'#ded28d',b:'#2a240d',p:[.40,0,0,0],top:'#f5f2ee'},aurablue:{foil:3,a:'#e4e7ea',b:'#171b26',p:[.44,0,0,0],top:'#f4f6f8'},quartz:{foil:5,a:'#1b3668',b:'#7f97bb',p:[0,0,0,0],top:'#8397bb'},sunset:{foil:6,a:'#d39a4c',b:'#f3dcae',p:[0,0,0,0]},
+ aurared:{foil:3,a:'#ded28d',b:'#2a240d',p:[.40,.95,0,0],top:'#f5f2ee'},aurablue:{foil:3,a:'#e4e7ea',b:'#171b26',p:[.44,.42,0,0],top:'#f4f6f8'},quartz:{foil:5,a:'#1b3668',b:'#7f97bb',p:[0,0,0,0],top:'#8397bb'},sunset:{foil:6,a:'#d39a4c',b:'#f3dcae',p:[0,0,0,0]},
  goldsilver:{foil:4,a:'#b3adb3',b:'#ffffff',p:[1.25,.12,.12,1],top:'#cfb09b'},graphite:{foil:4,a:'#a3a5b8',b:'#ffffff',p:[1.0,.35,.55,.50],at:.86},tcrsunset:{foil:4,a:'#c98a9f',b:'#ffd9c8',p:[.9,.40,.45,.45],at:.05},
  turboteal:{foil:4,a:'#566a7c',b:'#ffe9b0',p:[1.0,.62,.70,.90],at:.50},lava:{foil:4,a:'#5aa6ac',b:'#40c8ff',p:[.55,.30,.45,1],at:.70},dragonfly:{foil:4,a:'#4a5362',b:'#ffd6c8',p:[1.1,.60,.75,.72],at:.78}};
