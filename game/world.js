@@ -1,10 +1,10 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
 import * as THREE from 'three';
-import {wrap} from './track.js?v=12290548';
-import {LIN} from './post.js?v=12290548';
-import {geom} from './riders.js?v=12290548';
-import {treeKit} from './trees.js?v=12290548';
+import {wrap} from './track.js?v=12290604';
+import {LIN} from './post.js?v=12290604';
+import {geom} from './riders.js?v=12290604';
+import {treeKit} from './trees.js?v=12290604';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 uniform sampler2D tN;float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/256.).r;}
@@ -50,7 +50,11 @@ export async function buildWorld(track,{renderer,url,low,fine,people}){
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW,vN,vR;uniform sampler2D tA,tB,tC;uniform float time;vec3 gGlow;float gRo;\n${GLSL}\nvec3 tile(sampler2D t,vec2 a){vec3 c=texture2D(t,a).rgb;float m=dot(texture2D(t,a*.23+.31).rgb,vec3(.33)),q=dot(textureLod(t,a,10.).rgb,vec3(.33));return c*mix(1.,clamp(m/max(q,.001),.6,1.5),.45);}`)
    .replace('#include <map_fragment>',`{vec2 p=vW.xz;vec3 col=vec3(.5),glow=vec3(0.);float ro=.9;${body}\ndiffuseColor.rgb=col;gGlow=glow;gRo=ro;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gGlow;')};return m};
  // ---- land, in tiles so that what is out of sight is skipped
- {const LAND={mountain:`float st=1.-normalize(vN).y;vec3 g=tile(tB,p/2.4)*(.62+.72*ff(p*.12))*1.05;g=mix(g,g*vec3(1.35,1.18,.7),sst(.5,.75,ff(p*.045+9.))*.6);vec3 rock=mix(vec3(.13,.115,.095),vec3(.31,.285,.25),ff(vec2(p.x*.5+p.y*.5,vW.y*1.6)))*(.5+.45*ff(p*2.1)+.45*ff(vec2((p.x+p.y)*3.,vW.y*7.)));col=mix(g,rock,sst(.17,.32,st+.22*(ff(p*.30)-.5)));ro=1.;`,
+ {const LAND={mountain:`vec3 aN=abs(normalize(vN));float st=1.-aN.y,wx=aN.x/(aN.x+aN.z+.001);vec2 sa=vW.xy,sb=vW.zy;
+// steep ground is painted from the side, so that nothing is stretched down the slope
+vec3 g=tile(tB,p/2.4);float sd=sst(.10,.30,st);if(sd>.01)g=mix(g,mix(tile(tB,sa/2.4),tile(tB,sb/2.4),wx),sd);g*=(.62+.72*ff(p*.12))*1.05;g=mix(g,g*vec3(1.35,1.18,.7),sst(.5,.75,ff(p*.045+9.))*.6);
+float edge=st+.22*(ff(p*.30)-.5)+.10*(mix(ff(sa*1.7),ff(sb*1.7),wx)-.5),k=sst(.19,.30,edge);if(k>.01){float n1=mix(ff(sa*vec2(.45,1.3)),ff(sb*vec2(.45,1.3)),wx),n2=mix(ff(sa*vec2(1.6,3.8)),ff(sb*vec2(1.6,3.8)),wx),cr=mix(ff(sa*vec2(4.5,2.2)+7.),ff(sb*vec2(4.5,2.2)+7.),wx);vec3 tx=mix(tile(tA,sa/1.9),tile(tA,sb/1.9),wx);float gr=dot(tx,vec3(.33))/max(dot(textureLod(tA,p,10.).rgb,vec3(.33)),.001);
+vec3 rock=mix(vec3(.105,.098,.088),vec3(.30,.283,.255),sst(.25,.8,n1*.6+n2*.4))*mix(1.,clamp(gr,.4,1.8),.75);rock*=1.-.55*sst(.10,.0,abs(cr-.5)*1.2)*sst(.35,.6,n2);rock=mix(rock,g*.8,sst(.60,.75,n2)*.45*(1.-sst(.4,.6,st)));col=mix(g*mix(1.,.72,k),rock,k);}else col=g;ro=1.;`,
    coast:`vec3 sa=tile(tC,p/3.1)*(.90+.22*ff(p*.21));float wet=sst(-2.2,-3.0,vW.y+.25*(ff(p*.25)-.5));sa=mix(sa,sa*vec3(.45,.46,.48),wet);vec3 g=tile(tB,p/2.4)*vec3(1.12,1.04,.80)*(.72+.6*ff(p*.12));float gm=sst(.44,.60,ff(p*.21)*.55+ff(p*1.3)*.25+sst(6.,18.,vR.x)*.42);col=mix(sa,g,gm);float sea=vW.y+3.2+.22*sin(time*.55+ff(p*.05)*9.)+.5*(ff(p*.16)-.5);float fo=sst(.30,.0,abs(sea-.12)-.12*ff(p*.9))*sst(.32,.62,ff(p*2.2)+.25*ff(p*7.));col=mix(col,vec3(.93),fo*.85);ro=mix(1.,.35,wet);`,
    city:`col=tile(tB,p/3.4)*(.62+.42*ff(p*.2));ro=mix(.35,.75,ff(p*.33));glow=vec3(1.,.70,.40)*col*.30*sst(26.,6.,abs(vR.x));`}[key];
   const mat=patch(std({roughness:1}),'land',LAND),Q=24,norm=(i,j)=>{const a=H[j*gx+Math.max(0,i-1)],b=H[j*gx+Math.min(gx-1,i+1)],c=H[Math.max(0,j-1)*gx+i],d=H[Math.min(gz-1,j+1)*gx+i],v=[(a-b)/(2*C),1,(c-d)/(2*C)],l=Math.hypot(...v);return v.map(q=>q/l)};
@@ -179,12 +183,19 @@ uniform float time;attribute vec3 aCol;attribute vec2 aTint;varying float vAo;fl
     float zq=.30+.35*b,tq=zq/max(d.z,1e-3);vec2 s=p+d.xy*tq;if(h.w>zq){for(int k=0;k<2;k++){float x0=fract(a*7.+float(k)*.43),w=.055;float body=step(abs(s.x-x0),w*(s.y<.40?.8:1.))*step(s.y,.50)+step(length((s-vec2(x0,.56))*vec2(1.,.62)),.032);if(body>.5&&hh(vec2(id,float(k)))>.35)c=vec3(.035,.032,.034)+lamp*.02;}}
     return c*lamp*1.15;}
 vec3 lc(float r){return r<.50?vec3(1.,.70,.38):r<.80?vec3(1.,.86,.64):vec3(.66,.84,1.);}
-   void main(){vec4 S=floor(Sv*64.+.5)/64.;vec3 base=mix(vec3(.032,.036,.052),vec3(.085,.070,.066),S.y),c;if(nr.y>.5){c=base*.6;}else{float u=abs(nr.x)>.5?q.z:q.x,sideId=abs(nr.x)>.5?3.+nr.x:nr.z,fh=3.3+floor(S.z*3.)*.3,ww=S.x<.34?1.5:S.x<.67?2.6:5.2,y=q.y-4.2;float fl=floor(y/fh),k=floor(u/ww+50.);float fy=y/fh-fl,fx=u/ww+50.-k;vec2 px=vec2(fwidth(u)/ww,fwidth(y)/fh);
+   void main(){vec4 S=floor(Sv*64.+.5)/64.;vec3 base=mix(vec3(.032,.036,.052),vec3(.085,.070,.066),S.y),c;if(nr.y>.5){c=base*.6;}else{float u=abs(nr.x)>.5?q.z:q.x,sideId=abs(nr.x)>.5?3.+nr.x:nr.z,fh=3.3+floor(S.z*3.)*.3,ww=S.x<.34?1.5:S.x<.67?2.6:5.2,y=q.y-4.2;float fl=floor(y/fh),k=floor(u/ww+50.);float fy=y/fh-fl,fx=u/ww+50.-k;vec2 px=vec2(fwidth(u)/ww,fwidth(y)/fh);float near_=1.-clamp(max(px.x,px.y)*7.-.25,0.,1.),rev=0.,revT=0.;vec3 vn=normalize(vd);float gin=max(abs(nr.x)>.5?-vn.x*sign(nr.x):-vn.z*sign(nr.z),.08),gal=abs(nr.x)>.5?vn.z:vn.x;float ofy=step(.15,fy)*step(fy,.85),ofx=S.x>.67?1.:step(.115,fx)*step(fx,.885);
+     // the glass sits a hand's breadth behind the wall: look past the edge of the opening, or at the side of it
+     if(near_>.01&&y>0.&&ofx*ofy>.5){float gx=fx+gal/gin*.26/ww,gy=fy+vn.y/gin*.26/fh;float ix=S.x>.67?1.:step(.115,gx)*step(gx,.885),iy=step(.15,gy)*step(gy,.85);rev=(1.-ix*iy)*near_;revT=iy<.5?(gy>.85?.35:1.5):.8;if(ix*iy>.5){fx=mix(fx,gx,near_);fy=mix(fy,gy,near_);}}
      float r=hh(vec2(fl*31.+sideId*7.,k+S.y*91.)),fr=hh(vec2(fl,S.z*77.));float lit=.20+.42*S.z;float on=S.x>.67?step(fr,lit*1.2)*(.55+.45*r):step(r,lit*(fr<.25?1.8:.8))*(.35+.65*hh(vec2(k,fl+S.x*50.)));
      float wy=sst(.14-px.y,.16+px.y,fy)*(1.-sst(.84-px.y,.86+px.y,fy)),wx=S.x>.67?1.:sst(.10-px.x,.13+px.x,fx)*(1.-sst(.87-px.x,.90+px.x,fx));wx=mix(wx,.76,clamp(px.x*1.4-.4,0.,1.));wy=mix(wy,.68,clamp(px.y*1.4-.4,0.,1.));
      float far=clamp(max(px.x,px.y)*1.6-.5,0.,1.);on=mix(on,lit*.55,far);c=base*(.55+.45*step(.5,abs(nr.x)));c=mix(c,vec3(.016,.022,.034),wy*wx*.7);vec3 wl=lc(S.x>.67?.9-.3*fr:hh(vec2(floor(k/3.),floor(fl/4.)+S.y*30.)));float bl=.9-.62*hh(vec2(k*3.+7.,fl*5.+S.z*40.)),room=mix(.62+.38*sst(.30,.80,fy),1.,far);room*=mix(1.,.50+.5*ff(vec2(u*1.1+fl*9.,y*1.6)),1.-far);float blind=step(bl,fy)*step(S.x,.67)*step(.45,hh(vec2(k+3.,fl*7.)));room=mix(room,.62*(.9+.1*sin(y*70.)),blind*(1.-far));
      if(far<.6&&on>.02&&S.x<.67){vec3 dl=normalize(vd);float inn=abs(nr.x)>.5?-dl.x*sign(nr.x):-dl.z*sign(nr.z),al=abs(nr.x)>.5?dl.z:dl.x;vec4 h=inside(vec2(fx,fy),vec3(al/ww,dl.y/fh,inn/3.2));float k2=h.x<.5?.52+.28*step(.35,hh(floor(vec2(h.y*3.,h.z*2.)+k))):h.x<1.5?.42+.3*h.z:h.x<2.5?.22:.95;room=mix(room,k2,(1.-far*1.6)*(1.-blind));}
      float bar=(1.-sst(.012,.03,abs(fract(fx*(S.x>.67?3.:2.))-.5)*ww/(S.x>.67?3.:2.)))*(1.-far);c+=wl*on*wy*wx*.66*room*(1.-.75*bar);c+=vec3(.05,.07,.11)*wy*wx*(1.-on)*sst(.2,.9,fy)*(1.-far);
+     c=mix(c,base*(1.1+1.5*revT)+wl*on*(.05+.14*revT),rev);
+     // floor slabs: a thin edge that catches the street light and a soft shadow under it; joints in the wall
+     float ed=y/fh-fl;c*=1.-near_*.45*sst(.885,.86,ed)*sst(.80,.86,ed)*(1.-ofx*ofy);c+=near_*(vec3(.075,.060,.046)*sst(.905,.915,ed)*sst(.965,.95,ed)*(.6+.4*exp(-q.y*.06)));
+     // what the dark panes mirror: the lit side across the street
+     {float ry=clamp(-vn.y*.5+.35+fy*.12,0.,1.),fr2=.10+.9*pow(1.-gin,3.);float gl2=wy*wx*(1.-on)*near_*(1.-rev);vec2 cq=vec2(u*.16+gal*7.,ry*9.+fl*.2);float lits=step(.62,hh(floor(cq*vec2(3.,2.))))*sst(.5,.2,abs(fract(cq.x*3.)-.5))*sst(.5,.25,abs(fract(cq.y*2.)-.5));c+=gl2*fr2*(vec3(.05,.06,.11)+vec3(.34,.24,.13)*lits*(1.-ry));}
      if(y<0.){float bw=4.5,b=floor(u/bw+20.),f=fract(u/bw+20.),open_=step(hh(vec2(b,S.x*60.)),.80),yb=(q.y-.32)/2.85;vec3 lamp=mix(vec3(1.,.80,.56),mix(vec3(.80,.92,1.),vec3(1.,.70,.62),step(.5,hh(vec2(b,3.)))),step(.66,hh(vec2(b,S.z*40.))));vec3 dl=normalize(vd);float inn=abs(nr.x)>.5?-dl.x*sign(nr.x):-dl.z*sign(nr.z),alongU=abs(nr.x)>.5?dl.z:dl.x;
       vec3 d=vec3(alongU/bw,dl.y/2.85,inn/3.6);float gw=sst(.035,.045,f)*sst(.965,.955,f)*sst(.0,.012,yb)*sst(1.,.988,yb),mull=1.-sst(.006,.012,abs(fract(f*2.)-.5)*.5)*.9;c=base*1.1*(.8+.3*ff(vec2(u*3.,q.y*3.)));
       vec3 in_=open_>.5?shop(vec2(f,clamp(yb,0.,1.)),d,b+floor(S.y*50.)*7.,lamp):vec3(.02,.022,.026)*(.7+.3*step(.5,fract(q.y*7.)));float fz=clamp(max(px.x,px.y)*2.-.6,0.,1.);in_=mix(in_,lamp*.34*open_,fz);float fre=.05+.55*pow(1.-clamp(inn,0.,1.),4.);in_=mix(in_,vec3(.10,.12,.18),fre*.6);c=mix(c,mix(in_*S.w+in_*.25*(1.-S.w),vec3(.02),mull*(1.-fz)),gw);
