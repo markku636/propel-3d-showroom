@@ -60,8 +60,9 @@ export class Room{
   if(run===this.run)this.fail(WHY['server-error'])}
  async join(code,mine,n=0){this.leave();const run=this.run;code=cleanCode(code);if(code.length!==6){this.error='房號是六個英文字母或數字。';this.on.change();return}
   Object.assign(this,{state:'wait',code,mine});this.was=n;this.on.change();let p;try{p=await this.dial()}catch(e){if(run===this.run)this.fail(WHY[e.message]||WHY.network);return}
-  if(run!==this.run){p.destroy();return}this.peer=p;let far=false;for(let g=0;g<NAMES;g++){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return;if(r==='silent')far=true}
-  this.fail(far?WHY.far:WHY['peer-unavailable'])}
+  if(run!==this.run){p.destroy();return}this.peer=p;let far=[];for(let g=0;g<NAMES;g++){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return;if(r==='silent')far.push(g)}
+  for(const g of far){const r=await this.knock(p,g,TIME.dial);if(run!==this.run||r==='in'||r==='no')return}   // a first attempt can get lost on the way
+  this.fail(far.length?WHY.far:WHY['peer-unavailable'])}
  // tries the hub under one name: 'in', 'gone' (nobody has that name), 'silent' (no way through) or 'no' (turned away)
  knock(p,g,limit){const run=this.run,to=this.name(g);return new Promise(ok=>{let c,done=false;const end=r=>{if(done)return;done=true;clearTimeout(t);p.off('error',err);if(r!=='in')c?.close();ok(r)},err=e=>{if(e.type==='peer-unavailable'&&String(e.message).endsWith(to))end('gone')},t=setTimeout(()=>end('silent'),limit);p.on('error',err);
   try{c=p.connect(to,{reliable:true,serialization:'json'})}catch{}if(!c)return end('silent');c.seen=now();
