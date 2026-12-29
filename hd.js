@@ -1,7 +1,7 @@
 // The high-detail version of the bike: a finer mesh with texture coordinates, and real surface textures (normal, roughness, tint, ambient occlusion).
 // Loaded only when it is asked for. Frame colours are still worked out live, so they stay sharp at any zoom; the textures add what the surface feels like.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=bb2f2a38';
+import {patch} from './paint.js?v=37e7ab2f';
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 export const FILES=small=>['hd-mesh',...['a','b','c'].map(k=>`hd-${small?'s-':''}${k}`)];
 // tile = size of one texture repeat in mm, n = depth of the relief, t = how much the colour varies, r = how much the gloss varies, e = how bright worn outer edges get
