@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=ae6504dd';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=5f342f53';
 // An old copy of the page kept by the browser has no frame colour row: ask once for the new page.
 if(!document.getElementById('placeset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
 
-const HDMB=[37,20];   // download sizes of the high-detail version: full, phone
+const HDMB=[38,21];   // download sizes of the high-detail version: full, phone
 const $=id=>document.getElementById(id),stage=$('stage');
 // Size M, millimetres. Origin is the bottom bracket, +x forward, +y up, +z the rider's right.
 const G={stack:546,reach:388,hta:73,sta:73.5,ht:145,cs:405,drop:69.5,wb:980,rake:45,R:339};
@@ -72,12 +72,12 @@ live.n=0;
 let world=null,place_='studio',want='studio';const studioSun=[sun.position.clone(),sun.color.clone(),sun.intensity,sun.shadow.radius],lowest=ctl.maxPolarAngle;
 function light(p,c,i,r,wide=0){Object.assign(sun.shadow.camera,{left:-900-wide,right:900+wide,top:700+wide,bottom:-700-wide,far:wide?5200:3000});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(p);sun.color.copy(c);sun.intensity=i;sun.shadow.radius=r;renderer.shadowMap.needsUpdate=true}
 async function setPlace(k,quiet){if(!Object.hasOwn(SCENES,k))k='studio';want=k;marks();if(k===place_)return;let w=null;
- if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=ae6504dd');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=ae6504dd`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
+ if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=5f342f53');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=5f342f53`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
   if(want!==k){w.dispose();return}}
  world?.dispose();world=w;place_=k;rested();ground.visible=!w;scene.environment=w?w.env:studioEnv;scene.environmentIntensity=w?w.envI:1;
  if(w){scene.add(w.group);light(new THREE.Vector3(...w.sun).normalize().multiplyScalar(2300).add(sun.target.position),new THREE.Color(w.sunC),w.sunI,w.shadow,450)}else light(...studioSun);cam.far=w?450000:12000;cam.updateProjectionMatrix();
  stage.dataset.place=k;if(view===0||view===5||view===8)go(view);try{localStorage.setItem('bike-place-1',k)}catch{}if(!quiet)note(k==='studio'?'回到攝影棚。':`換到${SCENES[k][0]}了。`);draw()
- if(w&&!matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>500&&renderer.capabilities.maxTextureSize>=8192&&!navigator.connection?.saveData)w.sharpen(`./far-${k}.json?v=ae6504dd`,draw).catch(e=>console.warn('far picture',e))}
+ if(w&&!matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>500&&renderer.capabilities.maxTextureSize>=8192&&!navigator.connection?.saveData)w.sharpen(`./far-${k}.json?v=5f342f53`,draw).catch(e=>console.warn('far picture',e))}
 $('placeset').innerHTML=Object.entries(SCENES).map(([k,q])=>`<button type="button" data-place="${k}"><i style="background:${q[1]}"></i><span>${q[0]}</span></button>`).join('');
 $('placeset').onclick=e=>{const k=e.target.closest('button')?.dataset.place;if(k)setPlace(k)};
 function marks(){for(const b of $('placeset').children)b.setAttribute('aria-pressed',b.dataset.place===want)}marks();
@@ -118,7 +118,7 @@ let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'
 const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','上管前段，白晝流星和自選配色還有後下叉兩側'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
 // Official files shown by default, as SVG text by slot. PROPEL is the outlined word from Giant Taiwan's 2026 bike flyer (PDF), only turned upright. Add cadex to logos.json when it arrives.
 // The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
-const files=fetch('./logos.json?v=ae6504dd').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const files=fetch('./logos.json?v=5f342f53').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
 const note=(t,hold)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);if(!hold)say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
@@ -157,9 +157,9 @@ function applyPaint(){foil.value=cfg.type||cfg.grade==='PRO'||prod()!=='day'?0:1
  U.uKind.value.set(own?a.kind:cfg.grade==='PRO'?1:0,b.kind);U.uType.value=cfg.type;const mt=own&&cfg.matte;U.uMatte.value=mt?1:0;for(const m of coats){m.clearcoat=mt?0:1}LOGOS.forEach(l=>paint(l[0]));draw()}
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function applyParts(){for(const[n,m]of Object.entries(parts)){const[k,v]=n.split('_');const pro=cfg.grade==='PRO',rings=bigRing(),set=(red()?'R':'')+rings;if(k==='rim')m.visible=+v===cfg.rim;if(k==='spoke'||k==='nip')m.visible=v===cfg.rim+''||v===(cfg.rim===50&&!pro?'c50':'s'+cfg.rim);
-  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings'||k==='ringx')m.visible=v===set;if(k==='rdl'||k==='rdk')m.visible=v===(red()?'red':'force');if(k==='cal'||k==='fdt'||k==='cas'||k==='casl'||k==='chain'||k==='rim'||k==='spoke'||k==='crank'){const[c,j,q]=(red()?{cal:[0xc4c6c9,.9,.26],fdt:[0xc9cbcd,.9,.3],cas:[0x9b9485,1,.38],casl:[0xd4d6d8,.85,.4],chain:[0xc6c2bb,1,.32],rim:[0x323234,.1,.58],spoke:[0x363637,.2,.5],crank:[0x2b2b2d,.2,.38]}:{cal:[0x3b3c3e,.35,.4],fdt:[0x5d5766,.8,.32],cas:[0xaeaba7,1,.32],casl:[0xb6b4b0,1,.34],chain:[0xbdb9b2,1,.32],rim:[0x413f3d,.1,.56],spoke:[0x42403e,.25,.48],crank:[0x3a3938,.25,.4]})[k];m.material.color.set(c);m.material.metalness=j;m.material.roughness=q}if(k==='fd'||k==='fdm'||k==='fdt'){const at=m.userData.at??=m.position.clone(),u=(rings-46)/2;m.position.copy(at);m.position.x-=1.15*u;m.position.y+=3.88*u}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd'||k==='casl')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='cage'||k==='cagem')m.visible=cfg.cage===1;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
+  if(k.startsWith('post')||k==='frame'&&(v==='sl'||v==='pro'))m.visible=v===(pro?'pro':'sl');if(k==='ringd'||k==='rings'||k==='ringx')m.visible=v===set;if(k==='rdl'||k==='rdk')m.visible=v===(red()?'red':'force');if(k==='cal'||k==='fdt'||k==='cas'||k==='casl'||k==='chain'||k==='rim'||k==='spoke'||k==='crank'){const[c,j,q]=(red()?{cal:[0xc4c6c9,.9,.26],fdt:[0xc9cbcd,.9,.3],cas:[0x9c978d,1,.36],casl:[0xd4d6d8,.85,.4],chain:[0xd6d3cd,1,.30],rim:[0x323234,.1,.58],spoke:[0x363637,.2,.5],crank:[0x2b2b2d,.2,.38]}:{cal:[0x3b3c3e,.35,.4],fdt:[0x5d5766,.8,.32],cas:[0xaeaba7,1,.32],casl:[0xb6b4b0,1,.34],chain:[0xbdb9b2,1,.32],rim:[0x413f3d,.1,.56],spoke:[0x42403e,.25,.48],crank:[0x3a3938,.25,.4]})[k];m.material.color.set(c);m.material.metalness=j;m.material.roughness=q}if(k==='fd'||k==='fdm'||k==='fdt'){const at=m.userData.at??=m.position.clone(),u=(rings-46)/2;m.position.copy(at);m.position.x-=1.15*u;m.position.y+=3.88*u}if(k==='crank'||k==='crankm')m.visible=+v===cfg.crank;if(k==='cas'||k==='casd'||k==='casl')m.visible=+v===cfg.cas;if(['chain','pul','ringm'].includes(k))m.visible=v===cfg.cas+'-'+rings;if(k==='cage'||k==='cagem')m.visible=cfg.cage===1;if(k==='sad')m.visible=v===SADDLES[cfg.saddle][1];if(k==='rail')m.visible=v===SADDLES[cfg.saddle][2]}
  // The bar and stem are one moulded part, so a longer stem slides everything ahead of the steerer and a narrower bar moves both ends in.
- const dx=cfg.stem-100,dz=(cfg.bar-400)/2;for(const m of cockpit){const p=m.geometry.attributes.position,b=m.userData.base;for(let i=0;i<b.length;i+=3){const x=b[i],z=b[i+2],a=Math.abs(z);p.array[i]=x+dx*Math.max(ss(393,447,x),ss(28,62,a));p.array[i+2]=z+Math.sign(z)*dz*ss(40,130,a)}p.needsUpdate=true}
+ const dx=cfg.stem-100,dz=(cfg.bar-400)/2;for(const m of cockpit){const p=m.geometry.attributes.position,b=m.userData.base;for(let i=0;i<b.length;i+=3){const x=b[i],z=b[i+2],a=Math.abs(z);p.array[i]=x+dx*Math.max(ss(420,457,x),ss(28,62,a));p.array[i+2]=z+Math.sign(z)*dz*ss(40,130,a)}p.needsUpdate=true}
  if(parts.ck_tape)parts.ck_tape.material.color.set(TAPES[cfg.tape][1]);paint('cadex');renderer.shadowMap.needsUpdate=true;draw()}
 
 
@@ -230,7 +230,8 @@ const LOOK={grade:10,crank:3,cas:7,rim:1,bar:4,stem:2,tape:2,saddle:6};let look=
 const restock=v=>{const a=STOCK(),b=GRADES[v].stock;for(const n in a)if(cfg[n]===a[n])cfg[n]=b[n]};   // parts still at stock follow the grade
 // ---- the maker's three frame colours, always on screen under the bike. They belong to Advanced SL in factory paint, so a pick switches those too and says so.
 $('frameset').innerHTML=Object.entries(PRODS).map(([k,q])=>`<button type="button" data-frame="${k}"><i style="background:${q[3]}"></i><span>${q[0]}<small>${q[1]}</small></span></button>`).join('');
-$('frameset').onclick=e=>{const k=e.target.closest('button')?.dataset.frame;if(!k)return;const was=[];if(cfg.grade!=='SL'){restock('SL');cfg.grade='SL';was.push('等級換成 Advanced SL')}if(cfg.type){cfg.type=0;was.push('版型換成量產色')}cfg.prod=k;
+let ownCage=cfg.cage===1&&prod()==='day';   // the SL 0 RED photos show two bottle cages, the SL 1 photo none: a frame colour brings its own unless the person chose
+$('frameset').onclick=e=>{const k=e.target.closest('button')?.dataset.frame;if(!k)return;const was=[];if(cfg.grade!=='SL'){restock('SL');cfg.grade='SL';was.push('等級換成 Advanced SL')}if(cfg.type){cfg.type=0;was.push('版型換成量產色')}cfg.prod=k;if(!ownCage&&cfg.cage!==+(k!=='day')){cfg.cage=+(k!=='day');was.push(cfg.cage?'照官網照片裝上水壺架':'水壺架拿掉')}
  const near=cam.position.distanceTo(ctl.target)<pose(0).P.distanceTo(pose(0).T)*.6;if(near||view===9)go(0);   // a close-up of a part would hide the new colour
  keep();applyPaint();applyParts();refresh();note(`車架換成${PRODS[k][0]}了${was.length?'，'+was.join('，')+'。':'。'}`)};
 function frames(){const own=cfg.type>0,sl=cfg.grade==='SL';for(const b of $('frameset').children)b.setAttribute('aria-pressed',!own&&sl&&b.dataset.frame===cfg.prod);$('frameNow').textContent=own?`現在是 ${TYPES[cfg.type][0]} 自選配色`:sl?'點一下就換':`現在是 Advanced Pro 的${prodName()}`}
@@ -238,10 +239,10 @@ function set(k,v){if(!(k in cfg))return;if(k in LOOK){if(look!==k)go(LOOK[k]);lo
 // Redraws the step but keeps the focus and scroll position where the person was.
 function refresh(){const a=document.activeElement?.dataset,y=$('config').scrollTop;ui();$('config').scrollTop=y;if(a?.set)$('body').querySelector(`[data-set="${a.set}"][data-v="${a.v}"]`)?.focus({preventScroll:true});else if(a?.target)$('body').querySelector(`[data-target="${a.target}"]`)?.focus({preventScroll:true})}
 function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(innerWidth<=820&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
-$('config').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.step)step(+d.step);else if(d.target){target=d.target;refresh()}else if(d.set)set(d.set,d.v);
+$('config').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.step)step(+d.step);else if(d.target){target=d.target;refresh()}else if(d.set){if(d.set==='cage')ownCage=true;set(d.set,d.v)}
  else if(b.id==='total')step(4);else if(b.id==='noprice'){price={};try{localStorage.removeItem('bike-prices-1')}catch{}refresh();note('已改回查到的價格。')}
  else if(b.id==='next')step(cfg.step+1);else if(b.id==='back')step(cfg.step-1);
- else if(b.id==='reset'){const s=cfg.step;{const g=cfg.grade;Object.assign(cfg,BASE,GRADES[g].stock,{step:s,grade:g})}keep();applyPaint();applyParts();ui();note('已重設成預設的配色和零件。')}
+ else if(b.id==='reset'){const s=cfg.step;{const g=cfg.grade;Object.assign(cfg,BASE,GRADES[g].stock,{step:s,grade:g});ownCage=false}keep();applyPaint();applyParts();ui();note('已重設成預設的配色和零件。')}
  else if(b.id==='copy'){const t=textOf();try{await navigator.clipboard.writeText(t);note('已複製配置清單。')}catch{const x=$('text');x.value=t;x.hidden=false;x.focus();x.select();note('請長按或按 Ctrl+C 複製下方文字。')}}});
 ui();
 
@@ -255,7 +256,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json?v=ae6504dd';
+const url='./bike.json?v=5f342f53';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
@@ -281,7 +282,7 @@ const SMALL=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen
 const label=()=>{const b=$('hd');b.setAttribute('aria-pressed',fine);b.innerHTML=fine?'高精細':`高精細<small>${hd?'已下載':MB+' MB'}</small>`};label();
 function swap(on){lite??={parts:{...parts},cockpit:[...cockpit],coats:[...coats]};const a=on?hd:lite,b=on?lite:hd;for(const o of Object.values(b.parts))o.visible=false;for(const[k,o]of Object.entries(a.parts)){o.visible=true;parts[k]=o}
  cockpit.splice(0,9e9,...a.cockpit);coats.splice(0,9e9,...a.coats);if(on&&!hd.group.parent)scene.add(hd.group);fine=on;label();applyPaint();applyParts()}
-async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=ae6504dd');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=2b6778e8`,get=async n=>{const q=await fetch(url(n));if(!q.ok)throw q.status;const rd=q.body.getReader(),bits=[];for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;note(`正在下載高精細版，${(got/1e6).toFixed(0)} / ${MB} MB`,true)}return JSON.parse(await new Blob(bits).text())};
+async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=5f342f53');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=252a1c14`,get=async n=>{const q=await fetch(url(n));if(!q.ok)throw q.status;const rd=q.body.getReader(),bits=[];for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;note(`正在下載高精細版，${(got/1e6).toFixed(0)} / ${MB} MB`,true)}return JSON.parse(await new Blob(bits).text())};
  return loadHD({renderer,lite:parts,U,small:SMALL,get,step:t=>note(t,true),parse:b=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b,'')})}
 async function setFine(on){if(busy||on===fine)return;if(on&&!hd){if(!document.body.dataset.ready)return note('車子還在載入，等一下再點。');busy=true;$('hd').disabled=true;try{hd=await getHD();swap(true);note('換成高精細版了，放大看漆面、輪胎和把帶最明顯。')}catch(e){console.error(e);note('高精細版沒有載入成功，請再點一次。')}busy=false;$('hd').disabled=false;label();return}
  swap(on);note(on?'換成高精細版了。':'換回輕量版了。')}

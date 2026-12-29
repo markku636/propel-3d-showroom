@@ -58,7 +58,7 @@ export const TYPES=[['量產色',''],['TYPE 1','全車一個顏色，再配商�
 export const chip=p=>p.kind===2?[[12,30,9],[38,75,12],[62,25,10],[88,65,11],[20,88,7],[78,8,6]].map(([x,y,s])=>`radial-gradient(ellipse ${s*2}% ${s*1.5}% at ${x}% ${y}%,${p.c2} 40%,transparent 95%)`).join()+','+p.c:p.kind===3?`linear-gradient(135deg,${p.c},${p.c2})`:p.kind===4?`linear-gradient(180deg,color-mix(in srgb,${p.c},#fff 55%),${p.c} 42%,color-mix(in srgb,${p.c},#000 45%) 56%,${p.c})`:p.kind===1?`linear-gradient(180deg,color-mix(in srgb,${p.c},#fff 28%),${p.c} 60%)`:p.c;
 
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
-export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'paint6'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'paint8'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMm,vNm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=(modelMatrix*vec4(position,1.)).xyz;vNm=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vMm,vNm;uniform vec3 uA[4];uniform vec2 uKind;uniform float uType,uMatte,uScheme;
@@ -100,6 +100,7 @@ vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
 float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 // Stencil look, as in the close-ups: each angular patch stays clean inside, and paint misted along two of its sides fades out over a couple of centimetres with a visible grain.
+float gFl=1.;
 float flakes(vec2 q,vec3 p){float v=0.,px=max(length(fwidth(q)),.05);float grain=h3(floor(p*2.6));for(int l=0;l<2;l++){float g=l==0?47.:36.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<(l==0?.05:.18))continue;
  vec2 d=(o-k-vec2(.5)-vec2(t-.5,e-.57)*.62)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.x+=d.y*(t-.5)*.42;d.y+=d.x*(e-.57)*.30;vec2 h=g*vec2(.25+.13*t,.23+.15*e),r=abs(d)-h;
  float inside=sst(px*.7,-px*.7,max(r.x,r.y)),out1=length(max(r,0.));
@@ -115,8 +116,8 @@ void silverTeal(vec3 p,out vec3 c,out float me,out float ro){float t=1.,f=1.;
 #endif
  // sides and front or top faces each get their own flat projection, so a patch keeps its square shape all the way round
  vec3 n=normalize(vNm);float side=sst(.45,.80,abs(n.z)),sg=p.z<0.?137.:0.,k=0.;if(side>0.)k=flakes(vec2(p.x+sg,p.y),p)*side;if(side<1.)k=max(k,flakes(vec2(p.z+71.,p.x*.9+p.y*1.15),p)*(1.-side));k*=f*t;k=clamp(k+.16*sst(.45,.75,n3(p*.017+5.))*t,0.,1.);
- vec3 teal=mix(lin(vec3(.05,.72,.705)),lin(vec3(.0,.52,.555)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
- c=mix(silver,teal,t);me=mix(.42,.0,t);ro=mix(.36,.42,t);}
+ vec3 teal=mix(lin(vec3(.05,.72,.705)),lin(vec3(.0,.52,.555)),k),silver=lin(vec3(.83,.845,.855))*(.965+.07*h3(floor(p*1.6)));
+ c=mix(silver,teal,t);me=mix(.55,.0,t);gFl=.18;ro=mix(.29,.42,t);}
 vec3 neon(float m){vec3 b=lin(vec3(.18,.63,.90)),v=lin(vec3(.50,.36,.76)),k=lin(vec3(.865,.37,.575));return m<.5?mix(b,v,sst(0.,1.,m*2.)):mix(v,k,sst(0.,1.,m*2.-1.));}
 void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers the white, m = blue to pink, s = pale stripes on top
  float col,w;
