@@ -65,6 +65,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(orientation:portrait){#pad #tb{right:calc(23px + var(--sr));bottom:calc(128px + var(--sb))}}
 .touch #speed{bottom:auto;top:calc(110px + var(--st));left:calc(22px + var(--sl));right:auto;text-align:left;width:120px}.touch #speed .n{font-size:40px}.touch #power i{transform-origin:left}
 .touch .kbd{display:none}.touch #ahead{bottom:calc(150px + var(--sb));width:min(40vw,260px)}
+/* trainer */
+#gear{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#gear[open]{display:flex;flex-direction:column;gap:20px}#gear::backdrop{background:rgba(8,9,10,.5)}
+#gear h2{font-size:32px;font-weight:300}#gear .acts{margin:0;gap:8px 24px}#t-err{color:#e08374;margin-top:4px}
+#gear .live{display:flex;gap:40px;color:var(--dim)}#gear .live .n{font-size:40px;font-weight:300;color:var(--ink)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:14px}.set small{display:block;font-size:13px;color:var(--dim)}.set>:last-child{flex:none}.set .pick{gap:18px}
+.set input[type=number]{width:76px;min-height:44px;padding:0 8px;font:inherit;color:inherit;text-align:right;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--mark)}.set input:focus-visible,summary:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}
+#gear summary{cursor:pointer;color:var(--dim)}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#t-close{align-self:flex-start}
 /* pause and result */
 .sheet{position:fixed;inset:0;display:grid;justify-items:end;background:rgba(8,9,10,.34)}
 .sheet>div{width:min(440px,100%);height:100%;overflow:auto;background:var(--ground);padding:calc(44px + var(--st)) calc(var(--gut) + var(--sr)) calc(30px + var(--sb)) var(--gut);display:flex;flex-direction:column;gap:30px;touch-action:pan-y}
@@ -107,6 +114,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="row" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
   <div class="row"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
+  <div class="duo row"><span class="lab">訓練台</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
   <dl class="keys kbd"><dt>方向鍵</dt><dd>踩踏、煞車、左右轉，WASD 也可以</dd><dt>空白鍵</dt><dd>衝刺，會用體力，路上的水壺能補回來</dd><dt>C、B</dt><dd>換視角、按住回頭看</dd><dt>R、P</dt><dd>重新開始、暫停</dd></dl>
@@ -130,10 +138,20 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" id="tb">煞車</button><button type="button" id="ts">衝刺</button>
 </div>
 
-<div class="sheet" id="pause" hidden><div><h2>暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
+<div class="sheet" id="pause" hidden><div><h2>暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">訓練台</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台</h2>
+  <div><p id="t-state" role="status"></p><p id="t-err" class="lab" role="alert" hidden></p></div>
+  <div class="live" id="t-live" hidden><div><b class="n" id="t-w">0</b> W</div><div><b class="n" id="t-rpm">–</b> 轉／分</div></div>
+  <div class="acts"><button type="button" class="main" id="t-go">連接訓練台</button><button type="button" class="text" id="t-all">找不到？列出所有裝置</button><button type="button" class="text" id="t-off" hidden>中斷連線</button></div>
+  <label class="set"><span>體重<small>影響爬坡速度</small></span><span><input id="t-kg" type="number" inputmode="numeric" min="30" max="180"> kg</span></label>
+  <label class="set"><span>能維持一小時的功率<small>對手的強度照這個調整</small></span><span><input id="t-ftp" type="number" inputmode="numeric" min="50" max="500"> W</span></label>
+  <label class="set"><span>坡度改變阻力<small id="t-how"></small></span><input id="t-slope" type="checkbox"></label>
+  <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
+  <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details>
+  <button type="button" class="text" id="t-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12290643"></script>
+<script type="module" src="./main.js?v=12290900"></script>
 </body>
 </html>
