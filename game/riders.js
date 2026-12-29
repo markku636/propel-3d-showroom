@@ -1,12 +1,12 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=12290325';
+import {patch} from './paint.js?v=12290344';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 export function geom(o){const g=new THREE.BufferGeometry(),n=o.n,dec=(b,s)=>{const t=new Uint8Array(n*s);MD.decodeVertexBuffer(t,n,s,bytes(b));return t},p=new Int16Array(dec(o.p,8).buffer),f=new Float32Array(n*3),q=dec(o.o,4),nr=new Int8Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++){f[i*3+k]=p[i*4+k]/20;nr[i*3+k]=q[i*4+k]}
  g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));const ix=new Uint8Array(o.m*4);MD.decodeIndexBuffer(ix,o.m,4,bytes(o.i));let I=new Uint32Array(ix.buffer);if(n<65536)I=new Uint16Array(I);g.setIndex(new THREE.BufferAttribute(I,1));
- if(o.a){const a=dec(o.a,8),c=new Uint8Array(n*3),m=new Uint8Array(n*2),t=new Uint8Array(n*2);for(let i=0;i<n;i++){c.set(a.subarray(i*8,i*8+3),i*3);m[i*2]=a[i*8+3];m[i*2+1]=a[i*8+4];t[i*2]=a[i*8+5]}g.setAttribute('aCol',new THREE.BufferAttribute(c,3,true));g.setAttribute('aMr',new THREE.BufferAttribute(m,2,true));g.setAttribute('aTint',new THREE.BufferAttribute(t,2,true))}
+ if(o.a){const a=dec(o.a,8),c=new Uint8Array(n*3),m=new Uint8Array(n*2),t=new Uint8Array(n*2);for(let i=0;i<n;i++){c.set(a.subarray(i*8,i*8+3),i*3);m[i*2]=a[i*8+3];m[i*2+1]=a[i*8+4];t[i*2]=a[i*8+5];t[i*2+1]=a[i*8+6]}g.setAttribute('aCol',new THREE.BufferAttribute(c,3,true));g.setAttribute('aMr',new THREE.BufferAttribute(m,2,true));g.setAttribute('aTint',new THREE.BufferAttribute(t,2,true))}
  if(o.u)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(dec(o.u,4).buffer),2,true));if(o.s)g.userData.size=o.s;return g}
 // one side (sign of z) of a shape that holds both
 function half(g,side){const p=g.attributes.position,ix=g.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(p.getZ(ix[i])*side>0)o.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(o);return g}
@@ -31,9 +31,34 @@ void cloth(inout vec3 c,inout float me,inout float ro){vec3 p=vP,A=vIA,B=vIB,ski
  else if(k<9.5){c=mix(skin,vec3(.02),up(p.y-272.));}
  else if(k<10.5){c=mix(vec3(.02),skin,max(up(p.x-611.),0.));c=mix(c,B,up(514.-p.x));ro=.65;}
  else{float s=p.x*.6595+p.y*.7517;if(k>11.5)s=700.-p.y*1.15;c=mix(A,B,up(s-250.)*up(412.-s));c=mix(c,vec3(.02),ln(5.,s-250.)+ln(5.,s-412.));me=.1;ro=.34;}}`;
-function partMaterial(near){const m=new THREE.MeshStandardMaterial();m.customProgramCacheKey=()=>'part2';m.onBeforeCompile=s=>{s.uniforms.uNear={value:near};
+// Close-up surface detail for the choosing screen: small relief pictures from the showroom's detailed version (fibre, weave, tape, rubber, leather, brushed metal, satin), laid on from the three main directions, plus the shading worked out in advance.
+export const SURF={value:null};
+const AO=`{float nv=saturate(dot(geometryNormal,geometryViewDir));float so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;float dk=mix(1.,gAo,.45);reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
+#ifdef USE_CLEARCOAT
+clearcoatSpecularIndirect*=so;clearcoatSpecularDirect*=dk;
+#endif
+}`;
+const HD=`
+uniform highp sampler2DArray tM;uniform mat3 normalMatrix;varying vec3 vN;varying float vAo;float gAo=1.,gCc=0.,gCr=.2;vec3 gD=vec3(0.);
+vec3 tap(vec2 uv,float l){return texture(tM,vec3(uv,l)).rgb;}
+void surface(inout vec3 c,inout float me,inout float ro){float k=floor(vCode+.5);if(k<12.5)return;float lu=dot(c,vec3(.3,.6,.1));vec3 p=vP,n=normalize(vN);float L=6.,tile=40.,nk=.75,tk=.6,rk=.3;
+ vec2 ax=p.x>90.?vec2(${(-Math.sqrt(405**2-69.5**2)+980).toFixed(2)},69.5):vec2(${(-Math.sqrt(405**2-69.5**2)).toFixed(2)},69.5),q=p.xy-ax;float r=length(q);
+ if(k<13.5){float a=atan(q.y,q.x)*330.,z=p.z,aw=max(fwidth(z),.05);float g=abs(fract((a+abs(z)*1.1)/(6.2832*330./190.))-.5)*2.,band=smoothstep(3.,4.,abs(z))*smoothstep(11.5,10.5,abs(z))*step(330.,r);float w=clamp(1.4-aw*1.2,0.,1.);
+  c=mix(vec3(.030,.030,.031),vec3(.021,.021,.022),smoothstep(334.,326.,r));c*=1.-.62*band*smoothstep(.80,.90,g)*w;ro=mix(.62,.80,smoothstep(326.,334.,r));c*=1.+.35*w*(fract(sin(dot(floor(vec2(a*2.,z*2.+r)),vec2(12.9,78.2)))*43758.5)-.5);return;}
+ if(k<16.5){c=vec3(.0215,.0220,.0232);me=0.;}else if(k<17.5||k>20.5)c=vec3(lu);else if(k>19.5)c=vec3(lu)*vec3(1.02,1.,.985)*1.25+.02;
+ if(k<14.5){L=0.;tile=102.;nk=.35;tk=.30;ro=.40;gCc=.55;gCr=.24;}else if(k<15.5){L=0.;tile=60.;nk=.3;tk=.34;ro=.34;gCc=1.;gCr=.08;}else if(k<16.5){L=1.;tile=52.;nk=.6;tk=.75;ro=.36;gCc=.9;gCr=.10;}else if(k<17.5){L=2.;tile=64.;nk=1.2;tk=.8;rk=-.35;}else if(k<18.5){L=3.;tile=26.;nk=1.1;tk=.6;rk=-.3;}else if(k<19.5){L=4.;tile=60.;nk=1.5;tk=.9;}else if(k<20.5){L=5.;tile=100.;nk=.6;tk=.7;rk=.35;}
+ vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 X=tap(p.zy/tile,L),Y=tap(p.xz/tile,L),Z;bool ring=k<14.5?r>250.:k>19.5&&k<20.5&&(r<98.||length(p.xy)<118.);
+ if(ring){if(k>19.5&&length(p.xy)<118.)q=p.xy;float R=max(length(q),2.);vec2 e=q/R,t=vec2(-e.y,e.x),dx=dFdx(q),dy=dFdy(q);Z=textureGrad(tM,vec3(atan(q.y,q.x)*R/tile,R/tile,L),vec2(dot(dx,t),dot(dx,e))/tile,vec2(dot(dy,t),dot(dy,e))/tile).rgb;vec2 v=Z.xy*2.-1.;gD+=w.z*vec3(t*v.x+e*v.y,0.);}
+ else{Z=tap(p.xy/tile,L);gD+=w.z*vec3(Z.xy*2.-1.,0.);}
+ vec2 a=X.xy*2.-1.,b=Y.xy*2.-1.;gD+=w.x*vec3(0.,a.y,a.x)+w.y*vec3(b.x,0.,b.y);gD*=nk;float t=(X.z*w.x+Y.z*w.y+Z.z*w.z)*2.-1.;c*=max(0.,1.+t*tk*1.4);ro=clamp(ro+t*rk*.6,.08,1.);if(k>20.5)c=max(c,vec3(.012));}`;
+function partMaterial(near,hd){const m=hd?new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.2}):new THREE.MeshStandardMaterial();m.customProgramCacheKey=()=>'part3'+(hd?'h':'');m.onBeforeCompile=s=>{s.uniforms.uNear={value:near};
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aCol,iB;attribute vec4 iA;attribute vec2 aMr,aTint;varying vec3 vCol,vP,vIA,vIB;varying vec2 vMr;varying float vSkin,vCode;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCol=aCol*aCol;vMr=aMr;vP=position;vIA=iA.rgb;vIB=iB;vSkin=iA.a;vCode=aTint.x*25.5;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCol;varying vec2 vMr;uniform float uNear;'+CLOTH).replace('#include <map_fragment>','if(uNear>0.&&length(vViewPosition)<uNear*(.6+.4*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)))discard;vec3 pc=vCol;float pMe=vMr.x,pRo=vMr.y;if(vCode>.5)cloth(pc,pMe,pRo);diffuseColor.rgb=pc;').replace('#include <roughnessmap_fragment>','float roughnessFactor=pRo;').replace('#include <metalnessmap_fragment>','float metalnessFactor=pMe;')};return m}
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCol;varying vec2 vMr;uniform float uNear;'+CLOTH).replace('#include <map_fragment>','if(uNear>0.&&length(vViewPosition)<uNear*(.6+.4*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)))discard;vec3 pc=vCol;float pMe=vMr.x,pRo=vMr.y;if(vCode>.5&&vCode<12.6)cloth(pc,pMe,pRo);diffuseColor.rgb=pc;').replace('#include <roughnessmap_fragment>','float roughnessFactor=pRo;').replace('#include <metalnessmap_fragment>','float metalnessFactor=pMe;');
+ if(hd){s.uniforms.tM=SURF;s.vertexShader=s.vertexShader.replace('varying vec3 vCol,','varying vec3 vN;varying float vAo;varying vec3 vCol,').replace('vCol=aCol*aCol;','vCol=aCol*aCol;vN=normal;vAo=aTint.y;');
+  s.fragmentShader=s.fragmentShader.replace('void main() {',HD+'\nvoid main() {').replace('diffuseColor.rgb=pc;','gAo=vAo;surface(pc,pMe,pRo);diffuseColor.rgb=pc;').replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\nnormal=normalize(normal+normalMatrix*gD*.001);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=gCc*mix(.4,1.,gAo);material.clearcoatRoughness=gCr;').replace('#include <aomap_fragment>',AO)}};return m}
+// the strip of grey tiles becomes a stack of small textures: relief x, relief y, tint
+export async function surfaces(j,renderer){const im=await createImageBitmap(new Blob([bytes(j.img)],{type:'image/webp'}),{colorSpaceConversion:'none'}),S=im.width/3,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const out=new Uint8Array(S*S*4*j.n);for(let l=0;l<j.n;l++){const d=x.getImageData(0,l*S,S*3,S).data;for(let i=0;i<S;i++)for(let k=0;k<S;k++){const o=(l*S*S+i*S+k)*4;for(let q=0;q<3;q++)out[o+q]=d[(i*S*3+k+q*S)*4];out[o+3]=255}}
+ const t=new THREE.DataArrayTexture(out,S,S,j.n);Object.assign(t,{wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy()),needsUpdate:true});SURF.value=t}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4();
 const AX=V(-Math.cos(73*Math.PI/180),Math.sin(73*Math.PI/180),0),HEAD=V(388,546,0);
 const JERSEY={day:['#f2f2f0','#1d2f86'],miami:['#e84f8f','#2b9fe6'],silver:['#19b8b0','#e8ecee'],black:['#30333c','#e9eaec']};
@@ -44,7 +69,7 @@ const LEG=[475,490],ARM=[325,300];
 // One bike of either grade, with the showroom's paint and word marks. Used by the player in the race and on the choosing screen.
 const SILVERY=[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]];
 export class Bike{
- constructor(scene,parts,logoParts,svg){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0);this.all=[];this.logos=[];const U={uScheme:this.scheme};
+ constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U={uScheme:this.scheme};
   const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U),pf=paint(false);
   add(geom(parts.coat),pf,'body');add(geom(parts.coatf),paint(true),'steer');add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro'])if(parts[g])for(const k in parts[g])add(geom(parts[g][k]),k==='coat2'?pf:this.mat,k==='coat2'?'body':k,g);
   for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(/^(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}

@@ -3,10 +3,10 @@ export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc
 // The bikes to choose from. The four figures are settings of this game, not measured data.
 export const BIKES={sl:{name:'Propel Advanced SL',spec:'一體式座桿、CADEX 輪組，46/33T',prods:['day','miami','silver'],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},pro:{name:'Propel Advanced Pro',spec:'Vector 座桿、Giant SLR 輪組，48/35T',prods:['black'],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
-export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint1'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;');
+export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint2'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTint;varying float vAo;varying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;vAo=aTint.y;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vMm;uniform float uScheme;
+varying float vAo;varying vec3 vMm;uniform float uScheme;
 float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -64,4 +64,8 @@ void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers
 #endif
  vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
  c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}
+{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`).replace('#include <aomap_fragment>',`{float gAo=vAo,nv=saturate(dot(geometryNormal,geometryViewDir)),so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.),dk=mix(1.,gAo,.45);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
+#ifdef USE_CLEARCOAT
+clearcoatSpecularIndirect*=so;clearcoatSpecularDirect*=dk;
+#endif
+}`)};return mat}
