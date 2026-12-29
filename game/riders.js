@@ -1,6 +1,6 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=12290433';
+import {patch} from './paint.js?v=12290442';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -84,7 +84,7 @@ export async function surfaces(j,renderer){const im=await createImageBitmap(new 
  const t=new THREE.DataArrayTexture(out,S,S,j.n);Object.assign(t,{wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy()),needsUpdate:true});SURF.value=t}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4();
 const AX=V(-Math.cos(73*Math.PI/180),Math.sin(73*Math.PI/180),0),HEAD=V(388,546,0);
-const JERSEY={day:['#e6e3da','#26344f'],miami:['#c9607f','#5f9dbf'],silver:['#3f8f8b','#d9d9d2'],black:['#2b2d31','#d8d5cb']};
+const JERSEY={prism:['#e9e8e4','#4b4289'],day:['#e6e3da','#26344f'],miami:['#c9607f','#5f9dbf'],silver:['#3f8f8b','#d9d9d2'],black:['#2b2d31','#d8d5cb']};
 const TEAMS=[['#a3473a','#e3ddcf','#8a3a30'],['#33506e','#dcdcd6','#2b4560'],['#c49a45','#26272a','#b08838'],['#4f6b52','#e4e0d2','#445e48'],['#6b5168','#d9c3a0','#5a4358']];
 const lin=c=>new THREE.Color(c);
 const LEG=[475,490],ARM=[325,300];
@@ -94,19 +94,19 @@ const SILVERY=[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]];
 export class Bike{
  constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U={uScheme:this.scheme};
   const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U),pf=paint(false);
-  add(geom(parts.coat),pf,'body');add(geom(parts.coatf),paint(true),'steer');add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro'])if(parts[g])for(const k in parts[g])add(geom(parts[g][k]),k==='coat2'?pf:this.mat,k==='coat2'?'body':k,g);
-  for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(/^(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}
+  const pk=paint(true),not=o=>o.userData.not='tcr';not(add(geom(parts.coat),pf,'body'));not(add(geom(parts.coatf),pk,'steer'));add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro','tcr'])if(parts[g])for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}
+  for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}
  foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform float uFoil;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-if(uFoil>.5){vec3 V=normalize(vViewPosition);diffuseColor.rgb=band(1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7);roughnessFactor=.32;metalnessFactor=.2;}`)}}
+if(uFoil>.5){vec3 V=normalize(vViewPosition);float ft=1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7;if(uFoil>1.5){float q=sin(vMapUv.y*6.+vMapUv.x*9.+dot(normal,V)*5.+V.x*4.);diffuseColor.rgb=mix(mix(vec3(.050,.030,.23),vec3(.035,.085,.34),smoothstep(-.5,.6,q)),vec3(.24,.075,.29),smoothstep(.55,1.,-q));}else diffuseColor.rgb=band(ft);roughnessFactor=.32;metalnessFactor=.2;}`)}}
  // colours: same word mark treatment as the showroom, the shape of the official files is never touched
- async paint(prod){this.prod=prod;this.grade=prod==='black'?'pro':'sl';this.scheme.value=['day','miami','silver','black'].indexOf(prod);this.foil.value=prod==='day'?1:0;this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
-  if(this.prod!==prod)return;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'||slot==='forklow'&&prod!=='miami'||slot==='propel'&&+n<2&&prod!=='day';if(m.userData.off)continue;
+ async paint(prod){this.prod=prod;this.grade=prod==='black'?'pro':prod==='prism'?'tcr':'sl';this.scheme.value=['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
+  if(this.prod!==prod)return;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'||slot==='forklow'&&prod!=='miami'||slot==='propel'&&+n<2&&prod!=='day';if(m.userData.off)continue;
    const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(W*.96/iw,H*.9/ih);x.drawImage(im,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
    if(prod==='miami'){x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}else if(silver){const f=x.createLinearGradient(0,0,0,H);SILVERY.forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}else if(slot==='propel'){x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=silver?.45:0;m.material.needsUpdate=true}this.vis()}
- vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&(!u.grade||u.grade===this.grade)}}
+ vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}}
  place(P){for(const m of this.all){m.matrix.copy(P[m.userData.on]);m.matrixWorldNeedsUpdate=true}}
 }
 // matrices for a bike that stands still; turn = handlebar angle, crank = pedal angle
