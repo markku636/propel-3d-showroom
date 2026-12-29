@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><base href="https://markku636.github.io/propel-3d-showroom/game/"><script type=module>
+const say=t=>parent.postMessage({say:t},'*'),q=location.search.slice(1),host=q==='host',t0=performance.now(),at=()=>((performance.now()-t0)/1000).toFixed(1)+'s';let got=0;
+addEventListener('error',e=>say((host?'host ':'guest ')+'error '+e.message));
+try{const {Room}=await import('./net.js?v=12291200');const who=host?'host':'guest';let begun=false;
+const r=new Room({change(){say(`${who} ${at()} ${r.state} players ${r.players.map(p=>p.name+':'+p.look).join(' ')} ${r.error}`);if(host&&r.players.length===2&&!begun){begun=true;r.begin()}},load(D){say(who+' load '+D.field.length);r.loaded(D.n)},go(n){say(who+' go');let i=0;const t=setInterval(()=>{r.state==='on'&&r.send?.([i/10,i,0,10,0,0,0,1,80,0]);if(++i>30)clearInterval(t)},100);setTimeout(()=>say(`${who} got ${got} positions, fast lane ${host?[...r.links.values()].map(c=>c.fast?.readyState):r.hub?.fast?.readyState}`),4500)},state(){got++},fin(){},shout(){},sprint(){},out(){},away(){},in(){},news(t){say(who+' news '+t)},closed(t){say(who+' closed '+t)}});
+if(host){await r.open({name:'房主',watt:false,look:'pro-3g-BK003-BU003-GY001',key:'a1'},{track:'coast'});if(r.in)parent.postMessage({code:r.code},'*')}else await r.join(q,{name:'朋友',watt:false,look:'tcr-2g-WT001-RD002-BK001',key:'b2'});}catch(e){say('failed '+e.message)}
+</script>
