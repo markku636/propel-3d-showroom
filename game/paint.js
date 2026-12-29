@@ -1,16 +1,41 @@
-// Frame paint, taken from the showroom page: the three factory colours of the 2027 Propel Advanced SL, drawn by the shader in bike millimetres.
+// Frame paint, taken from the showroom page: the factory colours and the buyer's own TYPE 1 to 3, drawn by the shader in bike millimetres.
 export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)'],prism:['稜鏡珍珠','linear-gradient(120deg,#f2f3f1 30%,#d9ebe4 48%,#eadfee 64%,#5a49b8 88%)'],black:['黑','linear-gradient(135deg,#3a3230 30%,#1d1816 70%,#5a4f4b)']};
 // The bikes to choose from. The four figures are settings of this game, not measured data.
 export const BIKES={sl:{name:'Propel Advanced SL',spec:'一體式座桿、CADEX 輪組，46/33T',prods:['day','miami','silver'],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},tcr:{name:'TCR Advanced SL',spec:'一體式座桿、CADEX Max 40 輪組，46/33T',prods:['prism'],ride:{top:.998,push:1.09,grip:1.04,rest:1.02},bars:[78,95,84,78]},pro:{name:'Propel Advanced Pro',spec:'Vector 座桿、Giant SLR 輪組，48/35T',prods:['black'],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
+// Where the second colour of TYPE 2 (cut ends) and TYPE 3 (fade) sits: 0 = main colour, 1 = second colour at the front and rear ends. The Propel borders are the showroom's; the TCR has a sloping top tube, so its own are moved to the same places on that frame.
+export const ZONE=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+float edge(float d){return sst(-.7,.7,d);}
+float zone(vec3 p,float type,bool fork,bool tcr){
+ if(type<1.5)return 0.;
+ if(fork){float s=(p.x-388.)*.29237-(p.y-546.)*.9563-145.;return type<2.5?edge(92.-s):1.-sst(95.,285.,s);}
+ float u=p.x*.6595+p.y*.7517,st=-p.x*.28402+p.y*.95882;
+ if(type<2.5){
+  if(p.x>70.)return p.y>440.?1.:edge(u-(tcr?502.:458.));
+  if(tcr&&p.x>-95.&&p.y>422.)return 1.;
+  float rear=edge(-(p.x*.68+p.y*.73)+(-256.*.68+217.*.73)),cs=p.y<82.?edge(-46.-p.x):0.;
+  return p.y>385.?edge(st-(tcr?424.:446.)):max(rear*step(p.x,-120.),cs);
+ }
+ float dt=sst(455.,600.,u),tt=sst(60.,270.,p.x),lo=tcr?400.:425.,hi=tcr?440.:480.;
+ float front=p.x<40.?0.:mix(dt,max(dt,tt),sst(lo,hi,p.y)),rear=(1.-sst(-345.,-150.,p.x))*(1.-step(372.,p.y));
+ return max(p.y>hi?tt:front,rear);
+}`;
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
-export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint4'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint5'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTint;varying float vAo;varying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;vAo=aTint.y;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying float vAo;varying vec3 vMm;uniform float uScheme;
-float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+varying float vAo;varying vec3 vMm;uniform float uScheme;uniform vec3 uA[4],uOwn;uniform vec2 uKind;   // uA = main and second colour, each with its companion; uOwn = type, matt, TCR frame
+${ZONE}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return n3(p)*.5+n3(p*2.1+7.)*.28+n3(p*4.3+3.)*.15+n3(p*9.1)*.07;}
+// the five kinds of the colour chart: solid, metallic, hand-made pattern, colour-shifting, electroplated
+void coat(vec3 a,vec3 b,float k,vec3 p,float nv,out vec3 c,out float me,out float ro){float mt=uOwn.y;
+ c=a;me=0.;ro=mix(.42,.62,mt);
+ if(k>3.5){me=1.;ro=mix(.1,.36,mt);c=a*1.12;}
+ else if(k>2.5){c=mix(b,a,sst(.25,.92,nv));me=.55;ro=mix(.3,.48,mt);}
+ else if(k>1.5){float n=fbm(p*vec3(.045,.03,.045)+fbm(p*.02)*3.);float v=sst(.07,.0,abs(n-.5))*.85+sst(.56,.66,n)*.6;c=mix(a,b,clamp(v,0.,1.));me=.15;ro=mix(.4,.6,mt);}
+ else if(k>.5){float f=h3(floor(p*1.6));c=a*(.93+.22*f*f);me=.42;ro=mix(.34,.52,mt);}
+}
 // ---- two factory colours of the 2027 Propel Advanced SL 0 RED. Zones are placed in bike millimetres, read off the side photos on Giant Taiwan's site.
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
@@ -64,7 +89,8 @@ void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers
 #endif
  vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
  c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>3.5){float f=h3(floor(vMm*1.9)),nv=abs(dot(normal,Ve)),t=n3(vMm*.006)*.7+nv*1.25;vec3 gr=vec3(.60,.70,.655),pk=vec3(.70,.60,.69),bl=vec3(.60,.655,.72);vec3 tint=mix(mix(gr,pk,sst(.35,.75,t)),bl,sst(.95,1.35,t));diffuseColor.rgb=mix(vec3(.70,.71,.70),tint,.62-.30*sst(.5,1.,nv))*(.965+.06*f);metalnessFactor=.12;roughnessFactor=.36;}else if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`).replace('#include <dithering_fragment>','gl_FragColor.a=0.;').replace('#include <aomap_fragment>',`{float gAo=vAo,nv=saturate(dot(geometryNormal,geometryViewDir)),so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.),dk=mix(1.,gAo,.45);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
+{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>4.5){float nv=clamp(dot(normal,Ve),0.,1.),z=zone(vMm,uOwn.x,FORK==1,uOwn.z>.5);
+if(z<1.)coat(uA[0],uA[1],uKind.x,vMm,nv,diffuseColor.rgb,metalnessFactor,roughnessFactor);if(z>0.){vec3 c;float m,r;coat(uA[2],uA[3],uKind.y,vMm,nv,c,m,r);diffuseColor.rgb=mix(diffuseColor.rgb,c,z);metalnessFactor=mix(metalnessFactor,m,z);roughnessFactor=mix(roughnessFactor,r,z);}}else if(uScheme>3.5){float f=h3(floor(vMm*1.9)),nv=abs(dot(normal,Ve)),t=n3(vMm*.006)*.7+nv*1.25;vec3 gr=vec3(.60,.70,.655),pk=vec3(.70,.60,.69),bl=vec3(.60,.655,.72);vec3 tint=mix(mix(gr,pk,sst(.35,.75,t)),bl,sst(.95,1.35,t));diffuseColor.rgb=mix(vec3(.70,.71,.70),tint,.62-.30*sst(.5,1.,nv))*(.965+.06*f);metalnessFactor=.12;roughnessFactor=.36;}else if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`).replace('#include <dithering_fragment>','gl_FragColor.a=0.;').replace('#include <aomap_fragment>',`{float gAo=vAo,nv=saturate(dot(geometryNormal,geometryViewDir)),so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.),dk=mix(1.,gAo,.45);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
 #ifdef USE_CLEARCOAT
 clearcoatSpecularIndirect*=so;clearcoatSpecularDirect*=dk;
 #endif
