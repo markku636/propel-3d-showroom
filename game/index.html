@@ -43,8 +43,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .proto{font-size:13px;color:var(--dim)}
 /* race display: small, light, at the edges */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 0 12px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5)}#hud>*{position:absolute}
-#hud::before{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(8,9,10,.38),transparent)}
-#hud::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,rgba(8,9,10,.34))}#hud>*{z-index:1}
+#hud::before{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(8,9,10,.22),transparent)}
+#hud::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,rgba(8,9,10,.26))}#hud>*{z-index:1}
 .n{font-weight:400;line-height:1}
 #place{left:calc(26px + var(--sl));top:calc(20px + var(--st));display:flex;gap:26px;align-items:baseline}#place #rank{font-size:42px;font-weight:300}#place #of,#place #lap{font-size:18px}#place div{font-size:14px}
 #gaps{left:calc(27px + var(--sl));top:calc(74px + var(--st));display:grid;font-size:14px;line-height:1.55}
@@ -102,7 +102,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <h1>選賽道</h1>
   <div id="o-track" role="group" aria-label="賽道"></div>
   <div class="duo"><div class="row"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
-  <div class="row"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div></div>
+  <div class="row"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
+  <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
   <dl class="keys kbd"><dt>方向鍵</dt><dd>踩踏、煞車、左右轉，WASD 也可以</dd><dt>空白鍵</dt><dd>衝刺，會用體力，路上的水壺能補回來</dd><dt>C</dt><dd>換視角，數字 1 到 5 直接選</dd><dt>B</dt><dd>按住回頭看</dd><dt>R、P</dt><dd>重新開始、暫停</dd></dl>
@@ -129,6 +130,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12290344"></script>
+<script type="module" src="./main.js?v=12290413"></script>
 </body>
 </html>

@@ -1,18 +1,19 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=12290344';
-import {Race,LEVELS} from './physics.js?v=12290344';
-import {Peloton} from './riders.js?v=12290344';
-import {buildWorld} from './world.js?v=12290344';
-import {PRODS,BIKES} from './paint.js?v=12290344';
-import {Garage} from './garage.js?v=12290344';
-import {Sound} from './audio.js?v=12290344';
-import {Extras} from './fx.js?v=12290344';
+import {TRACKS,Track,wrap} from './track.js?v=12290413';
+import {Race,LEVELS} from './physics.js?v=12290413';
+import {Peloton} from './riders.js?v=12290413';
+import {buildWorld} from './world.js?v=12290413';
+import {PRODS,BIKES} from './paint.js?v=12290413';
+import {Garage} from './garage.js?v=12290413';
+import {Sound} from './audio.js?v=12290413';
+import {Extras} from './fx.js?v=12290413';
+import {Post} from './post.js?v=12290413';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 const NAMES=['','阿嵐','小石','橘子','青山','晚風'];
 // the shape of a circuit as a small line drawing
 const outline=t=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<t.n;i++){a=Math.min(a,t.x[i]);b=Math.max(b,t.x[i]);c=Math.min(c,t.z[i]);d=Math.max(d,t.z[i])}const s=Math.min(54/(b-a),42/(d-c)),p=[];for(let i=0;i<t.n;i+=12)p.push(((t.x[i]-(a+b)/2)*s+29).toFixed(1)+' '+((t.z[i]-(c+d)/2)*s+23).toFixed(1));return`<svg viewBox="0 0 58 46" aria-hidden="true"><path d="M${p.join('L')}Z"/></svg>`};
-const touch=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch'),low=touch;document.documentElement.classList.toggle('touch',touch);
+const touch=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');let tier=store.get('tier',null)??(touch?1:2);document.documentElement.classList.toggle('touch',touch);
 const OPEN=['mountain','coast','city'];           // circuits that can be ridden
 const pick={bike:'sl',track:'mountain',prod:'day',level:'mid',laps:2,...store.get('pick',{})};if(!OPEN.includes(pick.track))pick.track='mountain';if(!BIKES[pick.bike])pick.bike='sl';if(!BIKES[pick.bike].prods.includes(pick.prod))pick.prod=BIKES[pick.bike].prods[0];if(!LEVELS[pick.level])pick.level='mid';if(![1,2,3].includes(pick.laps))pick.laps=2;
 const fmt=(t,d=1)=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+s.toFixed(d).padStart(3+d,'0')};
@@ -20,18 +21,18 @@ const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),angle=(a,
 
 // ---- picture
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch{$('lt').textContent='這個瀏覽器沒有開啟 3D 功能（WebGL），所以不能玩。';throw new Error('no webgl')}
-renderer.toneMapping=THREE.NeutralToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;const post=new Post(renderer);let post2=null;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.12,2500),sound=new Sound();
-let quality=Math.min(devicePixelRatio||1,touch?1.6:1.75),world=null,peloton=null,race=null,fx=null,mode='load',view=store.get('view',0)%5,garage=null,peek=0;
+const pixels=()=>Math.min(devicePixelRatio||1,[1,touch?1.5:1.5,touch?1.75:2][tier]);let quality=pixels(),world=null,peloton=null,race=null,fx=null,mode='load',view=store.get('view',0)%5,garage=null,peek=0;
 function size(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(quality);renderer.setSize(w,h,false);cam.aspect=w/h;const r=$('menu').getBoundingClientRect();
  // while the menu is open the bike sits in the part of the screen that the menu leaves free
  if(mode==='garage'){const g=garageFree();cam.setViewOffset(w,h,0,Math.round(h/2-(g.top+g.h/2)),w,h)}else if(mode==='menu'&&r.width){const tall=r.top>10;tall?cam.setViewOffset(w,h,0,Math.round((h-r.top)/2),w,h):cam.setViewOffset(w,h,-Math.round(r.right/2),0,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
-addEventListener('resize',size);
+addEventListener('resize',size);const setPixels=()=>{quality=top_=pixels();size()};
 // the part of the screen the choosing screen leaves for the bike
 function garageFree(){const H=innerHeight,p=$('g-panel').getBoundingClientRect(),v=$('g-views').getBoundingClientRect(),t=innerWidth<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=innerWidth<=560?v.top:p.top;return{top:t,h:Math.max(80,b-t),w:innerWidth,H}}
 async function getJSON(url,onto){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!onto)return r.json();const rd=r.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onto(n)}return JSON.parse(await new Blob(parts).text())}
-let wanting=0;
-async function setTrack(k){const my=++wanting;$('go').disabled=true;$('go').textContent='正在鋪路';await new Promise(r=>setTimeout(r,30));const w=await buildWorld(new Track(k),{renderer,url:`./scene-${k}.json?v=12290344`,low});if(my!==wanting){w.dispose();return}
+let wanting=0,folk=null;
+async function setTrack(k){const my=++wanting;$('go').disabled=true;$('go').textContent='正在鋪路';await new Promise(r=>setTimeout(r,30));const w=await buildWorld(new Track(k),{renderer,url:`./scene-${k}.json?v=12290413`,low:touch||tier<1,fine:!touch&&tier>1,people:await folk});if(my!==wanting){w.dispose();return}
  world?.dispose();world=w;cam.near=.12;cam.far=2500;scene.add(w.group);scene.environment=w.env;scene.environmentIntensity=w.envI;scene.fog=w.fog;mapBase=null;newRace();$('go').disabled=false;$('go').textContent='開始比賽'}
 function newRace(){race=new Race(pick.track,{laps:pick.laps,level:pick.level,seed:Date.now()%1e6,ride:BIKES[pick.bike].ride});{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();fx?.clear();showLap()}
 
@@ -44,6 +45,7 @@ function bikeInfo(){const b=BIKES[pick.bike];$('g-spec').textContent=b.spec;$('b
 const repaint=()=>{$('g-paint').textContent=PRODS[pick.prod][0];peloton?.paint(pick.prod);garage?.paint(pick.prod)};
 seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+(pick.bike==='sl'?'pro':'sl'),pick.prod);const l=BIKES[pick.bike].prods,o=store.get('prod-'+pick.bike,'');pick.prod=l.includes(o)?o:l[0];store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
+{const el=$('o-tier');el.innerHTML=['低','中','高'].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
 seg('o-laps',[1,2,3].map(n=>[n,n+' 圈']),'laps',()=>world&&newRace());
 const recKey=()=>`best-${pick.track}`;
 function best(){const r=store.get(recKey(),{}),tot=r['t'+pick.laps];$('best').innerHTML=r.lap?`最佳單圈 <b>${fmt(r.lap,2)}</b>${tot?`　${pick.laps} 圈最佳 <b>${fmt(tot,2)}</b>`:''}`:'這條賽道還沒有成績。'}best();
@@ -95,10 +97,10 @@ function camera(r,dt,now){const fx=Math.cos(r.h),fz=Math.sin(r.h);if(mode==='men
  const T=race.track,sp=clamp(r.v/20,0,1.25),end=race.phase==='done'?clamp((now-finishAt)/2600,0,1):0,v=end?0:view,snapTo=cut||peek!==wasPeek;cut=0;wasPeek=peek;camYaw=snapTo?r.h:angle(camYaw,r.h,1-Math.exp(-dt*(v===4?30:v===2||v===3?7:5.2)));const cx=Math.cos(camYaw),cz=Math.sin(camYaw),gr=r.grade||0;let want=[66,64,68,58,78][v]+sp*[15,14,13,6,12][v]+(r.sprint>.5?4:0),tilt=.16;
  // keeps a camera position over the road side of the barriers and above the ground
  const keep=(x,y,z,up=.5)=>{const q=T.near(x,z,race.me.i,24),lim=T.wall-.35,o=Math.abs(q.d)>lim?T.at(q.s,Math.sign(q.d)*lim):null;if(o){x=o.x;z=o.z}const g=Math.max(world.ground(x,z),T.at(q.s,clamp(q.d,-lim,lim)).y)+up;cam.position.set(x,Math.max(y,g),z)};
- const eye=()=>{const hx=-.26,hy=1.47,s=Math.sin(r.lean);cam.position.set(r.x+fx*hx-fz*s*hy,r.y+hy*Math.cos(r.lean),r.z+fz*hx+fx*s*hy)};
+ const eye=()=>{const hx=-.10,hy=1.50,s=Math.sin(r.lean);cam.position.set(r.x+fx*hx-fz*s*hy,r.y+hy*Math.cos(r.lean),r.z+fz*hx+fx*s*hy)};
  if(peek&&!end){ // from just behind the saddle, looking back down the road
   keep(r.x-fx*.95,r.y+1.55,r.z-fz*.95,.8);look.set(r.x-fx*9,r.y+.75-gr*9,r.z-fz*9);want=66;tilt=0}
- else if(v===4){eye();look.set(r.x+fx*8,r.y+.42+gr*8,r.z+fz*8);tilt=.55}
+ else if(v===4){eye();look.set(r.x+fx*8,r.y-.55+gr*8,r.z+fz*8);tilt=.55}
  else if(v===3){const d=3.5+sp*.5;keep(r.x+cx*d-cz*.75,r.y+1.35+gr*d,r.z+cz*d+cx*.75);look.set(r.x-cx*1.6,r.y+.86-gr*1.6,r.z-cz*1.6);tilt=0}
  else if(v===2){const want_=race.me.d>1.4?-1:race.me.d<-1.4?1:sideCam<0?-1:1;sideCam=snapTo?want_:lerp(sideCam,want_,1-Math.exp(-dt*1.6));const o=2.35*sideCam,b=2.05+(1-Math.abs(sideCam))*1.6;keep(r.x-cx*b-cz*o,r.y+1.22-gr*b,r.z-cz*b+cx*o);look.set(r.x+cx*5.5-cz*o*.12,r.y+.82+gr*5.5,r.z+cz*5.5+cx*o*.12)}
  else{const back=(v===1?2.55:4.1)+sp*.55,up=v===1?1.42:1.95;let ox=cx,oz=cz;if(end){const a=camYaw+end*end*(3-2*end)*2.5;ox=Math.cos(a);oz=Math.sin(a)}keep(r.x-ox*back,r.y+up-gr*back,r.z-oz*back);const ah=lerp(5,8,sp)*(1-end);look.set(r.x+cx*ah,r.y+(v===1?1.12:1.05)+gr*ah,r.z+cz*ah);if(end){want=52;tilt=0}}
@@ -107,25 +109,25 @@ function camera(r,dt,now){const fx=Math.cos(r.h),fz=Math.sin(r.h);if(mode==='men
  fov=lerp(fov,innerWidth<innerHeight?want+8:want,1-Math.exp(-dt*4));cam.fov=fov;cam.up.set(-cz*Math.sin(roll),Math.cos(roll),cx*Math.sin(roll));cam.lookAt(look);cam.updateProjectionMatrix()}
 
 const cam2=new THREE.PerspectiveCamera(70,2,.12,1200);
-function aheadView(r){const b=$('ahead').getBoundingClientRect(),fx=Math.cos(r.h),fz=Math.sin(r.h),g=r.grade||0;cam2.aspect=b.width/b.height;cam2.updateProjectionMatrix();cam2.position.set(r.x+fx*.9,r.y+1.5,r.z+fz*.9);cam2.lookAt(r.x+fx*12,r.y+.7+g*12,r.z+fz*12);const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.autoClear=false;renderer.setScissorTest(true);const y=innerHeight-b.bottom;renderer.setViewport(b.left,y,b.width,b.height);renderer.setScissor(b.left,y,b.width,b.height);renderer.clear();renderer.render(scene,cam2);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.autoClear=true;renderer.shadowMap.autoUpdate=auto}
+function aheadView(r){const b=$('ahead').getBoundingClientRect(),fx=Math.cos(r.h),fz=Math.sin(r.h),g=r.grade||0;cam2.aspect=b.width/b.height;cam2.updateProjectionMatrix();cam2.position.set(r.x+fx*.9,r.y+1.5,r.z+fz*.9);cam2.lookAt(r.x+fx*12,r.y+.7+g*12,r.z+fz*12);const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.autoClear=false;renderer.setScissorTest(true);const y=innerHeight-b.bottom;renderer.setViewport(b.left,y,b.width,b.height);renderer.setScissor(b.left,y,b.width,b.height);renderer.clear();if(tier&&!plain){post2??=Object.assign(new Post(renderer),{ao:false});post2.render(scene,cam2,{exposure:world.exposure*(world.night?1.45:1.9),night:world.night,w:b.width*quality,h:b.height*quality})}else renderer.render(scene,cam2);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.autoClear=true;renderer.shadowMap.autoUpdate=auto}
 
 // ---- loop: rules run in fixed steps of 1/120 s, the picture shows the point in between
 const FIX=1/120,snap=r=>({x:r.x,y:r.y,z:r.z,h:r.h,lean:r.lean,crank:r.crank,wheel:r.wheel,steer:r.steer});let prev=[],acc=0,last=0,slow=0,fast=0;const shown=Array.from({length:6},()=>({}));
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,t1=performance.now();last=now;if(document.hidden)return;const dt=Math.min(.1,raw);if(mode==='garage'){garage.frame(cam,dt,garageFree());if(!skip||drawn++%skip===0)garage.render(cam);return}if(!race||!world)return;
  if(mode==='race'||mode==='result'){acc+=dt;const inp={...key};if(touch)inp.gas=key.brake?0:1;let i=0;while(acc>=FIX&&i++<14){prev=race.riders.map(snap);race.step(FIX,auto?auto(race):inp);acc-=FIX}if(i>=14)acc=0;events()}
  const t=clamp(acc/FIX,0,1),T=race.track;race.riders.forEach((r,i)=>{const a=prev[i],o=shown[i];for(const k of['x','y','z','lean','crank','wheel','steer'])o[k]=lerp(a[k],r[k],t);o.h=angle(a.h,r.h,t);o.v=r.v;o.sprint=r.sprint;o.pedal=r.pedal;o.barAngle=o.steer*lerp(.34,.05,clamp(r.v/9,0,1));const g=T.at(r.s,0);o.grade=g.g*(Math.cos(r.h)*g.tx+Math.sin(r.h)*g.tz);o.lean=o.lean+g.bank*.6;const tk=r.v>16&&!r.pedal||r.v>18.5&&r.sprint<.5?1:0;r.tk=lerp(r.tk||0,tk,1-Math.exp(-dt*3));o.tuck=r.tk;o.cheer=race.phase==='done'&&r.done&&(r.player?race.rank()<=3:race.order()[0]===r)?1:0;o.look=clamp((r.player?r.yaw||0:0)*.35,-.5,.5)});
- const me=race.riders.indexOf(race.me),list=[shown[me],...shown.filter((_,i)=>i!==me&&i<race.riders.length)];peloton.update(list,dt,now/1000);peloton.firstPerson(view===4&&!peek&&mode!=='menu'&&!(race.phase==='done'));camera(shown[me],dt,now);fix?.(cam);const inset=view===3&&!peek&&mode!=='menu'&&race.phase!=='done';if($('ahead').hidden===inset)$('ahead').hidden=!inset;fx.frame(race,list,cam,mode==='pause'?0:dt,now,{night:world.night,low,tags:mode==='race'&&race.phase!=='done',h:innerHeight*quality/(2*Math.tan(cam.fov*Math.PI/360))});
+ const me=race.riders.indexOf(race.me),list=[shown[me],...shown.filter((_,i)=>i!==me&&i<race.riders.length)];peloton.firstPerson(view===4&&!peek&&mode!=='menu'&&!(race.phase==='done'));peloton.update(list,dt,now/1000);camera(shown[me],dt,now);fix?.(cam);const inset=view===3&&!peek&&mode!=='menu'&&race.phase!=='done';if($('ahead').hidden===inset)$('ahead').hidden=!inset;fx.frame(race,list,cam,mode==='pause'?0:dt,now,{night:world.night,low:touch||tier<1,tags:mode==='race'&&race.phase!=='done',h:innerHeight*quality/(2*Math.tan(cam.fov*Math.PI/360))});
  world.tick(cam,tmp.set(shown[me].x+Math.cos(shown[me].h)*(mode==='menu'?0:9),shown[me].y,shown[me].z+Math.sin(shown[me].h)*(mode==='menu'?0:9)),now/1000);if(bigT&&now>bigT){$('big').textContent='';bigT=0}
  if(mode!=='menu')hud(now);const nearStart=Math.min(race.me.s,T.L-race.me.s);sound.frame(race.me,dt,{quiet:mode!=='race',crowd:mode==='pause'?0:clamp(1-nearStart/70,0,1),sea:pick.track==='coast'&&mode!=='pause'?1:0});
  if(mode==='race'&&race.phase==='done'&&now-finishAt>3400)result();
- cpu=cpu*.95+(performance.now()-t1)*.05;if(!skip||drawn++%skip===0){renderer.toneMappingExposure=world.exposure;renderer.render(scene,cam);if(inset)aheadView(shown[me])}
+ cpu=cpu*.95+(performance.now()-t1)*.05;if(!skip||drawn++%skip===0){renderer.toneMappingExposure=world.exposure;if(tier&&!plain){post.ao=tier>1&&!lean;post.render(scene,cam,{exposure:world.exposure*(world.night?1.45:1.9),night:world.night,time:now/1000})}else renderer.render(scene,cam);if(inset)aheadView(shown[me])}
  // when frames take too long the picture gets a little coarser, and sharper again once there is room
- if(mode==='race'&&raw<.2&&!testing){slow=raw>1/42?slow+1:Math.max(0,slow-.5);fast=raw<1/57?fast+1:0;if(slow>45&&quality>.65){quality=Math.max(.65,quality*.82);slow=0;fast=0;size();top_=quality*1.15}else if(fast>900&&quality<Math.min(top_,devicePixelRatio)){quality=Math.min(top_,quality*1.1);fast=0;size()}}}
-let top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=false,fix=null;   // skip: the tests run on a computer without a graphics card and draw only some of the frames
+ if(mode==='race'&&raw<.2&&!testing){slow=raw>1/42?slow+1:Math.max(0,slow-.5);fast=raw<1/57?fast+1:0;if(slow>45&&tier>1&&!lean){lean=true;slow=0}else if(slow>45&&quality<=.75&&tier&&!plain){plain=true;slow=0}else if(slow>45&&quality>.65){quality=Math.max(.65,quality*.82);slow=0;fast=0;size();top_=quality*1.15}else if(fast>900&&quality<Math.min(top_,devicePixelRatio)){quality=Math.min(top_,quality*1.1);fast=0;size()}}}
+let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=false,fix=null;   // skip: the tests run on a computer without a graphics card and draw only some of the frames
 
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
-async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);const logos=getJSON('./logos.json?v=12290344'),models=await getJSON('./models.json?v=12290344',n=>{$('bar').style.width=Math.min(80,n/1.15e6*80)+'%'});$('lt').textContent='正在鋪路';peloton=new Peloton(scene,models,6,await logos,renderer);await Promise.race([document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join('')),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,NAMES.slice(1));await peloton.paint(pick.prod);garage=new Garage(renderer,$('view'),models,await logos,low);garage.onhand=()=>markView();await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}}).catch(fail);Promise.all([getJSON('./garage.json?v=12290344'),getJSON('./surface.json?v=12290344')]).then(([j,k])=>garage.finer(j,k)).catch(e=>console.warn('finer model',e));last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}catch(e){fail(e)}}
+async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);folk=getJSON('./people.json?v=12290413');const logos=getJSON('./logos.json?v=12290413'),models=await getJSON('./models.json?v=12290413',n=>{$('bar').style.width=Math.min(80,n/1.15e6*80)+'%'});$('lt').textContent='正在鋪路';peloton=new Peloton(scene,models,6,await logos,renderer);await Promise.race([document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join('')),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,NAMES.slice(1));await peloton.paint(pick.prod);garage=new Garage(renderer,$('view'),models,await logos,touch||tier<1);garage.onhand=()=>markView();await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}}).catch(fail);Promise.all([getJSON('./garage.json?v=12290413'),getJSON('./surface.json?v=12290413')]).then(([j,k])=>garage.finer(j,k)).catch(e=>console.warn('finer model',e));last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}catch(e){fail(e)}}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
 window.__ride={set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,set auto(f){auto=f},set view(v){view=v},pick,key};
