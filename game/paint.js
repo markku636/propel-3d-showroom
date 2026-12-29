@@ -1,32 +1,36 @@
+import {LOOKS} from './looks.js?v=12292100';
 // Frame paint: five factory colours and the buyer's own TYPE 1 to 3 taken from the showroom page, and Giant Taiwan's other production colours for these bikes, drawn by the shader in bike millimetres.
-// The production colours of Giant Taiwan's site, read on 2026-12-29 (list with page addresses in README.md). code: [name, bike, year and version, simplified?, layout, matt?, paints, word mark, all word marks shown?]
-// Names are the site's. Paints are [colour, companion, kind] sampled from the product pictures, so they are close matches. kind: 0 solid, 1 metallic, 3 colour-shifting, 4 polished, 5 speckled, 6 flakes. Finishes marked as simplified leave the site's drawn pattern out and keep its main colours.
+// The production colours of Giant Taiwan's site, read on 2026-12-29 (list with page addresses in README.md). code: [name, bike, year and version, layout, matt?, paints, word mark, all word marks shown?]
+// Names are the site's. How each one is drawn on the bike is in looks.js; the layout and paints here, sampled from the product pictures, serve the round picture in the shop and the simpler bikes of the other riders. Paints are [colour, companion, kind], kind: 0 solid, 1 metallic, 3 colour-shifting, 4 polished, 5 speckled, 6 flakes.
 const COATS={
- carbon:['碳纖黑','sl','2027 SL 1',0,1,1,[['#29292b']],['#b8955a','',4]],
- sunset:['賽博落日','sl','2027 SL 車架組',1,4,0,[['#565b83','#8d5ba6',3],['#b23a26','',1]],['#cf9f50','',1]],
- chameleon:['極光變色龍','sl','2027 SL 車架組',1,8,0,[['#0d0f11'],['#0c6a61','#0b69a4',3]],['#d5e0df']],
- quartz:['電漿石英白','sl','2027 SL 特仕車架組',0,1,0,[['#dfe1e1','#f6f8f9',6]],['#21406f','',1],1],
- aurared:['電漿紅極光','sl','2027 SL 特仕車架組',0,5,0,[['#b9bcbd','#eef2f4',6],['#a50507','',1]],['#cdbf82','',4],1],
- aurablue:['電漿藍極光','sl','2027 SL 特仕車架組',0,5,0,[['#b9bcbd','#eef2f4',6],['#0560cc','#25b2f0',3]],['#273142'],1],
- goldsilver:['流金曜銀','pro','2027 Pro 0 Dura-Ace',0,6,0,[['#b4b6b9','',1],['#b27b55','',1]],['#dccbea','#7fc0dc',3],1],
- greensilver:['幻綠曜銀','pro','2027 Pro 0 Di2',0,6,0,[['#86878a','',1],['#72dcdb']],['#fb48a2'],1],
- violetsilver:['紫光曜銀','pro','2027 Pro 0 Di2',0,6,0,[['#77787b','',1],['#e4eaea','',1]],['#b0868f','',1],1],
- racing:['古典賽車綠','pro','2027 Pro 0 Di2',1,4,0,[['#07534d','',1],['#45cb8d']],['#d6e6e4']],
- frost:['冷霜藍','pro','2027 Pro 1 AXS',0,1,1,[['#8db3bf','',1]],['#3f6679','',1]],
- glacier:['冰川藍綠','pro','2027 Pro 車架組',1,4,0,[['#2590b8','#7ccad6',3],['#0764a6','',1]],['#d3dcdf']],
- plasma:['電漿藍','pro','2027 Pro 車架組',1,8,0,[['#0d0f11'],['#1c86c8','#5a7fe0',3]],['#d5e0e0']],
- tcrsunset:['賽博落日','tcr','2027 SL 車架組',0,1,0,[['#545c86','#a07ac6',3]],['#cf98aa','#d6a75c',3]],
- graphite:['石墨闇流','tcr','2027 SL 車架組',0,5,0,[['#868b98','',1],['#17181b','#666a72',5]],['#6fb2d6','#d9cf9c',3]],
- tcrmiami:['邁阿密霓彩','tcr','2027 SL 1',1,9,0,[['#e6e8ea'],['#ea5f88'],['#189fe6']],['#e9e9ea']],
- turboteal:['Turbo Teal 淺藍','tcr','2026 SL 0 RED',1,7,0,[['#4fa6d0','',1],['#0fa09c','',1],['#a5b548','',1]],['#d8a748','#7d93b4',3]],
- lava:['Black Lava 黑熔岩紅','tcr','2025 SL 0 RED',0,1,0,[['#17131a','#a2401f',3]],['#3b86c0','#56bccb',3]],
- dragonfly:['Blue Dragonfly / Iris 飛翔藍','tcr','2025 SL 1 AXS',0,1,0,[['#315a6b','#6f5590',3]],['#2a86a8','#74477f',3]]};
+ carbon:['碳纖黑','sl','2027 SL 1',1,1,[['#29292b']],['#b8955a','',4]],
+ sunset:['賽博落日','sl','2027 SL 車架組',4,0,[['#565b83','#8d5ba6',3],['#b23a26','',1]],['#cf9f50','',1]],
+ chameleon:['極光變色龍','sl','2027 SL 車架組',8,0,[['#0d0f11'],['#0c6a61','#0b69a4',3]],['#d5e0df']],
+ quartz:['電漿石英白','sl','2027 SL 特仕車架組',1,0,[['#dfe1e1','#f6f8f9',6]],['#21406f','',1],1],
+ aurared:['電漿紅極光','sl','2027 SL 特仕車架組',5,0,[['#b9bcbd','#eef2f4',6],['#a50507','',1]],['#cdbf82','',4],1],
+ aurablue:['電漿藍極光','sl','2027 SL 特仕車架組',5,0,[['#b9bcbd','#eef2f4',6],['#0560cc','#25b2f0',3]],['#d9dee4','',4],1],
+ nitro:['Nitro Purple 車隊版','sl','2027 SL Team 車架組',5,0,[['#c3c7ca','',1],['#4d1f9a','#7a4bd0',1]],['#cfd6d8']],
+ goldsilver:['流金曜銀','pro','2027 Pro 0 Dura-Ace',6,1,[['#b4b6b9','',1],['#b27b55','',1]],['#dccbea','#7fc0dc',3],1],
+ greensilver:['幻綠曜銀','pro','2027 Pro 0 Di2',6,0,[['#86878a','',1],['#72dcdb']],['#fb48a2'],1],
+ violetsilver:['紫光曜銀','pro','2027 Pro 0 Di2',6,0,[['#77787b','',1],['#e4eaea','',1]],['#b0868f','#d9b3bd',3],1],
+ racing:['古典賽車綠','pro','2027 Pro 0 Di2',4,0,[['#07534d','',1],['#45cb8d']],['#d6e6e4']],
+ frost:['冷霜藍','pro','2027 Pro 1 AXS',1,1,[['#8db3bf','',1]],['#3f6679','',1]],
+ glacier:['冰川藍綠','pro','2027 Pro 車架組',4,1,[['#2590b8','#7ccad6',3],['#0764a6','',1]],['#d3dcdf']],
+ plasma:['電漿藍','pro','2027 Pro 車架組',8,0,[['#0d0f11'],['#1c86c8','#5a7fe0',3]],['#d5e0e0']],
+ tcrsunset:['賽博落日','tcr','2027 SL 車架組',1,0,[['#545c86','#a07ac6',3]],['#cf98aa','#d6a75c',3]],
+ graphite:['石墨闇流','tcr','2027 SL 車架組',5,0,[['#868b98','',1],['#17181b','#666a72',5]],['#6fb2d6','#d9cf9c',3]],
+ tcrmiami:['邁阿密霓彩','tcr','2027 SL 1',9,0,[['#e6e8ea'],['#ea5f88'],['#189fe6']],['#f1f2f3']],
+ purple:['Purple Storm 車隊版','tcr','2026 SL 0 Team',5,0,[['#b7babd','',4],['#2b0c63','#8f1263',3]],['#f0f1f3']],
+ kom:['等高線圖騰','tcr','2026 SL 1 KOM SE',1,0,[['#e6e9e6']],['#111214']],
+ turboteal:['Turbo Teal 淺藍','tcr','2026 SL 0 RED',7,1,[['#4fa6d0','',1],['#0fa09c','',1],['#a5b548','',1]],['#d8a748','#7d93b4',3]],
+ lava:['Black Lava 黑熔岩紅','tcr','2025 SL 0 RED',1,0,[['#17131a','#a2401f',3]],['#3b86c0','#56bccb',3]],
+ dragonfly:['Blue Dragonfly / Iris 飛翔藍','tcr','2025 SL 1 AXS',1,0,[['#315a6b','#6f5590',3]],['#2a86a8','#74477f',3]]};
 const paint=([c,c2,kind=0])=>({c,c2:c2||c,kind});
-export const FACTORY=Object.fromEntries(Object.entries(COATS).map(([code,[name,bike,from,simple,type,matte,paints,logo,words]])=>[code,{name,bike,from,simple:!!simple,type,matte:!!matte,paints:paints.map(paint),logo:paint(logo),words:!!words}]));
+export const FACTORY=Object.fromEntries(Object.entries(COATS).map(([code,[name,bike,from,type,matte,paints,logo,words]])=>[code,{name,bike,from,type,matte:!!matte,paints:paints.map(paint),logo:paint(logo),words:!!words}]));
 const two=({type,paints:[a,b,c]})=>type===1?`linear-gradient(135deg,${a.c} 45%,${a.c2})`:type===4?`linear-gradient(120deg,${a.c} 58%,${b.c} 58%)`:`linear-gradient(120deg,${a.c} 30%,${b.c} ${c?60:80}%${c?','+c.c+' 88%':''})`;
 // name, round picture, year and version on the site
 export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)','2027 SL 1 Force'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)','2027 SL 0 RED'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)','2027 SL 0 RED'],prism:['稜鏡珍珠','linear-gradient(120deg,#f2f3f1 30%,#d9ebe4 48%,#eadfee 64%,#5a49b8 88%)','2027 SL 0 RED'],black:['黑','linear-gradient(135deg,#3a3230 30%,#1d1816 70%,#5a4f4b)','2027 Pro 0 AXS'],
- ...Object.fromEntries(Object.entries(FACTORY).map(([k,f])=>[k,[f.name,two(f),f.from+(f.simple?'，簡化版':'')]]))};
+ ...Object.fromEntries(Object.entries(FACTORY).map(([k,f])=>[k,[f.name,two(f),f.from]]))};
 const more=b=>Object.keys(FACTORY).filter(k=>FACTORY[k].bike===b);
 // The bikes to choose from. The four figures are settings of this game, not measured data.
 export const BIKES={sl:{name:'Propel Advanced SL',spec:'一體式座桿、CADEX 輪組，46/33T',prods:['day','miami','silver',...more('sl')],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},tcr:{name:'TCR Advanced SL',spec:'一體式座桿、CADEX Max 40 輪組，46/33T',prods:['prism',...more('tcr')],ride:{top:.998,push:1.09,grip:1.04,rest:1.02},bars:[78,95,84,78]},pro:{name:'Propel Advanced Pro',spec:'Vector 座桿、Giant SLR 輪組，48/35T',prods:['black',...more('pro')],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
@@ -71,15 +75,19 @@ float zone(vec3 p,float type,bool fork,bool tcr){
  return max(p.y>hi?tt:front,rear);
 }`;
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
-export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint6'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTint;varying float vAo;varying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;vAo=aTint.y;');
+// With a production colour set in userData.look only that colour's own function is compiled, so a phone never carries the others.
+export function patch(mat,fork,U,lite){mat.defines={...mat.defines,FORK:fork?1:0,LITE:lite?1:0};const look=()=>LOOKS[mat.userData.look];mat.customProgramCacheKey=()=>'gpaint7'+(fork?1:0)+(look()?mat.userData.look:'');mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTint;varying float vAo;varying vec3 vMm,vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;vNo=normal;vAo=aTint.y;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying float vAo;varying vec3 vMm;uniform float uScheme;uniform vec3 uA[6],uOwn,uKind;   // uA = main, second and third colour, each with its companion; uOwn = layout, matt, TCR frame
+varying float vAo;varying vec3 vMm,vNo;uniform sampler2D uPat;uniform float uScheme;uniform vec3 uA[6],uOwn,uKind;   // uA = main, second and third colour, each with its companion; uOwn = layout, matt, TCR frame
 ${ZONE}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return n3(p)*.5+n3(p*2.1+7.)*.28+n3(p*4.3+3.)*.15+n3(p*9.1)*.07;}
-// the five kinds of the colour chart: solid, metallic, hand-made pattern, colour-shifting, electroplated; then speckled and flakes for the production colours
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
+float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
+${look()||`// the five kinds of the colour chart: solid, metallic, hand-made pattern, colour-shifting, electroplated; then speckled and flakes for the production colours
 void coat(vec3 a,vec3 b,float k,vec3 p,float nv,out vec3 c,out float me,out float ro){float mt=uOwn.y;
  c=a;me=0.;ro=mix(.42,.62,mt);
  if(k>5.5){float n=n3(p*vec3(.10,.17,.12))*.6+n3(p*.33)*.4;c=mix(a,b,sst(.50,.60,n)*.75);me=.3;ro=mix(.32,.5,mt);}
@@ -90,9 +98,6 @@ void coat(vec3 a,vec3 b,float k,vec3 p,float nv,out vec3 c,out float me,out floa
  else if(k>.5){float f=h3(floor(p*1.6));c=a*(.93+.22*f*f);me=.42;ro=mix(.34,.52,mt);}
 }
 // ---- two factory colours of the 2027 Propel Advanced SL 0 RED. Zones are placed in bike millimetres, read off the side photos on Giant Taiwan's site.
-vec3 lin(vec3 c){return pow(c,vec3(2.2));}
-float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
-float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 // Stencil look, as in the close-ups: each angular patch stays clean inside, and paint misted along two of its sides fades out over a couple of centimetres with a visible grain.
 float flakes(vec2 q,vec3 p){float v=0.,px=max(length(fwidth(q)),.05);float grain=h3(floor(p*2.6));for(int l=0;l<2;l++){float g=l==0?47.:36.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<(l==0?.08:.32))continue;
  vec2 d=(o-k-vec2(.5)-vec2(t-.5,e-.57)*.62)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.x+=d.y*(t-.5)*1.1;d.y+=d.x*(e-.57)*.5;vec2 h=g*vec2(.27+.15*t,.22+.16*e),r=abs(d)-h;
@@ -141,10 +146,10 @@ void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers
  }
 #endif
  vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
- c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>4.5){float nv=clamp(dot(normal,Ve),0.,1.),z=zone(vMm,uOwn.x,FORK==1,uOwn.z>.5);
+ c=mix(white,mix(neon(m),pale,s),a);}`}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}${look()?'px=max(max(length(dFdx(vMm)),length(dFdy(vMm)))*.8,.02);look(vMm,normalize(vNo),clamp(dot(normal,Ve),0.,1.),diffuseColor.rgb,metalnessFactor,roughnessFactor);}':`if(uScheme>4.5){float nv=clamp(dot(normal,Ve),0.,1.),z=zone(vMm,uOwn.x,FORK==1,uOwn.z>.5);
 if(z<1.)coat(uA[0],uA[1],uKind.x,vMm,nv,diffuseColor.rgb,metalnessFactor,roughnessFactor);if(z>0.){vec3 c;float m,r;coat(uA[2],uA[3],uKind.y,vMm,nv,c,m,r);diffuseColor.rgb=mix(diffuseColor.rgb,c,z);metalnessFactor=mix(metalnessFactor,m,z);roughnessFactor=mix(roughnessFactor,r,z);}
-z=zone3(vMm,uOwn.x,FORK==1);if(z>0.){vec3 c;float m,r;coat(uA[4],uA[5],uKind.z,vMm,nv,c,m,r);diffuseColor.rgb=mix(diffuseColor.rgb,c,z);metalnessFactor=mix(metalnessFactor,m,z);roughnessFactor=mix(roughnessFactor,r,z);}}else if(uScheme>3.5){float f=h3(floor(vMm*1.9)),nv=abs(dot(normal,Ve)),t=n3(vMm*.006)*.7+nv*1.25;vec3 gr=vec3(.60,.70,.655),pk=vec3(.70,.60,.69),bl=vec3(.60,.655,.72);vec3 tint=mix(mix(gr,pk,sst(.35,.75,t)),bl,sst(.95,1.35,t));diffuseColor.rgb=mix(vec3(.70,.71,.70),tint,.62-.30*sst(.5,1.,nv))*(.965+.06*f);metalnessFactor=.12;roughnessFactor=.36;}else if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`).replace('#include <dithering_fragment>','gl_FragColor.a=0.;').replace('#include <aomap_fragment>',`{float gAo=vAo,nv=saturate(dot(geometryNormal,geometryViewDir)),so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.),dk=mix(1.,gAo,.45);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
+z=zone3(vMm,uOwn.x,FORK==1);if(z>0.){vec3 c;float m,r;coat(uA[4],uA[5],uKind.z,vMm,nv,c,m,r);diffuseColor.rgb=mix(diffuseColor.rgb,c,z);metalnessFactor=mix(metalnessFactor,m,z);roughnessFactor=mix(roughnessFactor,r,z);}}else if(uScheme>3.5){float f=h3(floor(vMm*1.9)),nv=abs(dot(normal,Ve)),t=n3(vMm*.006)*.7+nv*1.25;vec3 gr=vec3(.60,.70,.655),pk=vec3(.70,.60,.69),bl=vec3(.60,.655,.72);vec3 tint=mix(mix(gr,pk,sst(.35,.75,t)),bl,sst(.95,1.35,t));diffuseColor.rgb=mix(vec3(.70,.71,.70),tint,.62-.30*sst(.5,1.,nv))*(.965+.06*f);metalnessFactor=.12;roughnessFactor=.36;}else if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`}`).replace('#include <dithering_fragment>','gl_FragColor.a=0.;').replace('#include <aomap_fragment>',`{float gAo=vAo,nv=saturate(dot(geometryNormal,geometryViewDir)),so=clamp(pow(nv+gAo,exp2(-16.*material.roughness-1.))-1.+gAo,0.,1.),dk=mix(1.,gAo,.45);reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=so;reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk;
 #ifdef USE_CLEARCOAT
 clearcoatSpecularIndirect*=so;clearcoatSpecularDirect*=dk;
 #endif

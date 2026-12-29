@@ -1,7 +1,8 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch,ZONE,FACTORY} from './paint.js?v=12292000';
-import {read,colours,inks} from './finish.js?v=12292000';
+import {patch,ZONE,FACTORY} from './paint.js?v=12292100';
+import {MARKS,DRAWN} from './looks.js?v=12292100';
+import {read,colours,inks} from './finish.js?v=12292100';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -96,22 +97,34 @@ const LEG=[475,490],ARM=[325,300];
 
 // One bike of either grade, with the showroom's paint and word marks. Used by the player in the race and on the choosing screen.
 const SILVERY=[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]];
+const BLANK=new THREE.DataTexture(new Uint8Array(4),1,1);BLANK.needsUpdate=true;
 export class Bike{
- constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U=this.own={uScheme:this.scheme,uA:{value:[0,1,2,3,4,5].map(()=>new THREE.Color())},uKind:{value:new THREE.Vector3()},uOwn:{value:new THREE.Vector3()}};
-  const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U),pf=paint(false);
+ constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mark={value:new THREE.Vector4()};this.markA={value:new THREE.Color()};this.markB={value:new THREE.Color()};this.hd=hd;this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U=this.own={uScheme:this.scheme,uA:{value:[0,1,2,3,4,5].map(()=>new THREE.Color())},uKind:{value:new THREE.Vector3()},uOwn:{value:new THREE.Vector3()},uPat:{value:BLANK}};
+  const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U,!hd),pf=paint(false);
   const pk=paint(true);this.coats=[pf,pk];const not=o=>o.userData.not='tcr';not(add(geom(parts.coat),pf,'body'));not(add(geom(parts.coatf),pk,'steer'));add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro','tcr'])if(parts[g])for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}
   for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}
- foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uFoil;
-vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-if(uFoil>.5){vec3 V=normalize(vViewPosition);float ft=1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7;if(uFoil>1.5){float q=sin(vMapUv.y*6.+vMapUv.x*9.+dot(normal,V)*5.+V.x*4.);diffuseColor.rgb=mix(mix(vec3(.050,.030,.23),vec3(.035,.085,.34),smoothstep(-.5,.6,q)),vec3(.24,.075,.29),smoothstep(.55,1.,-q));}else diffuseColor.rgb=band(ft);roughnessFactor=.32;metalnessFactor=.2;}`)}}
+ foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.uniforms.uMark=this.mark;s.uniforms.uMarkA=this.markA;s.uniforms.uMarkB=this.markB;s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uFoil;uniform vec4 uMark;uniform vec3 uMarkA,uMarkB;
+vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}
+float mh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
+float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);float nv=dot(normal,V),up=(viewMatrix*vec4(0.,1.,0.,0.)).y,fw=fwidth(q.y);vec3 c=uMarkA;roughnessFactor=.30;metalnessFactor=.2;
+ if(uFoil<3.5){   // a mirror: a dark strip of the surroundings lies across it and wanders off as the bike turns
+  float y=q.y-.5+(1.-nv)*1.1*sign(normal.y+.001)+V.x*.9,w=uMark.x*.5;c=mix(uMarkA*(.94+.10*q.y),uMarkB*(1.+.9*smoothstep(-w,w,-y)),smoothstep(w+.012+fw,w-.012-fw,abs(y)));roughnessFactor=.22;}
+ else if(uFoil<4.5){   // rainbow foil: the colours lie across the tube, broken by fine streaks along it
+  float st=mix(.5,mn(vec2(q.x*2.2+3.,q.y*46.))*.6+mn(vec2(q.x*5.,q.y*110.))*.4,clamp(1.-fw*30.,0.,1.));float t=(q.y-.5)*uMark.x-q.x*uMark.y-V.x*.8+nv*.9+(st-.5)*uMark.z*.55;
+  float e=exp(-pow((q.y-.56+V.x*.25)/.27,2.));vec3 r=.5+.5*cos(6.2832*(t+vec3(.0,.30,.62)));r=mix(vec3(dot(r,vec3(.33))),r,1.35);r=max(r,0.);c=mix(uMarkA*(.80+.45*st*uMark.z+.12),r*r*uMarkB*1.05+.03,e*uMark.w)*(1.+(st-.5)*uMark.z*.7);roughnessFactor=.26;}
+ else if(uFoil<5.5){float k=mn(m*vec2(9.,11.)+mn(m*13.)*1.6),l=mn(m*vec2(26.,30.)+k*3.),f=clamp(1.-fw*14.,0.,1.);float cr=mix(.35,smoothstep(.13,.0,abs(k-.5))*.55+smoothstep(.12,.0,abs(l-.5))*.55,f);c=mix(uMarkA*(.75+.5*q.y),uMarkB,cr*(.35+.5*mn(m*3.+7.)))*(1.+.25*nv);metalnessFactor=.35;}
+ else{float x=q.x*74.+q.y*4.6,g=fract(x),w=fwidth(x);float ln=smoothstep(.10+w,.10,abs(g-.5))*clamp(1.4-w*2.,0.,1.);c=mix(uMarkA*(.80+.34*sin(q.y*5.+nv*4.+V.x*6.)*.6+.12),uMarkB,ln*.42);metalnessFactor=.55;roughnessFactor=.34;}
+ diffuseColor.rgb=c;}else if(uFoil>.5){vec3 V=normalize(vViewPosition);float ft=1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7;if(uFoil>1.5){float q=sin(vMapUv.y*6.+vMapUv.x*9.+dot(normal,V)*5.+V.x*4.);diffuseColor.rgb=mix(mix(vec3(.050,.030,.23),vec3(.035,.085,.34),smoothstep(-.5,.6,q)),vec3(.24,.075,.29),smoothstep(.55,1.,-q));}else diffuseColor.rgb=band(ft);roughnessFactor=.32;metalnessFactor=.2;}`)}}
  // colours: same word mark treatment as the showroom, the shape of the official files is never touched. code = a factory colour or an own design, see finish.js
  async paint(code){this.prod=code;const f=read(code)??read('day'),prod=f.prod,O=prod&&FACTORY[prod],own=!prod||!!O,U=this.own;   // own = drawn from paints: a chart design, or a production colour from the list in paint.js
-  this.grade=f.bike;this.scheme.value=own?5:['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;
+  this.grade=f.bike;this.scheme.value=own?5:['day','miami','silver','black','prism'].indexOf(prod);const mk=O&&MARKS[prod];this.foil.value=prod==='day'?1:prod==='prism'?2:mk?.foil||0;if(mk){this.mark.value.set(...mk.p);this.markA.value.set(mk.a);this.markB.value.set(mk.b)}
   if(own){const l=O?[...O.paints,...O.paints].slice(0,3):[...inks(f).slice(0,2),inks(f)[0]];l.forEach((p,i)=>{U.uA.value[i*2].set(p.c);U.uA.value[i*2+1].set(p.c2)});U.uKind.value.set(...l.map(p=>p.kind));U.uOwn.value.set(f.type,f.matte?1:0,f.bike==='tcr'?1:0)}
-  for(const m of this.coats)m.clearcoat=f.matte?1e-4:1;   // never quite 0, which would build the shader anew
+  if(DRAWN.has(prod)){const{pattern}=await import('./patterns.js?v=12292100');if(this.prod!==code)return;U.uPat.value=pattern(prod,!this.hd)}
+  const look=O?prod:'';for(const m of this.coats){if((m.userData.look||'')!==look){m.userData.look=look;m.needsUpdate=true}m.clearcoat=f.matte?1e-4:1}   // never quite 0, which would build the shader anew
   this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
-  if(this.prod!==code)return;const ink=own?inks(f)[2]:null;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'&&f.type!==2||slot==='forklow'&&prod!=='miami'||slot==='propel'&&(O?!O.words:+n<2&&!own&&prod!=='day');if(m.userData.off)continue;
+  if(this.prod!==code)return;const ink=own?inks(f)[2]:null;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'&&f.type!==2||slot==='forklow'&&!/miami|nitro|purple/.test(prod)||slot==='propel'&&(O?!O.words:+n<2&&!own&&prod!=='day');if(m.userData.off)continue;
    // TYPE 2 changes colour part way up the down tube, so the name is smaller there and sits below the border; the TCR's shorter one already does
    const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const w0=slot==='giant'&&f.type===2?W*.76:W,x0=n==='1'?W-w0:0,iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(w0*.96/iw,H*.9/ih);x.drawImage(im,x0+(w0-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
    if(ink){let c=ink.c;if(ink.kind>1&&ink.kind<4){c=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)c.addColorStop(i/8,i%2?ink.c2:ink.c)}x.fillStyle=c;x.fillRect(0,0,W,H)}

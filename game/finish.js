@@ -3,7 +3,7 @@
 //   tcr-1m-SD002-GY001         TCR, TYPE 1 (one colour, so no second one), matt
 // The colours are those of the showroom's chart. The same text is kept in the browser and can be sent to other riders. No page elements and no 3D here.
 import {PAINTS} from '../paint.js?v=0dbe80c4';
-import {PRODS,BIKES,FACTORY} from './paint.js?v=12292000';
+import {PRODS,BIKES,FACTORY} from './paint.js?v=12292100';
 const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),short=id=>id.replace('-','');
 export const isPlate=id=>PAINTS[id].kind===4;
 // what the own-colours panel starts from
