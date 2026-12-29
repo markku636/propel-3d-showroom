@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {patch,ZONE} from './paint.js?v=12291900';
 import {read,colours,inks} from './finish.js?v=12291900';
-import {table,wear,people,cloth as clothes,pose,still,TIME} from './human.js?v=12292300';
+import {table,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12292300';
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12292300';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
@@ -97,7 +97,7 @@ export class Peloton{
  // colours of the frame of the i-th other rider: main and second colour, and the TYPE
  tint(i,[a,b,type=0]){const c=new THREE.Color();for(const k in this.others.mesh){const{iA,iB}=this.others.mesh[k].geometry.attributes;if(!iA)continue;c.set(a);iA.setXYZW(i,c.r,c.g,c.b,SHADE[i]);c.set(b);iB.setXYZ(i,c.r+(k.startsWith('coat')?type*2:0),c.g,c.b);iA.needsUpdate=iB.needsUpdate=true}}
  // what rider n (0 = the player) wears; bike = the code of their bike's finish
- wear(n,kit,bike=this.bike.prod||'day'){this.fits[n]=wear(this.table,n,kit,bike)}
+ wear(n,kit,bike=this.bike.prod||'day'){this.fits[n]=wear(this.table,n,kit,bike);for(const s of this.sets){const l=s.ids.map(i=>this.fits[i]);if(l.every(Boolean))trim(s.mesh,l)}}
  // the i-th other rider (0 to 4). In a room: the code of that rider's bike, and of their outfit if their page is new enough to send one. Without a code: a rider of the game's own bunch, who changes clothes when the player already wears the same
  dress(i,code,kit){if(!this.others||!(i>=0&&i<this.n-1))return;const f=code&&colours(code);if(f){this.wear(i+1,safe(kit,GUESTS[i]),code);this.tint(i,[f.main,f.second,f.type>1?f.type-1:0]);return}
   const mine=this.kit?kitOf(this.kit).outfit:0,k=kitOf(BUNCH[i]).outfit===mine?'r12'+'203'+BUNCH[i].slice(6):BUNCH[i];this.wear(i+1,k);this.tint(i,frameOf(k))}
@@ -110,7 +110,9 @@ export class Peloton{
   for(const s of this.sets)this.settle(s,s.ids.map(id=>id<riders.length?this.poses[id]:null));
   this.bike.place(this.poses[0].parts)}
  // hands the pose of each rider of a set over to the meshes
- settle(s,poses){poses.forEach((p,j)=>{if(!p)return;for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true}
+ settle(s,poses){poses.forEach((p,j)=>{if(!p)return;for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true;
+  // a hand is either on the hoods or a fist, and most of the time nobody makes a fist
+  for(const n of['R','L']){const on=q=>poses.some(p=>p&&p.parts[q+n].elements[0]**2+p.parts[q+n].elements[1]**2+p.parts[q+n].elements[2]**2>0);for(const q of['hand','fist'])if(s.mesh.head)s.mesh[q+n].visible=s.mesh.arm.visible&&on(q)}}
  // how many riders besides the player, and whether the only one is the ghost
  show(n,ghost=false){if(!this.others)return;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=!ghost?m.userData.own:m.userData.bends===undefined?this.ghost.bike:this.ghost.cloth[+m.userData.bends];m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
  // a rival who comes between the camera and the player turns see-through as a whole

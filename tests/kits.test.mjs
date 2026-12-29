@@ -1,0 +1,10 @@
+// Outfits: node --test tests/kits.test.mjs
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const K=await import('../game/kits.js'),{cleanLook}=await import('../game/net.js');
+const all=[K.FIRST,...K.BUNCH,...K.GUESTS,...K.OUTFITS.map((_,i)=>K.write(K.fitted(K.read(K.FIRST),i)))];
+test('every ready-made rider is a code that can be read, written again and sent to others',()=>{for(const c of all){const k=K.read(c);assert(k,c);assert.equal(K.write(k),c);assert.equal(cleanLook(c),c)}});
+test('anything else is turned away, and gives the stand-in',()=>{for(const c of [null,undefined,5,'','r1','r2100000000','r1900000000','r1100000009','r11000000000','r1-00000000',{},'constructor'])assert.equal(K.read(c),null);assert.equal(K.safe('nonsense'),K.FIRST);assert.equal(K.safe('nonsense',K.GUESTS[2]),K.GUESTS[2])});
+test('every choice of every field can be drawn, on every kind of bike finish',()=>{for(let i=0;i<K.FIELDS.length;i++)for(let v=0;v<K.FIELDS[i][1];v++){const k={...K.read(K.FIRST),[K.FIELDS[i][0]]:v};for(const bike of['day','black','pro-3g-BK003-BU003-GY001','nonsense']){const l=K.look(K.write(k),bike);for(const h of[...l.c,l.socks,l.shoes,l.gloves,l.hairColour])assert.match(h,/^#[0-9a-f]{6}$/);for(const n of[l.tone,l.sh,l.wa,l.hi,l.gi,l.sleeve,l.eyes])assert(Number.isFinite(n))}}});
+test('the helmet with a visor leaves no room for other glasses',()=>{const k={...K.read(K.FIRST),helmet:2,eyes:1};assert.equal(K.look(K.write(k),'day').eyes,2)});
+test('the five riders of the bunch wear five different outfits',()=>assert.equal(new Set(K.BUNCH.map(c=>K.read(c).outfit)).size,5));
+test('the shapes are all there, and within the size agreed for phones',()=>{const d=JSON.parse(fs.readFileSync(new URL('../game/rider.json',import.meta.url)));for(const g of['hi','lo'])for(const k of['torso','head','face','leg','shoe','arm','hands','fist'])assert(d[g][k].n>50,g+k);const tris=Object.values(d.lo).reduce((s,o)=>s+o.m/3,0);assert(tris<10000,'light rider '+tris)});
