@@ -73,12 +73,11 @@ def tyre():                                      # one eighth of the circumferen
         L.paste(tt,(0,yc-tt.size[1]//2))
     let=np.asarray(L,F)/255;H=H+.42*let;gx=(np.roll(H,-1,1)-np.roll(H,1,1))*.5*16*.30*.62;gy=(np.roll(H,1,0)-np.roll(H,-1,0))*.5*16*.30;l=1/np.sqrt(gx*gx+gy*gy+1);nx=.5-gx*l*.5;ny=.5-gy*l*.5
     ti=.46+.05*(grain-.5)+.12*(big-.5)-.22*cut-.15*dim+.10*(1-sm(5.5,8.5,a))*(.5+.5*fbm(w,h,60,8,64,3))+.10*let+side*(.02*c1-.04);ro=.80+.10*(grain-.5)-.10*(1-sm(6,9,a))+.12*cut-.10*let+side*.02;save('tyre',nx,ny,ro,ti)
-def tape():                                      # 64 mm: soft synthetic with fine creases and rows of pressed dots
-    n=2048;d1,d2,i=cells(n,n,120,120,71);cr=sm(.0,.16,d2-d1);H=cr*.55+.25*fbm(n,n,80,80,72,3)+.10*noise(n,n,900,900,73)
-    p=n/24;y,x=np.mgrid[0:n,0:n].astype(F);k=(y/p).astype(int);X=(x+(k%2)*p*.5)%p-p/2;Y=y%p-p/2;r=np.sqrt(X*X+Y*Y)/n*64;dot=1-sm(.34,.52,r);H=H-dot*1.7;nx,ny=nrm(H*6,.42)
-    ti=.50+.10*(fbm(n,n,6,6,74,4)-.5)-.30*dot-.10*(1-cr);ro=.70+.10*(cr-.5)+.14*dot+.10*(fbm(n,n,40,40,75,3)-.5);save('tape',nx,ny,ro,ti)
-def rubber():                                    # 26 mm: grip pattern of small raised lozenges over a matt skin
-    n=1024;y,x=np.mgrid[0:n,0:n].astype(F);k=16;u=(x+y)/n*k;v=(x-y)/n*k;a=np.abs(u%1-.5)*2;b=np.abs(v%1-.5)*2;m=np.maximum(a,b);bump=1-sm(.52,.80,m);g=noise(n,n,430,430,81);H=bump*1.5+g*.22;nx,ny=nrm(H*5,.36);ti=.50+.07*(bump-.5)+.06*(g-.5);ro=.74-.12*bump+.12*(g-.5);save('rubber',nx,ny,ro,ti)
+def tape():                                      # 88.6 mm, once round the bar: soft synthetic with a pressed zigzag, as on the maker's close-ups
+    n=2048;y,x=np.mgrid[0:n,0:n].astype(F);mm=88.6/n;z=np.abs((x/n*10)%1-.5)*2;ph=(y*mm+z*3.6)/(88.6/36);t=np.abs(ph%1-.5)*2;ridge=sm(.30,.62,t);d1,d2,i=cells(n,n,190,190,71);skin=sm(0,.2,d2-d1)*.35+.3*noise(n,n,900,900,73);wear=fbm(n,n,6,6,72,4)
+    H=ridge*1.25+skin;nx,ny=nrm(H*6,.40);ti=.50+.12*(wear-.5)-.11*(1-ridge);ro=.68+.12*(1-ridge)+.12*(noise(n,n,500,500,74)-.5)+.08*(wear-.5);save('tape',nx,ny,ro,ti)
+def rubber():                                    # 26 mm: plain matt skin, very fine grain
+    n=1024;d1,d2,i=cells(n,n,120,120,81);g=noise(n,n,430,430,82);H=sm(0,.3,d2-d1)*.55+g*.3;nx,ny=nrm(H*4,.30);ti=.50+.05*(fbm(n,n,4,4,83,4)-.5)+.05*(i-.5);ro=.72+.10*(g-.5)+.08*(i-.5);save('rubber',nx,ny,ro,ti)
 def saddle():                                    # 60 mm: microfibre cover, irregular pebbles
     n=2048;d1,d2,i=cells(n,n,88,88,91);e1,e2,_=cells(n,n,210,210,92);c=sm(0,.22,d2-d1);f=sm(0,.25,e2-e1);H=c*1.0+f*.35+.12*noise(n,n,700,700,93)+(i-.5)*.2*c;nx,ny=nrm(H*5,.40);ti=.48+.07*(c-.5)+.10*(fbm(n,n,5,5,94,4)-.5)+.06*(i-.5);ro=.66-.12*(c-.5)+.10*(fbm(n,n,14,14,95,3)-.5);save('saddle',nx,ny,ro,ti)
 def brushed():                                   # 100 mm: turned or ground metal, lines along u

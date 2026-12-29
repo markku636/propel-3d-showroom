@@ -100,7 +100,7 @@ vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
 float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 // Stencil look, as in the close-ups: each angular patch stays clean inside, and paint misted along two of its sides fades out over a couple of centimetres with a visible grain.
-float flakes(vec2 q,vec3 p){float v=0.,px=max(length(fwidth(q)),.05);float grain=h3(floor(p*2.6));for(int l=0;l<2;l++){float g=l==0?47.:36.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<(l==0?.08:.32))continue;
+float flakes(vec2 q,vec3 p){float v=0.,px=max(length(fwidth(q)),.05);float grain=h3(floor(p*2.6));for(int l=0;l<2;l++){float g=l==0?47.:36.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<(l==0?.05:.18))continue;
  vec2 d=(o-k-vec2(.5)-vec2(t-.5,e-.57)*.62)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.x+=d.y*(t-.5)*1.1;d.y+=d.x*(e-.57)*.5;vec2 h=g*vec2(.27+.15*t,.22+.16*e),r=abs(d)-h;
  float inside=sst(px*.7,-px*.7,max(r.x,r.y)),out1=length(max(r,0.));
  float lit=step(0.,d.y)*sst(1.5,-1.5,r.x+max(r.y,0.)*.35*(e-.3)),w=g*(.36+.2*e);
@@ -113,7 +113,7 @@ void silverTeal(vec3 p,out vec3 c,out float me,out float ro){float t=1.,f=1.;
  else if(p.x<62.&&p.y>95.){t=1.-sst(228.,305.,p.y);f=1.-sst(100.,150.,p.y);}
 #endif
  float k=flakes(vec2(p.x+p.z*.62,p.y+p.z*.12),p)*f*t;
- vec3 teal=mix(lin(vec3(.05,.74,.725)),lin(vec3(.0,.53,.57)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
+ vec3 teal=mix(lin(vec3(.05,.72,.705)),lin(vec3(.0,.52,.555)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
  c=mix(silver,teal,t);me=mix(.42,.0,t);ro=mix(.36,.42,t);}
 vec3 neon(float m){vec3 b=lin(vec3(.18,.63,.90)),v=lin(vec3(.50,.36,.76)),k=lin(vec3(.865,.37,.575));return m<.5?mix(b,v,sst(0.,1.,m*2.)):mix(v,k,sst(0.,1.,m*2.-1.));}
 void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers the white, m = blue to pink, s = pale stripes on top

@@ -16,7 +16,7 @@ for nd in J['nodes']:
     at=pr['attributes'];P[nm]=dict(p=acc(at['POSITION']).astype(np.float32),n=acc(at['NORMAL']).astype(np.float32),c=acc(at['COLOR_0'])[:,0].astype(np.float32) if 'COLOR_0' in at else None,i=acc(pr['indices']).reshape(-1,3).astype(np.uint32))
 print(len(P),'parts',sum(len(q['i']) for q in P.values()),'tris')
 import re
-KIND=[('tyre','ring'),('rim_','ring'),('rotor','disc'),('cas_','disc'),('casd_','disc'),('rings_','disc'),('ringm_','disc'),('ringx_','disc'),('pul_','disc'),('chain_','flat'),('spoke_','flat'),('nip_','flat'),('crankm_','disc'),('crank_','arm'),('ck_carbon','barz'),('postc_pro','post'),('rail_','flat'),('ck_seam','flat')]
+KIND=[('tyre','ring'),('rim_','ring'),('rotor','disc'),('cas_','disc'),('casd_','disc'),('rings_','disc'),('ringm_','disc'),('ringx_','disc'),('pul_','disc'),('chain_','flat'),('spoke_','flat'),('nip_','flat'),('crankm_','disc'),('crank_','arm'),('ck_carbon','barz'),('postc_pro','post'),('rail_','flat'),('ck_seam','flat'),('ck_tape','wrap')]
 kind=lambda k:next((v for a,v in KIND if k.startswith(a)),'atlas')
 def split(q,uv,period):   # triangles that cross the start of a turn get their own vertices one turn further on
     i=q['i'].copy();u=uv[:,0][i];lo=u.min(1);hi=u.max(1);bad=np.where(hi-lo>period/2)[0]
@@ -51,6 +51,12 @@ for k,q in P.items():
         q['uv']=(np.stack([x-cx,y-cy],1)/100).astype(np.float32)   # the page turns these into angle and radius, so big flat triangles stay exact
     elif t=='flat':
         faces(q,[np.stack([z,y],1)/100,np.stack([x,z],1)/100,np.stack([x,y],1)/100],lambda N:np.argmax(np.abs(N),1))
+    elif t=='wrap':   # bar tape: once round the bar is one repeat, the same scale along it
+        T=G['tape'];C=np.array(T['C']);L=np.array(T['l']);Fr=np.array(T['F']);pp=np.stack([x,y,np.abs(z)],1);best=np.full(len(p),1e9);U=np.zeros((len(p),2))
+        for i in range(len(C)-1):
+            d=C[i+1]-C[i];tt=np.clip(((pp-C[i])@d)/(d@d),0,1);w=pp-C[i]-tt[:,None]*d;q2=(w*w).sum(1);m=q2<best;best[m]=q2[m];n0=Fr[i][0]*(1-tt[:,None])+Fr[i+1][0]*tt[:,None];b0=Fr[i][1]*(1-tt[:,None])+Fr[i+1][1]*tt[:,None]
+            U[m,0]=(np.arctan2((w*b0).sum(1),(w*n0).sum(1))/(2*np.pi)%1)[m];U[m,1]=((L[i]+tt*(L[i+1]-L[i]))/88.6)[m]
+        split(q,U,1)
     elif t=='arm':
         s=np.where(z>0,1,-1);faces(q,[np.stack([x*s,y*s],1)/102.4,np.stack([x*s,(20+np.abs(np.abs(z)-60))*s],1)/102.4],lambda N:np.abs(N[:,2])<=.55)
     elif t=='barz':
