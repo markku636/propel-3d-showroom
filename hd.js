@@ -1,7 +1,7 @@
 // The high-detail version of the bike: a finer mesh with texture coordinates, and real surface textures (normal, roughness, tint, ambient occlusion).
 // Loaded only when it is asked for. Frame colours are still worked out live, so they stay sharp at any zoom; the textures add what the surface feels like.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=98557396';
+import {patch} from './paint.js?v=0dbe80c4';
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 export const FILES=small=>['hd-mesh',...['a','b','c'].map(k=>`hd-${small?'s-':''}${k}`)];
 // tile = size of one texture repeat in mm, n = depth of the relief, t = how much the colour varies, r = how much the gloss varies, e = how bright worn outer edges get
@@ -10,7 +10,7 @@ const KIND={
  tyre:{x:'tyre',n:1.5,t:.95,r:.7,e:0},
  ud:{x:'ud',tile:102.4,n:.45,t:.46,r:.6,e:0,p:{clearcoat:.35,clearcoatRoughness:.30,anisotropy:.55}},
  gloss:{x:'ud',tile:60,n:.45,t:.60,r:.5,e:.12,c:0x343436,p:{clearcoat:.85,clearcoatRoughness:.12,anisotropy:.55}},
- weave:{x:'weave',tile:64,n:.8,t:1.5,r:.6,e:.1,p:{clearcoat:.6,clearcoatRoughness:.16}},
+ weave:{x:'weave',tile:30,n:.5,t:.8,r:.5,e:.1,p:{clearcoat:.6,clearcoatRoughness:.16}},
  tape:{x:'tape',tile:88.6,n:.7,t:.7,r:.8,g:1.05,a:.4,e:0,p:{sheen:.35,sheenRoughness:.7}},
  rubber:{x:'rubber',tile:26,n:.8,t:.5,r:.8,e:.03,g:1.12},
  saddle:{x:'saddle',tile:60,n:1.9,t:1.1,r:.8,e:.05,p:{sheen:.25,sheenRoughness:.6}},
@@ -18,7 +18,7 @@ const KIND={
  turned:{x:'brushed',disc:1,tile:100,n:.42,t:.36,r:.6,e:.25,p:{anisotropy:.75}},
  polish:{x:'satin',tile:55,n:.10,t:.10,r:.22,e:.35},
  satin:{x:'satin',tile:40,n:.75,t:.6,r:.8,e:1,g:1.25}};
-const WHAT=[[/^frame/,'paint'],[/^tyre/,'tyre'],[/^rim_/,'ud'],[/^crank_/,'gloss'],[/^ck_carbon/,'ud'],[/^(carbon|postc)/,'weave'],[/^cage_/,'ud'],[/^(rail_amp|rail_slr)/,'ud'],[/^ck_tape/,'tape'],[/^ck_rubber/,'rubber'],[/^sad_/,'saddle'],[/^cal/,'polish'],[/^(rotor|cas_|casl_|rings_|ringm_|ringx_|crankm_)/,'turned'],[/^(chain|metal|postm|fdm|fdt|rdm|rdl|cagem|spoke|rail_)/,'brushed'],[/./,'satin']];
+const WHAT=[[/^frame/,'paint'],[/^tyre/,'tyre'],[/^rim_/,'ud'],[/^crank_/,'gloss'],[/^ck_carbon/,'ud'],[/^(carbon|postc)/,'weave'],[/^cage_/,'ud'],[/^(rail_amp|rail_slr)/,'ud'],[/^ck_tape/,'tape'],[/^ck_rubber/,'rubber'],[/^sad_/,'saddle'],[/^cal/,'polish'],[/^(rotor|cas_|casl_|rings_|ringm_|ringx_|crankm_)/,'turned'],[/^spoke/,'ud'],[/^fdt/,'polish'],[/^(chain|metal|postm|fdm|rdm|rdl|cagem|rail_)/,'brushed'],[/./,'satin']];
 
 export async function loadHD({renderer,lite,U,small,get,parse,step}){
  const names=FILES(small),J={};for(const n of names)J[n]=await get(n);
