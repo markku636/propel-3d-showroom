@@ -1,0 +1,12 @@
+// mesh.bin + vao.bin -> compressed GLB with texture coordinates, saved as base64 JSON
+import {Document,NodeIO} from '@gltf-transform/core';import {reorder,quantize} from '@gltf-transform/functions';import {ALL_EXTENSIONS,EXTMeshoptCompression} from '@gltf-transform/extensions';import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';import fs from 'fs';
+await MeshoptEncoder.ready;await MeshoptDecoder.ready;const dir='/root/work/bike/hd/',L=fs.readFileSync(dir+'mesh.txt','utf8').trim().split('\n').slice(1).map(l=>l.split(' ')),B=fs.readFileSync(dir+'mesh.bin'),A=fs.readFileSync(dir+'vao.bin');let o=0,ao=0;
+const d=new Document(),buf=d.createBuffer(),sc=d.createScene();let T=0;
+for(const[k,at,nv,ni]of L.map(([a,b,c,e])=>[a,+b,+c,+e])){const v=new Float32Array(B.buffer.slice(B.byteOffset+o,B.byteOffset+o+nv*36));o+=nv*36;const ix=new Uint32Array(B.buffer.slice(B.byteOffset+o,B.byteOffset+o+ni*12));o+=ni*12;
+ const p=new Float32Array(nv*3),n=new Float32Array(nv*3),t=new Float32Array(nv*2),c=new Uint8Array(nv*4);let a=null;if(!at){a=new Float32Array(A.buffer.slice(A.byteOffset+ao,A.byteOffset+ao+nv*4));ao+=nv*4}
+ for(let i=0;i<nv;i++){p.set(v.subarray(i*9,i*9+3),i*3);n.set(v.subarray(i*9+3,i*9+6),i*3);t.set(v.subarray(i*9+6,i*9+8),i*2);c[i*4]=Math.round(v[i*9+8]*255);c[i*4+1]=a?Math.round(Math.min(1,Math.max(0,a[i]))*255):255;c[i*4+3]=255}
+ const acc=(arr,ty)=>d.createAccessor().setType(ty).setArray(arr).setBuffer(buf);const pr=d.createPrimitive().setIndices(acc(ix,'SCALAR')).setAttribute('POSITION',acc(p,'VEC3')).setAttribute('NORMAL',acc(n,'VEC3')).setAttribute('TEXCOORD_0',acc(t,'VEC2')).setMaterial(d.createMaterial(k));if(!at)pr.setAttribute('_HD',acc(c,'VEC4').setNormalized(true));
+ sc.addChild(d.createNode(k).setMesh(d.createMesh(k).addPrimitive(pr)));T+=ni}
+await d.transform(reorder({encoder:MeshoptEncoder,target:'size'}),quantize({quantizationVolume:'scene',quantizePosition:16,quantizeNormal:12,quantizeTexcoord:16}));d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder}),g=await io.writeBinary(d);
+console.log('tris',T,'glb',(g.length/1e6).toFixed(1),'MB');fs.writeFileSync('/root/work/bike/site/hd-mesh.json',JSON.stringify({glb:Buffer.from(g).toString('base64')}));

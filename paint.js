@@ -148,6 +148,10 @@ void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers
 #endif
  vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
  c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-{vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.),z=zone(vMm);vec3 c0,c1;float m0,m1,r0,r1;coat(uA[0],uA[1],uKind.x,vMm,nv,c0,m0,r0);coat(uA[2],uA[3],uKind.y,vMm,nv,c1,m1,r1);
+{vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));
+#ifdef USE_CLEARCOAT
+clearcoatNormal=normal;
+#endif
+}float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.),z=zone(vMm);vec3 c0,c1;float m0,m1,r0,r1;coat(uA[0],uA[1],uKind.x,vMm,nv,c0,m0,r0);coat(uA[2],uA[3],uKind.y,vMm,nv,c1,m1,r1);
 diffuseColor.rgb=mix(c0,c1,z);metalnessFactor=mix(m0,m1,z);roughnessFactor=mix(r0,r1,z);
 if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}

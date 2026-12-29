@@ -30,7 +30,7 @@ button:focus-visible,.file:focus-within,canvas:focus-visible,a:focus-visible,sum
 .set{display:flex;background:#fff;border-radius:10px;overflow:hidden}
 #zoom{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;background:#fff;border-radius:10px;overflow:hidden}
 #zoom button{width:44px;padding:0;font-size:22px}
-#tools{position:absolute;left:14px;top:14px;display:flex;gap:8px;z-index:3}#tools button{background:#fff;color:#06038d;border-radius:10px}#tools [aria-pressed=true]{background:#06038d;color:#fff}
+#tools{position:absolute;left:14px;top:14px;display:flex;gap:8px;z-index:3}#tools button{background:#fff;color:#06038d;border-radius:10px}#tools small{margin-left:6px;font-size:12px;opacity:.75}#tools button:disabled{opacity:1;color:#58626e}#tools [aria-pressed=true]{background:#06038d;color:#fff}
 #views{overflow-x:auto;scrollbar-width:none;max-width:100%}#views::-webkit-scrollbar{display:none}#views button{flex:none}
 .wide #build{display:block;height:100svh}.wide #left{position:fixed!important;inset:0;height:100dvh!important;z-index:9;grid-template-rows:minmax(0,1fr) auto!important}.wide #stage{height:auto!important}.wide #config,.wide main{display:none}
 #frames{display:flex;flex-wrap:wrap;gap:8px 28px;padding:10px 20px 12px;background:var(--bg);border-top:1px solid var(--line)}
@@ -98,7 +98,7 @@ main p{margin:0 0 14px;max-width:62ch}
   <div id="labels"></div>
   <div id="load" role="status">正在載入模型</div>
   <div id="msg" role="status" hidden></div>
-  <div id="tools"><button id="spin" type="button" aria-pressed="false">自動旋轉</button><button id="wide" type="button" aria-pressed="false">放大看車</button></div>
+  <div id="tools"><button id="spin" type="button" aria-pressed="false">自動旋轉</button><button id="hd" type="button" aria-pressed="false">高精細</button><button id="wide" type="button" aria-pressed="false">放大看車</button></div>
   <div id="zoom"><button id="zin" type="button" aria-label="放大">+</button><button id="zout" type="button" aria-label="縮小">−</button></div>
   <div id="bar">
     <div class="set" id="views" role="group" aria-label="視角"></div>
@@ -121,13 +121,13 @@ main p{margin:0 0 14px;max-width:62ch}
   <div class="cols">
     <section><h3>M 號公開尺寸表，原配零件</h3><dl id="spec"></dl></section>
     <section><h3>看圖片估計</h3>
-      <ul><li>各管的深度、寬度、截面和接合處的弧度</li><li>後上叉接到座管的高度</li><li>座墊、手變、變速器、卡鉗和曲柄的外型</li><li>輻條數、花鼓外型，以及齒盤與飛輪的左右位置</li><li>山路、海邊和夜景：全部是程式畫的虛構地點，沒有用照片，也不是任何真實的地方</li><li>塗裝顏色和 TYPE 2、TYPE 3 的分界位置：照官網客製化頁的色卡和示意圖取的近似值</li></ul>
+      <ul><li>各管的深度、寬度、截面和接合處的弧度</li><li>後上叉接到座管的高度</li><li>座墊、手變、變速器、卡鉗和曲柄的外型</li><li>輻條數、花鼓外型，以及齒盤與飛輪的左右位置</li><li>高精細版的碳纖紋、皮革、橡膠、胎紋和金屬加工紋：全部是程式畫的材質，不是原廠貼圖，胎紋走向和編織大小是近似的</li><li>山路、海邊和夜景：全部是程式畫的虛構地點，沒有用照片，也不是任何真實的地方</li><li>塗裝顏色和 TYPE 2、TYPE 3 的分界位置：照官網客製化頁的色卡和示意圖取的近似值</li></ul>
       <p>Advanced SL 的側面輪廓、珍珠白、彩虹字樣和各零件的側面，是疊在 Propel Advanced SL 1 Force 的官網側面照上調的。Advanced Pro 的座桿、座管上端、車色和前輪輻條，照 Propel Advanced Pro 0-AXS 和 Advanced Pro 車架組的官網照片做，其他部位和 Advanced SL 共用。Advanced Pro 的座桿夾座細節、束座蓋內側和輪轂形狀還是估的，照片上的車架裝飾線條沒有畫。兩款 SL 0 RED 塗裝的漸層位置和紋理是疊在官網側面照上調的，銀／綠有 12 張照片可對，邁阿密霓彩只有一張右側照，左側、正面和上方是推估的。座管接合處、龍頭、前叉肩部和曲柄左側，照同車系 Advanced SL 0 Red 和 Advanced SL 1 的官網特寫照做，那兩款的變速和煞車品牌或等級不同，所以零件只參考位置。後變速器和手變的正面、各零件的厚度、管子內側和車底，沒有這款的照片可對，還是估的。前叉肩部的切面、水壺架、龍頭下方的螺絲，照 Advanced SL 0 RED 的官網特寫做。前變速器和卡鉗的正面也參考那款的 SRAM RED，這台是 Force，細節可能不同。沒有踏板。</p></section>
     <section><h3>要放進商店還缺什麼</h3>
       <ul><li>原廠的車架與零件 CAD 檔</li><li>正式塗裝、貼花檔和色號</li><li>外型、商標，以及變速和輪組品牌的使用許可</li><li>依車款與尺寸維護模型的流程</li></ul></section>
   </div>
   <p class="fine">GIANT 字樣和車頭標誌用的是捷安特官網的檔案，PROPEL 取自捷安特台灣官網 2026 車款單張的向量字樣。CADEX 還空著。要補上或更換，可用 SVG，或透明背景、寬度 2000 像素以上的 PNG。檔案只留在這個瀏覽器裡，不會上傳。這是設計討論用的雛形，不是官方產品圖。</p>
 </main>
-<script type="module" src="./viewer.js?v=41e6001c"></script>
+<script type="module" src="./viewer.js?v=fec0eb2f"></script>
 </body>
 </html>
