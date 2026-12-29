@@ -26,7 +26,18 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 .opts button i{display:block;height:34px;border-radius:4px;margin:-1px -2px 6px}
 .opts button[aria-pressed=true]{background:#fff;color:#0b1a44}
 .opts button:disabled{opacity:.55;cursor:default}
-#go{position:sticky;bottom:0;z-index:1;flex:none;min-height:58px;box-shadow:0 0 0 10px var(--blue);background:var(--sun);color:#1a1300;font-weight:900;font-size:22px;border-radius:6px}
+.two-btn{position:sticky;bottom:0;z-index:1;flex:none;display:grid;grid-template-columns:auto 1fr;gap:8px;box-shadow:0 0 0 10px var(--blue);background:var(--blue)}#back{padding:0 16px;background:#0a3fcb;border-radius:6px;font-weight:700}
+#go,#next{min-height:58px;background:var(--sun);color:#1a1300;font-weight:900;font-size:22px;border-radius:6px}
+#garage{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#garage>*{pointer-events:auto}#garage header{padding:calc(20px + var(--st)) 28px 0 calc(28px + var(--sl));pointer-events:none}#garage h1{font-size:clamp(34px,4.4vw,50px)}#garage p{margin:4px 0 0;font-size:14px}
+#g-views{position:absolute;right:calc(20px + var(--sr));top:calc(20px + var(--st));display:flex;gap:8px}#g-views button{min-width:60px;height:44px;border-radius:6px;background:#0a3fcb;font-weight:700;font-size:15px}#g-views button[aria-pressed=true]{background:#fff;color:#0b1a44}
+#g-panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:22px;align-items:start;background:#0a3fcb;padding:18px calc(24px + var(--sr)) calc(18px + var(--sb)) calc(24px + var(--sl))}
+#g-panel .opts button{background:#1257ff}#g-panel .opts button[aria-pressed=true]{background:#fff}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two button{min-height:96px;font-size:18px;text-align:left;padding:10px 14px}.opts.two button small{margin-top:5px}
+#bars{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;font-size:14px;font-weight:700}#bars dd{margin:0;height:10px;border-radius:5px;background:#08349f;overflow:hidden}#bars i{display:block;height:100%;background:var(--sun);border-radius:5px;transition:width .3s}
+#next{min-width:150px;align-self:center;padding:0 22px}
+@media(max-width:980px){#g-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px}#next{grid-column:1/-1;width:100%}.opts.two button{min-height:78px;font-size:16px}}
+@media(max-width:560px){#garage header{padding:calc(12px + var(--st)) 16px 0}#garage h1{font-size:28px}#g-views{top:auto;right:16px;left:16px;bottom:100%;margin-bottom:10px;position:static;padding:0 16px;margin:auto 0 10px}#g-views button{flex:1;min-width:0}#g-panel{grid-template-columns:minmax(0,1fr);gap:11px;padding:14px 16px calc(14px + var(--sb))}#g-spec{display:none}.opts.two button{min-height:62px;font-size:15px;padding:7px 10px}#g-panel .opts button i{height:18px}}
+@media(max-height:520px) and (orientation:landscape){#garage header p{display:none}#g-panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto;padding-block:10px}#g-panel>div:nth-child(3){display:none}#next{grid-column:auto;width:auto;min-height:50px}.opts.two button{min-height:58px;font-size:14px;padding:6px 10px}#g-panel .opts button i{height:14px}}
 #go:disabled{opacity:.7;cursor:default}
 #menu p{margin:0;font-size:14px}#menu .proto{font-size:13px}#best b{font-family:var(--num);font-size:20px;font-weight:800}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px;margin:0}.keys dt{font-weight:700}.keys dd{margin:0}
@@ -36,6 +47,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 .n{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;line-height:.95}
 #place{left:calc(22px + var(--sl));top:calc(16px + var(--st));display:flex;gap:22px;align-items:flex-end}
 #place div{font-size:14px;font-weight:700}#place .n{font-size:30px}#place #rank{font-size:62px}
+#gaps{left:calc(24px + var(--sl));top:calc(88px + var(--st));display:grid;font-weight:700;font-size:15px;line-height:1.45}
 #clock{top:calc(16px + var(--st));left:50%;transform:translateX(-50%);text-align:center}#clock .n{font-size:40px}#clock span{font-size:14px;display:block}
 #map{right:calc(14px + var(--sr));top:calc(62px + var(--st));width:150px;height:150px}
 #speed{right:calc(24px + var(--sr));bottom:calc(20px + var(--sb));text-align:right;width:230px}#speed .n{font-size:84px}#speed em{font:700 18px var(--num);margin-left:6px}
@@ -46,6 +58,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 #big{left:0;right:0;top:27%;text-align:center;font:800 150px/1 var(--num);text-shadow:0 4px 24px rgba(4,10,24,.5)}
 #say{left:50%;top:calc(92px + var(--st));transform:translateX(-50%);font-weight:900;font-size:24px;white-space:nowrap;padding:3px 16px;background:rgba(8,16,38,.66);border-radius:6px;text-shadow:none;transition:opacity .25s}
 #say.warn{background:#d6301f}
+#ahead{left:calc(22px + var(--sl));bottom:calc(22px + var(--sb));width:min(36vw,440px);aspect-ratio:16/8;border:3px solid #fff;border-radius:6px}#ahead span{position:absolute;left:8px;top:4px;font-size:14px;font-weight:700}
 /* touch buttons */
 #pad{position:fixed;inset:auto 0 0 0;height:0;display:none}
 .touch #pad{display:block}
@@ -54,7 +67,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 #tl{left:calc(20px + var(--sl))}#tr{left:calc(116px + var(--sl))}#pad #ts{right:calc(20px + var(--sr));background:rgba(255,194,26,.85);color:#1a1300;width:92px;height:92px}#pad #ts.on{background:#fff}#pad #tb{right:calc(126px + var(--sr))}
 @media(orientation:portrait){#pad #tb{right:calc(24px + var(--sr));bottom:calc(132px + var(--sb))}}
 .touch #speed{bottom:auto;top:calc(84px + var(--st));left:calc(22px + var(--sl));right:auto;text-align:left;width:140px}.touch #speed .n{font-size:52px}
-.touch .kbd{display:none}
+.touch .kbd{display:none}.touch #ahead{bottom:calc(150px + var(--sb));width:min(40vw,260px)}
 /* pause and result */
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,12,28,.42);padding:16px}
 .sheet>div{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--blue);border-radius:10px;padding:26px 26px 22px;display:grid;gap:14px;touch-action:pan-y}
@@ -64,8 +77,9 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 #res .sum{display:flex;gap:26px;flex-wrap:wrap}#res .sum div{font-size:14px;font-weight:700}#res .sum .n{display:block;font-size:34px}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:var(--blue);font-weight:700;z-index:5}#load div{width:min(320px,76vw);height:10px;background:#0a3fcb;border-radius:5px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--sun)}
 #load h1{font-size:44px}
-@media(max-width:760px),(max-height:520px){#place .n{font-size:24px}#place #rank{font-size:46px}#place{gap:14px}#clock .n{font-size:30px}#map{width:104px;height:104px}#big{font-size:110px}#say{font-size:18px}}
-@media(max-width:700px) and (orientation:portrait){#menu{inset:auto 0 0 0;width:auto;max-height:64%;clip-path:none;border-radius:16px 16px 0 0;padding:18px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{font-size:30px}.opts button i{height:22px}.keys{display:none}#clock{left:auto;right:calc(14px + var(--sr));top:calc(64px + var(--st));transform:none;text-align:right}#map{top:calc(124px + var(--st))}#say{top:calc(180px + var(--st))}#speed:not(.x){top:calc(92px + var(--st))}}
+@media(max-height:800px){#menu{gap:11px;padding-top:calc(18px + var(--st))}#menu h1{font-size:34px}legend{margin-bottom:4px}.opts button{min-height:44px;padding:5px 8px}.opts button i{height:22px;margin-bottom:4px}#go{min-height:52px}.keys{font-size:13px;line-height:1.35}}
+@media(max-width:760px),(max-height:520px){#gaps{top:calc(64px + var(--st));left:calc(22px + var(--sl));font-size:14px}.touch #speed{top:calc(112px + var(--st))}#place .n{font-size:24px}#place #rank{font-size:46px}#place{gap:14px}#clock .n{font-size:30px}#map{width:104px;height:104px}#big{font-size:110px}#say{font-size:18px}}
+@media(max-width:700px) and (orientation:portrait){#menu{inset:auto 0 0 0;width:auto;max-height:64%;clip-path:none;border-radius:16px 16px 0 0;padding:18px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{font-size:30px}.opts button i{height:22px}.keys{display:none}#clock{left:auto;right:calc(14px + var(--sr));top:calc(64px + var(--st));transform:none;text-align:right}#map{top:calc(124px + var(--st))}#say{top:calc(180px + var(--st))}#speed:not(.x){top:calc(116px + var(--st))}}
 @media(max-height:520px) and (orientation:landscape){#menu{width:min(520px,60vw);gap:10px;padding-top:14px}#menu h1{font-size:28px}.opts button i{height:14px}.keys{display:none}.sheet h2{font-size:28px}.sheet>div{padding:16px;gap:9px}.sheet .acts{grid-template-columns:1fr 1fr}.sheet .acts button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 </style>
@@ -74,26 +88,37 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 <body>
 <canvas id="view" tabindex="0" aria-label="腳踏車賽道遊戲畫面"></canvas>
 
+<section id="garage" hidden>
+  <header><h1>選車</h1><p id="g-hint">拖曳轉動，滾輪或兩指放大</p></header>
+  <div id="g-views" role="group" aria-label="看車的角度"><button type="button" data-view="front">正面</button><button type="button" data-view="side">側面</button><button type="button" data-view="rear">後面</button><button type="button" data-view="top">上面</button></div>
+  <div id="g-panel">
+    <div class="opts two" id="o-bike" role="group" aria-label="車款"></div>
+    <div><div class="opts" id="o-prod" role="group" aria-label="車架顏色"></div><p id="g-spec"></p></div>
+    <div><dl id="bars"></dl><p>性能條是遊戲設定，不是官方數據。</p></div>
+    <button type="button" id="next">選賽道</button>
+  </div>
+</section>
 <section id="menu" hidden>
   <h1>三景公路賽</h1>
   <fieldset><legend>賽道</legend><div class="opts" id="o-track"></div></fieldset>
-  <fieldset><legend>車架顏色</legend><div class="opts" id="o-prod"></div></fieldset>
   <fieldset><legend>難度</legend><div class="opts" id="o-level"></div></fieldset>
   <fieldset><legend>圈數</legend><div class="opts" id="o-laps"></div></fieldset>
   <p id="best"></p>
-  <button type="button" id="go">開始比賽</button>
-  <dl class="keys kbd"><dt>↑ ↓ ← →</dt><dd>踩踏、煞車、左右轉（WASD 也可以）</dd><dt>空白鍵</dt><dd>衝刺，會用體力</dd><dt>C</dt><dd>換視角</dd><dt>R</dt><dd>重新開始</dd><dt>P</dt><dd>暫停</dd></dl>
+  <div class="two-btn"><button type="button" id="back">換車</button><button type="button" id="go">開始比賽</button></div>
+  <dl class="keys kbd"><dt>↑ ↓ ← →</dt><dd>踩踏、煞車、左右轉（WASD 也可以）</dd><dt>空白鍵</dt><dd>衝刺，會用體力。路上的水壺能補體力</dd><dt>C</dt><dd>換視角（數字 1 到 5 直接選）</dd><dt>B</dt><dd>按住回頭看</dd><dt>R</dt><dd>重新開始</dd><dt>P</dt><dd>暫停</dd></dl>
   <p class="proto">設計討論用的雛形，不是捷安特官方產品。車架造型和 GIANT 字樣來自官網，賽道和人物是虛構的。</p>
 </section>
 
 <div id="hud" hidden>
   <div id="place"><div><span class="n" id="rank">6</span><span class="n" id="of">/6</span></div><div>圈<br><span class="n" id="lap">1/2</span></div></div>
+  <div id="gaps"><span id="g-up"></span><span id="g-dn"></span></div>
   <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
   <div id="speed"><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
+  <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
-  <div id="tools"><button type="button" id="b-view">視角</button><button type="button" id="b-snd">聲音</button><button type="button" id="b-pause">暫停</button></div>
+  <div id="tools"><button type="button" id="b-back">回看</button><button type="button" id="b-view">視角</button><button type="button" id="b-snd">聲音</button><button type="button" id="b-pause">暫停</button></div>
 </div>
 <div id="pad" hidden>
   <button type="button" id="tl" aria-label="左轉"><svg viewBox="0 0 24 24"><path d="M17 3 5 12l12 9z"/></svg></button><button type="button" id="tr" aria-label="右轉"><svg viewBox="0 0 24 24"><path d="m7 3 12 9-12 9z"/></svg></button>
@@ -103,6 +128,6 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 <div class="sheet" id="pause" hidden><div><h2>暫停</h2><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" id="p-re">重新開始</button><button type="button" id="p-menu">回選單</button></div></div></div>
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" id="r-menu">換賽道</button></div></div></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12290305"></script>
+<script type="module" src="./main.js?v=12290325"></script>
 </body>
 </html>

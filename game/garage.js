@@ -1,0 +1,26 @@
+// The choosing screen: the bike alone on a stand-free floor, without a rider in the way. Drag to turn, wheel or pinch to zoom, buttons for fixed views.
+import * as THREE from 'three';
+import {Bike,standing} from './riders.js?v=12290325';
+const D=Math.PI/180,VIEWS={front:[80,8,.84],side:[0,3,1],rear:[-64,12,.94],top:[-12,64,1]};   // angle round the bike (0 = chain side), height angle, share of the full distance
+export class Garage{
+ constructor(renderer,canvas,models,logos){this.r=renderer;this.models=models;this.logos=logos;const s=this.scene=new THREE.Scene();s.background=new THREE.Color('#1257ff');
+  // studio light: grey room with soft boxes, the same idea as in the showroom
+  const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.BoxGeometry(20,12,20),new THREE.MeshBasicMaterial({color:0x9aa0ad,side:THREE.BackSide})));const box=(w,h,p,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);e.add(m)};
+  box(14,3.2,[0,5.8,0],8);box(13,2.2,[0,3.4,9],5.4);box(13,2.2,[0,3.4,-9],4.6);box(2.4,6,[9,2,0],4);box(2.4,6,[-9,2,0],2.5);const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshBasicMaterial({color:0x4a6fd0}));fl.rotation.x=-Math.PI/2;fl.position.y=-3;e.add(fl);const pm=new THREE.PMREMGenerator(renderer);s.environment=pm.fromScene(e,.03).texture;pm.dispose();
+  const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(.25,3,.7);sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);Object.assign(sun.shadow.camera,{left:-1.1,right:1.1,top:.9,bottom:-.9,near:1,far:5});sun.shadow.radius=6;sun.shadow.bias=-.0004;sun.shadow.normalBias=.004;s.add(sun);
+  // floor: a lighter pool of light with a thin ring, and the shadow
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256);g.addColorStop(0,'rgba(120,165,255,.85)');g.addColorStop(.45,'rgba(70,125,255,.45)');g.addColorStop(1,'rgba(18,87,255,0)');x.fillStyle=g;x.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(7,7).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false}));f.renderOrder=-3;s.add(f);const ring=new THREE.Mesh(new THREE.RingGeometry(1.13,1.145,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,toneMapped:false,depthWrite:false}));ring.position.y=.001;ring.renderOrder=-2;s.add(ring);const sh=new THREE.Mesh(new THREE.PlaneGeometry(6,6).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x04133f,opacity:.42}));sh.position.y=.002;sh.receiveShadow=true;sh.renderOrder=-1;s.add(sh);
+  this.P=standing({},.0,.35);this.bike=new Bike(s,models.bike.hi,models.bike.logo,logos);this.bike.place(this.P);
+  this.az=24*D;this.el=9*D;this.k=1;this.to={az:this.az,el:this.el,k:1};this.spin=true;this.active=false;this.ptr=new Map();
+  canvas.addEventListener('pointerdown',e=>{if(!this.active)return;this.ptr.set(e.pointerId,[e.clientX,e.clientY]);this.spin=false;this.onhand?.();try{canvas.setPointerCapture(e.pointerId)}catch{}});
+  canvas.addEventListener('pointermove',e=>{const a=this.ptr.get(e.pointerId);if(!a||!this.active)return;const b=[e.clientX,e.clientY];if(this.ptr.size===1){this.to.az-=(b[0]-a[0])*.0075;this.to.el=Math.min(84*D,Math.max(-1*D,this.to.el+(b[1]-a[1])*.006))}else if(this.ptr.size===2){const o=[...this.ptr].find(q=>q[0]!==e.pointerId)[1],d=(p)=>Math.hypot(p[0]-o[0],p[1]-o[1]);this.zoom(d(a)/Math.max(20,d(b)))}this.ptr.set(e.pointerId,b)});
+  for(const t of['pointerup','pointercancel'])canvas.addEventListener(t,e=>this.ptr.delete(e.pointerId));canvas.addEventListener('wheel',e=>{if(!this.active)return;e.preventDefault();this.spin=false;this.zoom(Math.exp(Math.sign(e.deltaY)*Math.min(60,Math.abs(e.deltaY))*.0022))},{passive:false})}
+ zoom(f){this.to.k=Math.min(1.5,Math.max(.28,this.to.k*f))}
+ view(n){const[a,e,k]=VIEWS[n];this.spin=false;let d=a*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:e*D,k}}
+ async paint(prod){this.prod=prod;await this.bike.paint(prod)}
+ // the finer model arrives in the background and takes the place of the light one
+ async finer(json){const b=new Bike(this.scene,json,this.models.bike.logo,this.logos);b.vis(false);await b.paint(this.prod);if(b.prod!==this.prod)await b.paint(this.prod);this.bike.vis(false);b.vis(true);b.place(this.P);const old=this.bike;this.bike=b;for(const m of old.all){m.removeFromParent();m.geometry.dispose()}this.fine=true}
+ frame(cam,dt,free){if(this.spin)this.to.az-=dt*.22;const e=1-Math.exp(-dt*7),t=this.to;this.az+=(t.az-this.az)*e;this.el+=(t.el-this.el)*e;this.k+=(t.k-this.k)*e;const fov=26,h=Math.tan(fov*D/2),asp=free.w/free.h,frac=free.h/free.H,fit=Math.max(1.12/(2*h*frac),1.86/(2*h*frac*asp)),d=fit*this.k+.25*(1-this.k);
+  const y=.48+.10*(1-this.k),c=Math.cos(this.el);cam.position.set(Math.sin(this.az)*c*d,y+Math.sin(this.el)*d,Math.cos(this.az)*c*d);if(cam.position.y<.06)cam.position.y=.06;cam.up.set(0,1,0);cam.fov=fov;cam.lookAt(0,y,0);cam.updateProjectionMatrix()}
+}

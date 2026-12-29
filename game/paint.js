@@ -1,5 +1,7 @@
 // Frame paint, taken from the showroom page: the three factory colours of the 2027 Propel Advanced SL, drawn by the shader in bike millimetres.
-export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)']};
+export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)'],black:['黑','linear-gradient(135deg,#3a3230 30%,#1d1816 70%,#5a4f4b)']};
+// The bikes to choose from. The four figures are settings of this game, not measured data.
+export const BIKES={sl:{name:'Propel Advanced SL',spec:'一體式座桿、CADEX 輪組，46/33T',prods:['day','miami','silver'],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},pro:{name:'Propel Advanced Pro',spec:'Vector 座桿、Giant SLR 輪組，48/35T',prods:['black'],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
 // The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
 export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint1'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;');
@@ -62,4 +64,4 @@ void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers
 #endif
  vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
  c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}
+{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>2.5){float f=h3(floor(vMm*1.6));diffuseColor.rgb=vec3(.0232,.0168,.0152)*(.93+.22*f*f);metalnessFactor=.42;roughnessFactor=.34;}else if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}
