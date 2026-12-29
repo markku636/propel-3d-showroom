@@ -25,7 +25,7 @@ export class Shop{
  // the two rows of ready colours and the name of the one in use
  show(){const{pick}=this,b=pick.bike,list=DESIGNS[b],own=this.own,f=read(pick.prod);$('o-prod').innerHTML=BIKES[b].prods.map(k=>button(k,PRODS[k][0])).join('');
   $('o-design').innerHTML=list.map(([n,c])=>button(c,n)).join('')+(own&&!list.some(d=>d[1]===own)?button(own,'自己的配色，'+nameOf(own)):'');
-  for(const id of['o-prod','o-design'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.code===pick.prod);$('g-paint').innerHTML=`${nameOf(pick.prod)}<small>${f.prod?'官網量產色':TYPES[f.type][0]+(f.matte?'，消光':'')}</small>`}
+  for(const id of['o-prod','o-design'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.code===pick.prod);$('g-paint').innerHTML=`${nameOf(pick.prod)}<small>${f.prod?'官網量產色':TYPES[f.type][0]+(f.matte?'，消光':'')+'，非官方'}</small>`}
  open(){const{pick}=this,f=read(this.before=pick.prod);this.beforeOwn=this.own;this.f=f.prod?read(this.own||DESIGNS[pick.bike][0][1]):f;this.f={second:'BU-003',...Object.fromEntries(Object.entries(this.f).filter(([,v])=>v!==undefined))};this.slot='main';this.on=true;this.panels();if(f.prod)this.apply();else this.mark();$('s-type').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  close(){this.on=false;this.panels();this.show();$('b-shop').focus({preventScroll:true})}
  panels(){$('g-panel').hidden=this.on;$('shop').hidden=!this.on;$('garage').classList.toggle('shopping',this.on);$('shop').scrollTop=0}
