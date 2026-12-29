@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=90286b4d';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=41e6001c';
 // An old copy of the page kept by the browser has no frame colour row: ask once for the new page.
-if(!document.getElementById('frameset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
+if(!document.getElementById('placeset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
 
 const $=id=>document.getElementById(id),stage=$('stage');
 // Size M, millimetres. Origin is the bottom bracket, +x forward, +y up, +z the rider's right.
@@ -22,12 +22,13 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.VSMShadowMap;
 const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','可以旋轉和縮放的公路車模型');stage.prepend(canvas);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,50,12000);
 
+let studioEnv;
 // Studio light: a grey room with three soft boxes, baked into an environment map.
 {const s=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(20,12,20),new THREE.MeshBasicMaterial({color:0xaaaaa9,side:THREE.BackSide}));s.add(room);
  const panel=(w,h,p,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);s.add(m)};
  panel(14,3.2,[0,5.8,0],8);panel(13,2.2,[0,3.4,9],5.4);panel(13,2.2,[0,3.4,-9],4.6);panel(2.4,6,[9,2,0],4);panel(2.4,6,[-9,2,0],2.5);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshBasicMaterial({color:0x9b9994}));fl.rotation.x=-Math.PI/2;fl.position.y=-3;s.add(fl);
- const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(s,.03).texture;scene.environmentIntensity=1}
+ const pm=new THREE.PMREMGenerator(renderer);studioEnv=pm.fromScene(s,.03).texture;scene.environment=studioEnv;scene.environmentIntensity=1}
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(mid.x+90,2100,150);sun.target.position.set(mid.x,floor,0);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-900,right:900,top:700,bottom:-700,near:500,far:3000});sun.shadow.radius=16;sun.shadow.blurSamples=20;sun.shadow.bias=-.0004;sun.shadow.normalBias=2;scene.add(sun,sun.target);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:.24}));ground.rotation.x=-Math.PI/2;ground.position.y=floor;ground.receiveShadow=true;scene.add(ground);
@@ -43,8 +44,9 @@ function spin(on){if(ctl.autoRotate===on)return;ctl.autoRotate=on;ctl.autoRotate
 function wide(on){document.body.classList.toggle('wide',on);$('wide').setAttribute('aria-pressed',on);$('wide').textContent=on?'回到選配':'放大看車';if(on)scrollTo({top:0})}
 $('spin').onclick=()=>{if(view!==0&&view!==1&&view!==5&&view!==8&&!ctl.autoRotate)go(0);spin(!ctl.autoRotate)};$('wide').onclick=()=>wide(!document.body.classList.contains('wide'));
 addEventListener('keydown',e=>{if(e.key==='Escape')wide(false)});
-function pose(v){const[, az,el,t,w,h]=V[v],T=new THREE.Vector3(...t),k=Math.tan(cam.fov*rad/2),padH=stage.clientWidth<=640?1.0:1.05;const d=Math.max(h*padH/(2*k),w/(2*k*cam.aspect));
- const a=az*rad,e=el*rad;return{T,P:new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(d).add(T)}}
+const LIFT=27;   // on a phone the view buttons cover the bottom of the picture, so the bike sits a little higher
+function pose(v){const[, az,el,t,w,h]=V[v],T=new THREE.Vector3(...t),k=Math.tan(cam.fov*rad/2),H=stage.clientHeight,padH=stage.clientWidth<=640?H/(H-LIFT*2):1.05;const d=Math.max(h*padH/(2*k),w/(2*k*cam.aspect));
+ const a=az*rad,e=(world&&el>8&&el<15&&w>1800?el*.45:el)*rad;return{T,P:new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(d).add(T)}}
 function go(v,now){view=v;spin(false);[...$('views').children].forEach(b=>{const on=+b.dataset.i===v;b.setAttribute('aria-pressed',on);if(on){const s=$('views');s.scrollTo({left:b.offsetLeft-(s.clientWidth-b.offsetWidth)/2,behavior:now?'auto':'smooth'})}});const p=pose(v);
  if(now||!ctl.enableDamping){fly=null;cam.position.copy(p.P);ctl.target.copy(p.T);ctl.update();draw();return}
  const s0=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new THREE.Spherical().setFromVector3(p.P.clone().sub(p.T));let dt=s1.theta-s0.theta;dt-=Math.round(dt/(2*Math.PI))*2*Math.PI;
@@ -56,6 +58,20 @@ const zoom=f=>{fly=null;const o=cam.position.clone().sub(ctl.target);o.setLength
 $('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
 canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];if(e.key==='+'||e.key==='=')return zoom(.9);if(e.key==='-')return zoom(1.1);if(!k)return;e.preventDefault();
  const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));s.theta+=k[0];s.phi=Math.min(ctl.maxPolarAngle,Math.max(.05,s.phi+k[1]));cam.position.setFromSpherical(s).add(ctl.target);ctl.update();draw()});
+
+// ---- scenes: the studio is part of this file, the others are fetched when they are picked
+const SCENES={studio:['攝影棚','radial-gradient(circle at 50% 40%,#fff,#c9c9cc)'],mountain:['山路','linear-gradient(#8fb9e6 30%,#7f9a8c 45%,#5f7d3e 62%,#4b4d50 64%)'],coast:['海邊','linear-gradient(#a9c8ea 38%,#1f7f93 40%,#2f9aa3 62%,#dcc39a 66%)'],city:['夜景','linear-gradient(#1b2850 35%,#c98f4c 48%,#2b2f45 58%,#14182a)']};
+let world=null,place_='studio',want='studio';const studioSun=[sun.position.clone(),sun.color.clone(),sun.intensity,sun.shadow.radius],lowest=ctl.maxPolarAngle;
+function light(p,c,i,r,wide=0){Object.assign(sun.shadow.camera,{left:-900-wide,right:900+wide,top:700+wide,bottom:-700-wide,far:wide?5200:3000});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(p);sun.color.copy(c);sun.intensity=i;sun.shadow.radius=r;renderer.shadowMap.needsUpdate=true}
+async function setPlace(k,quiet){if(!Object.hasOwn(SCENES,k))k='studio';want=k;marks();if(k===place_)return;let w=null;
+ if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=41e6001c');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=41e6001c`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
+  if(want!==k){w.dispose();return}}
+ world?.dispose();world=w;place_=k;ground.visible=!w;scene.environment=w?w.env:studioEnv;scene.environmentIntensity=w?w.envI:1;
+ if(w){scene.add(w.group);light(new THREE.Vector3(...w.sun).normalize().multiplyScalar(2300).add(sun.target.position),new THREE.Color(w.sunC),w.sunI,w.shadow,450)}else light(...studioSun);cam.far=w?450000:12000;cam.updateProjectionMatrix();
+ stage.dataset.place=k;if(view===0||view===5||view===8)go(view);try{localStorage.setItem('bike-place-1',k)}catch{}if(!quiet)note(k==='studio'?'回到攝影棚。':`換到${SCENES[k][0]}了。`);draw()}
+$('placeset').innerHTML=Object.entries(SCENES).map(([k,q])=>`<button type="button" data-place="${k}"><i style="background:${q[1]}"></i><span>${q[0]}</span></button>`).join('');
+$('placeset').onclick=e=>{const k=e.target.closest('button')?.dataset.place;if(k)setPlace(k)};
+function marks(){for(const b of $('placeset').children)b.setAttribute('aria-pressed',b.dataset.place===want)}marks();
 
 // ---- dimension overlay
 const dims=new THREE.Group();dims.visible=false;scene.add(dims);const tags=[];
@@ -91,9 +107,9 @@ let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'
 const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','上管前段，白晝流星和自選配色還有後下叉兩側'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
 // Official files shown by default, as SVG text by slot. PROPEL is the outlined word from Giant Taiwan's 2026 bike flyer (PDF), only turned upright. Add cadex to logos.json when it arrives.
 // The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
-const files=fetch('./logos.json?v=90286b4d').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const files=fetch('./logos.json?v=41e6001c').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
-const note=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);say=setTimeout(()=>$('msg').hidden=true,4200)};
+const note=(t,hold)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);if(!hold)say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
  for(const m of list){const[,slot,n]=m.name.split('_'),im=img[k],hide=(slot==='fork'&&cfg.type!==2||slot==='forklow'&&prod()!=='miami')||slot.startsWith('fork')&&!im||slot==='propel'&&+n<2&&!cfg.type&&(cfg.grade==='PRO'||prod()!=='day')||slot.startsWith('cadex')&&(slot!=='cadex'+cfg.rim||cfg.grade==='PRO');m.visible=!hide&&(!!im||open);if(!m.visible)continue;
  const[aw,ah]=m.userData.size,W=aw>150?2048:1024,H=Math.round(W*ah/aw),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
@@ -210,7 +226,7 @@ function frames(){const own=cfg.type>0,sl=cfg.grade==='SL';for(const b of $('fra
 function set(k,v){if(!(k in cfg))return;if(k in LOOK){if(look!==k)go(LOOK[k]);look=k}else if(view===6||view===7||view===10)go(0);if(k==='grade'&&GRADES[v]&&v!==cfg.grade)restock(v);cfg[k]=typeof BASE[k]==='number'?+v:v;settle();keep();applyPaint();applyParts();refresh()}
 // Redraws the step but keeps the focus and scroll position where the person was.
 function refresh(){const a=document.activeElement?.dataset,y=$('config').scrollTop;ui();$('config').scrollTop=y;if(a?.set)$('body').querySelector(`[data-set="${a.set}"][data-v="${a.v}"]`)?.focus({preventScroll:true});else if(a?.target)$('body').querySelector(`[data-target="${a.target}"]`)?.focus({preventScroll:true})}
-function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(getComputedStyle($('left')).position==='sticky'&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
+function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(innerWidth<=820&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
 $('config').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.step)step(+d.step);else if(d.target){target=d.target;refresh()}else if(d.set)set(d.set,d.v);
  else if(b.id==='total')step(4);else if(b.id==='noprice'){price={};try{localStorage.removeItem('bike-prices-1')}catch{}refresh();note('已改回查到的價格。')}
  else if(b.id==='next')step(cfg.step+1);else if(b.id==='back')step(cfg.step-1);
@@ -228,7 +244,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json?v=90286b4d';
+const url='./bike.json?v=41e6001c';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
@@ -246,17 +262,17 @@ try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.get
  applyPaint();applyParts();
  scene.add(gltf.scene);$('load').hidden=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  const FILES=await files;for(const[k]of LOGOS){let s=FILES[k];try{s=localStorage.getItem(KEY(k))||s}catch{}if(s)await setLogo(k,s,true)}
- document.body.dataset.ready=1
+ document.body.dataset.ready=1;let p0='studio';try{p0=localStorage.getItem('bike-place-1')||p0}catch{}if(p0!=='studio')await setPlace(p0,true)
 }catch(e){console.error(e);$('load').textContent='模型沒有載入成功，請重新整理頁面。'}
 
 let first=true;
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
- cam.setViewOffset(w,h,0,h*(w<=640?.02:.02),w,h);cam.updateProjectionMatrix();if(first||view>=0){go(Math.max(view,0),true);first=false}draw()}
+ cam.setViewOffset(w,h,0,w<=640?LIFT:h*.02,w,h);cam.updateProjectionMatrix();if(first||view>=0){go(Math.max(view,0),true);first=false}draw()}
 new ResizeObserver(size).observe(stage);
 const sph=new THREE.Spherical();
 let last=0;
 renderer.setAnimationLoop(now=>{
  if(fly){const t=Math.min(1,(now-fly.t)/700),e=t*t*(3-2*t);sph.set(fly.s0.radius+(fly.s1.radius-fly.s0.radius)*e,fly.s0.phi+(fly.s1.phi-fly.s0.phi)*e,fly.s0.theta+fly.dt*e);ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(sph).add(ctl.target);if(t>=1)fly=null;need=true}
- ctl.update(Math.min(.1,(now-last)/1000));last=now;if(!need)return;need=false;renderer.render(scene,cam);place();});
-window.__bike={parts,cam,ctl,go,draw,THREE,scene,cfg,set};
+ ctl.update(Math.min(.1,(now-last)/1000));last=now;if(!need)return;need=false;if(world){world.tick(cam)&&cam.lookAt(ctl.target);cam.updateMatrixWorld();world.mirror?.(renderer,scene,cam)}renderer.render(scene,cam);place();});
+window.__bike={parts,cam,ctl,go,draw,THREE,scene,cfg,set,setPlace,renderer,get place(){return place_}};
 }

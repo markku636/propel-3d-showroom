@@ -33,11 +33,11 @@ button:focus-visible,.file:focus-within,canvas:focus-visible,a:focus-visible,sum
 #tools{position:absolute;left:14px;top:14px;display:flex;gap:8px;z-index:3}#tools button{background:#fff;color:#06038d;border-radius:10px}#tools [aria-pressed=true]{background:#06038d;color:#fff}
 #views{overflow-x:auto;scrollbar-width:none;max-width:100%}#views::-webkit-scrollbar{display:none}#views button{flex:none}
 .wide #build{display:block;height:100svh}.wide #left{position:fixed!important;inset:0;height:100dvh!important;z-index:9;grid-template-rows:minmax(0,1fr) auto!important}.wide #stage{height:auto!important}.wide #config,.wide main{display:none}
-#frames{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--bg);border-top:1px solid var(--line)}
-#frames p{margin:0;flex:none;font-size:15px;font-weight:700;line-height:1.35}#frames p span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-#frameset{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:640px;margin-left:auto}
-#frameset button{gap:10px;min-height:50px;padding:6px 10px;justify-content:flex-start;text-align:left}#frameset i{flex:none;width:44px;height:32px;border-radius:7px;box-shadow:inset 0 0 0 1px light-dark(#0003,#fff5)}
-#frameset [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--on);font-weight:700}
+#frames{display:flex;flex-wrap:wrap;gap:8px 28px;padding:10px 20px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.pick{display:flex;align-items:center;gap:12px;flex:1 1 400px}.pick p{margin:0;flex:none;font-size:15px;font-weight:700;line-height:1.3}.pick p span{display:block;font-size:12.5px;font-weight:400;color:var(--soft)}
+#frameset,#placeset{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.pick:first-child{flex-grow:1.35}.pick button{gap:7px;min-height:46px;padding:5px 7px;justify-content:center;text-align:left;font-size:14px;line-height:1.2}.pick i{flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1px light-dark(#0003,#fff5)}.pick small{display:none}
+.pick [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--on);font-weight:700}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:15px;pointer-events:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;padding:3px 8px;border-radius:5px;background:#06038d;color:#fff;font-size:13px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -82,8 +82,11 @@ dt,dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}dd{font-weight:
 main ul{margin:0;padding-left:1.15em}main li{margin:0 0 8px}
 main p{margin:0 0 14px;max-width:62ch}
 .fine{margin-top:40px;font-size:14px;color:var(--soft)}
-@media(max-width:820px){#build{display:block;height:auto;min-height:0}#left{position:sticky;top:0;z-index:3;grid-template-rows:auto auto}#stage{height:38svh;min-height:260px}#frames{display:block;padding:7px 10px 9px}#frames p{display:flex;gap:8px;align-items:baseline;font-size:14px;margin-bottom:5px}#frameset{gap:6px}#frameset button{min-height:46px;padding:5px 7px;gap:7px;font-size:14px;line-height:1.2}#frameset i{width:26px;height:26px}#frameset small{display:none}#config{overflow:visible;padding:14px 16px 32px}#total{margin-inline:-16px;padding-inline:16px}h1{font-size:18px;margin-bottom:8px}#steps{margin-bottom:16px}
+@media(max-width:820px){#build{display:block;height:auto;min-height:0}#left{position:sticky;top:0;z-index:3;grid-template-rows:auto auto}#stage{height:40svh;min-height:262px}#frames{display:block;padding:6px 8px 7px}.pick{gap:6px}.pick+.pick{margin-top:6px}.pick p{width:30px;font-size:13px;line-height:1.25}#frameNow{display:none!important}#frameset,#placeset{gap:5px}.pick button{min-height:44px;padding:4px 6px;gap:6px;font-size:13px}.pick i{width:22px;height:22px;border-radius:6px}#placeset button{justify-content:center}#config{overflow:visible;padding:14px 16px 32px}#total{margin-inline:-16px;padding-inline:16px}h1{font-size:18px;margin-bottom:8px}#steps{margin-bottom:16px}
 #bar{padding:8px;gap:6px;flex-wrap:nowrap}#tools{left:8px;right:8px;top:8px;justify-content:space-between;pointer-events:none}#tools button{pointer-events:auto}#msg{left:8px;top:58px;padding:6px 10px;font-size:13px}#tools button{padding:0 10px;font-size:14px}#dims{flex:none}#bar button{padding:0 8.5px;font-size:14px}#zoom{display:none}#labels span{padding:2px 6px;font-size:12px}}
+@media(max-width:360px){.pick i{width:14px}}
+/* phones: the bike stays on top while you scroll, the two rows of buttons move along with the page */
+@media(max-width:820px){html{scroll-padding:calc(max(42svh,262px) + 10px) 0 76px}body:not(.wide) #left{display:contents}#stage{position:sticky;top:0;z-index:3;height:42svh}.wide #stage{position:relative}}
 .proto{margin:-8px 0 16px;font-size:13px;line-height:1.5;opacity:.75}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
@@ -102,7 +105,7 @@ main p{margin:0 0 14px;max-width:62ch}
     <button id="dims" type="button" aria-pressed="false">尺寸</button>
   </div>
 </section>
-<div id="frames"><p>車架顏色<span id="frameNow"></span></p><div id="frameset" role="group" aria-label="車架顏色"></div></div>
+<div id="frames"><div class="pick"><p>車架顏色<span id="frameNow"></span></p><div id="frameset" role="group" aria-label="車架顏色"></div></div><div class="pick"><p>場景</p><div id="placeset" role="group" aria-label="場景"></div></div></div>
 </div>
 <section id="config" aria-label="客製化">
   <h1>客製化 Propel 3D 雛形</h1><p class="proto">設計討論用的雛形，不是捷安特官方網站，不能下單。</p>
@@ -118,13 +121,13 @@ main p{margin:0 0 14px;max-width:62ch}
   <div class="cols">
     <section><h3>M 號公開尺寸表，原配零件</h3><dl id="spec"></dl></section>
     <section><h3>看圖片估計</h3>
-      <ul><li>各管的深度、寬度、截面和接合處的弧度</li><li>後上叉接到座管的高度</li><li>座墊、手變、變速器、卡鉗和曲柄的外型</li><li>輻條數、花鼓外型，以及齒盤與飛輪的左右位置</li><li>塗裝顏色和 TYPE 2、TYPE 3 的分界位置：照官網客製化頁的色卡和示意圖取的近似值</li></ul>
+      <ul><li>各管的深度、寬度、截面和接合處的弧度</li><li>後上叉接到座管的高度</li><li>座墊、手變、變速器、卡鉗和曲柄的外型</li><li>輻條數、花鼓外型，以及齒盤與飛輪的左右位置</li><li>山路、海邊和夜景：全部是程式畫的虛構地點，沒有用照片，也不是任何真實的地方</li><li>塗裝顏色和 TYPE 2、TYPE 3 的分界位置：照官網客製化頁的色卡和示意圖取的近似值</li></ul>
       <p>Advanced SL 的側面輪廓、珍珠白、彩虹字樣和各零件的側面，是疊在 Propel Advanced SL 1 Force 的官網側面照上調的。Advanced Pro 的座桿、座管上端、車色和前輪輻條，照 Propel Advanced Pro 0-AXS 和 Advanced Pro 車架組的官網照片做，其他部位和 Advanced SL 共用。Advanced Pro 的座桿夾座細節、束座蓋內側和輪轂形狀還是估的，照片上的車架裝飾線條沒有畫。兩款 SL 0 RED 塗裝的漸層位置和紋理是疊在官網側面照上調的，銀／綠有 12 張照片可對，邁阿密霓彩只有一張右側照，左側、正面和上方是推估的。座管接合處、龍頭、前叉肩部和曲柄左側，照同車系 Advanced SL 0 Red 和 Advanced SL 1 的官網特寫照做，那兩款的變速和煞車品牌或等級不同，所以零件只參考位置。後變速器和手變的正面、各零件的厚度、管子內側和車底，沒有這款的照片可對，還是估的。前叉肩部的切面、水壺架、龍頭下方的螺絲，照 Advanced SL 0 RED 的官網特寫做。前變速器和卡鉗的正面也參考那款的 SRAM RED，這台是 Force，細節可能不同。沒有踏板。</p></section>
     <section><h3>要放進商店還缺什麼</h3>
       <ul><li>原廠的車架與零件 CAD 檔</li><li>正式塗裝、貼花檔和色號</li><li>外型、商標，以及變速和輪組品牌的使用許可</li><li>依車款與尺寸維護模型的流程</li></ul></section>
   </div>
   <p class="fine">GIANT 字樣和車頭標誌用的是捷安特官網的檔案，PROPEL 取自捷安特台灣官網 2026 車款單張的向量字樣。CADEX 還空著。要補上或更換，可用 SVG，或透明背景、寬度 2000 像素以上的 PNG。檔案只留在這個瀏覽器裡，不會上傳。這是設計討論用的雛形，不是官方產品圖。</p>
 </main>
-<script type="module" src="./viewer.js?v=90286b4d"></script>
+<script type="module" src="./viewer.js?v=41e6001c"></script>
 </body>
 </html>
