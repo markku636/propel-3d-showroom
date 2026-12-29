@@ -1,11 +1,11 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
-import {Track,wrap} from './track.js?v=12290604';
+import {Track,wrap} from './track.js?v=12290626';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62},mid:{name:'一般',pace:.94,assist:.38},hard:{name:'挑戰',pace:1.01,assist:.12}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Race{
- constructor(key,{laps=2,level='mid',seed=7,rivals=5,ride={top:1,push:1,grip:1,rest:1}}={}){this.track=new Track(key);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.track.speeds(10.2,6,40);
+ constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1}}={}){this.track=new Track(key,rev);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.track.speeds(10.2,6,40);
   const L=LEVELS[level];this.L=L;this.riders=[];
   // grid: two columns behind the line, the player starts fourth
   for(let i=0;i<rivals+1;i++){const s=-3.2-i*2.1,d=i%2?1.25:-1.25;const r={id:i,s:wrap(s,this.track.L),d,prog:s,v:0,x:0,y:0,z:0,h:0,steer:0,lean:0,crank:i*1.1,wheel:0,cad:0,sprint:0,pedal:0,laps:[],lapStart:0,done:0,draft:0,off:false,

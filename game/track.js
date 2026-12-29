@@ -6,7 +6,7 @@ export const TRACKS={
 const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 export const wrap=(a,n)=>((a%n)+n)%n;
 export class Track{
- constructor(key){const D=TRACKS[key];Object.assign(this,{key,...D});const P=D.pts,m=P.length,raw=[];
+ constructor(key,rev=false){const D=TRACKS[key];Object.assign(this,{key,rev,...D});const P=rev?[D.pts[0],...D.pts.slice(1).reverse()]:D.pts,m=P.length,raw=[];
   for(let i=0;i<m;i++){const[a,b,c,d]=[-1,0,1,2].map(o=>P[wrap(i+o,m)]);for(let j=0;j<40;j++)raw.push([0,1,2].map(q=>cr(a[q],b[q],c[q],d[q],j/40)))}
   // even spacing of about 1 m along the ground
   const len=[0];for(let i=0;i<raw.length;i++){const a=raw[i],b=raw[(i+1)%raw.length];len.push(len[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
@@ -25,6 +25,8 @@ export class Track{
  // point, height and direction at distance s, d metres to the right of the centre line
  at(s,d,o={}){const u=wrap(s,this.L)/this.ds,i=Math.floor(u)%this.n,j=(i+1)%this.n,f=u-Math.floor(u),m=A=>A[i]+(A[j]-A[i])*f;o.tx=m(this.tx);o.tz=m(this.tz);const l=Math.hypot(o.tx,o.tz);o.tx/=l;o.tz/=l;o.bank=m(this.bank);o.k=m(this.k);o.g=m(this.g);o.x=m(this.x)-o.tz*d;o.z=m(this.z)+o.tx*d;o.y=m(this.y)+o.bank*d;return o}
  // nearest place on the centre line, searched around a known one so that neighbouring parts of the loop are never mixed up
+ // the drawn road is a little higher in the middle and falls away beside it
+ crown(d){const a=Math.abs(d),h=this.half;return a<h?.03*(1-a/h):a<h+.6?-.02*(a-h):-.012-.088*Math.min(1,(a-h-.6)/(this.wall-h))}
  near(x,z,i0,r=14){let b=1e18,bi=0;const n=this.n;if(i0==null){for(let i=0;i<n;i++){const q=(x-this.x[i])**2+(z-this.z[i])**2;if(q<b){b=q;bi=i}}}else for(let j=-r;j<=r;j++){const i=wrap(i0+j,n),q=(x-this.x[i])**2+(z-this.z[i])**2;if(q<b){b=q;bi=i}}
   const e=(x-this.x[bi])*this.tx[bi]+(z-this.z[bi])*this.tz[bi],s=wrap(bi*this.ds+Math.max(-this.ds,Math.min(this.ds,e)),this.L),d=-(x-this.x[bi])*this.tz[bi]+(z-this.z[bi])*this.tx[bi];return{i:bi,s,d}}
 }
