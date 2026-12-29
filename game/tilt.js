@@ -43,7 +43,7 @@ const turned=()=>{const a=typeof window.orientation==='number'?window.orientatio
 const APPLE=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const SAY={
  off:'打開後，左右傾斜手機就能轉彎。',
- on:'左右傾斜手機就能轉彎。左右按鈕也能用，按著時以按鈕為準。',
+ on:'左右傾斜手機就能轉彎，左右按鈕也能用。',
  wait:'正在等手機的傾斜資料。',
  ask:'每次重新打開這一頁，iPhone 都可能再問一次。點「開」或開始騎，再按「允許」。',
  denied:'沒有拿到動作感測的權限，請先用左右按鈕轉彎。要再試，先把瀏覽器完全關掉再打開這一頁，再點「開」，出現詢問時按「允許」。',
@@ -84,5 +84,5 @@ export class Tilt{
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level){this.level=d.level;this.keep();this.show()}else if('mid'in d){this.aim.centre();this.show('按「繼續」時，手機怎麼拿就是正中間。')}});
   this.panels.push(el);this.show()}
  show(extra){const s=this.state,on=this.wanted&&s!=='ask';for(const el of this.panels){const q=x=>el.querySelector(x);q('[data-on="1"]').setAttribute('aria-pressed',on);q('[data-on="0"]').setAttribute('aria-pressed',!on);q('[data-on="1"]').disabled=s==='never';q('[data-fine]').hidden=!on;for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.level);const m=q('[data-mid]');if(m)m.hidden=s!=='on';
-   q('p').textContent=extra||(s!=='off'&&this.watts()?'用真實功率騎時，車子會自己轉彎，傾斜不會作用。':SAY[s]+(s!=='on'?'':APPLE()?'iPhone 和 iPad 的瀏覽器不能鎖定畫面方向，轉太斜時畫面會跟著轉。':screen.orientation?.lock?'騎的時候會用全螢幕，畫面才不會跟著轉。':''))}}
+   q('p').textContent=extra||(s!=='off'&&this.watts()?'用真實功率騎時，車子會自己轉彎，傾斜不會作用。':SAY[s]+(s!=='on'?'':APPLE()?'iPhone 不能鎖定畫面方向，轉太斜時畫面會跟著轉。':screen.orientation?.lock?'騎的時候會用全螢幕，畫面才不會跟著轉。':''))}}
 }

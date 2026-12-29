@@ -46,7 +46,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .keys{display:grid;grid-template-columns:58px 1fr;gap:3px 16px;font-size:13px;color:var(--dim)}.keys dt{color:var(--ink)}
 .proto{font-size:13px;color:var(--dim)}
 /* tilt to steer */
-.tilt{display:grid;gap:2px}.tilt .row{flex-wrap:wrap;gap:0 24px}
+.tilt{display:grid}.tilt>.lab{margin-bottom:6px}.tilt .row{flex-wrap:wrap;gap:0 24px}
 /* race display: small, light, at the edges */
 #hud{position:fixed;inset:0;pointer-events:none;font-weight:500;text-shadow:0 0 1px rgba(8,10,14,.75),0 1px 3px rgba(8,10,14,.75),0 0 16px rgba(8,10,14,.60)}#hud>*{position:absolute}
 #hud::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:radial-gradient(420px 190px at 0 0,rgba(14,34,60,.50),transparent),radial-gradient(460px 210px at 100% 0,rgba(14,34,60,.54),transparent),radial-gradient(240px 110px at 50% 0,rgba(14,34,60,.40),transparent)}
@@ -138,13 +138,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <section id="menu" hidden>
   <h1>選賽道</h1>
   <div id="o-track" role="group" aria-label="賽道"></div>
+  <div class="duo tilt" id="o-tilt"></div>
   <div class="duo"><div class="row" id="r-mode"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
   <div class="row r-set" id="r-level"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
   <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
   <div class="row r-set" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
   <div class="row r-set"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
-  <div class="duo tilt" id="o-tilt"></div>
   <div class="duo row"><span class="lab">感測器</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
   <div class="duo row"><span class="lab">多人</span><button type="button" class="text" id="b-room">和朋友一起騎</button></div>
   <p id="best"></p>
