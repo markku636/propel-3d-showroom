@@ -1,6 +1,6 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch} from './paint.js?v=12290413';
+import {patch} from './paint.js?v=12290433';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));

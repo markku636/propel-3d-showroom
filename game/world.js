@@ -1,9 +1,10 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
 import * as THREE from 'three';
-import {wrap} from './track.js?v=12290413';
-import {LIN} from './post.js?v=12290413';
-import {geom} from './riders.js?v=12290413';
+import {wrap} from './track.js?v=12290433';
+import {LIN} from './post.js?v=12290433';
+import {geom} from './riders.js?v=12290433';
+import {treeKit} from './trees.js?v=12290433';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 uniform sampler2D tN;float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/256.).r;}
@@ -15,9 +16,9 @@ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t
 const LO=-34*Math.PI/180,HI=36*Math.PI/180,v3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // what differs between the three places. land(e, noise...) gives the height beside the road; e = metres beyond the barrier, side +1 = inside the loop
 const PLACE={
- mountain:{sun:[-.70,.62,.42],sunC:0xfff1dc,sunI:3.5,env:.9,fog:[0xb9cbe0,.00155],bounce:0x5b5d52,exposure:1.0,margin:190,plant:1,
+ mountain:{sun:[-.70,.62,.42],sunC:0xfff1dc,sunI:3.5,env:.9,fog:[0xa9bfd8,.00105],bounce:0x5b5d52,exposure:1.0,margin:190,plant:1,
   land(e,side,x,z){if(e<0)return-.38;if(side<0)return-.38-e*.40-Math.max(0,e-6)*.34-ss(2,22,e)*7*(fb(x/15,z/15,3)-.3);if(e<1.9)return-.62;e-=1.9;return-.45+ss(0,3.2,e)*2.3+e*.34*(.35+1.2*fb(x/26,z/26,5))+ss(2,9,e)*3.4*(fb(x/6.5,z/6.5,6)-.42)}},
- coast:{sun:[-.90,.46,-.14],sunC:0xffe9cc,sunI:3.4,env:.95,fog:[0xcbd9e6,.00095],bounce:0xa89a82,exposure:1.0,margin:150,plant:1,sea:-3.2,
+ coast:{sun:[-.90,.46,-.14],sunC:0xffe9cc,sunI:3.4,env:.95,fog:[0xbfd0e0,.00070],bounce:0xa89a82,exposure:1.0,margin:150,plant:1,sea:-3.2,
   land(e,side,x,z){if(e<0)return-.34;if(side<0)return-.34-e*.085-ss(1.5,9,e)*.55*(fb(x/5,z/5,3)-.3)-ss(9,30,e)*3.2;if(e<1.9)return-.6;e-=1.9;return-.42+ss(0,5,e)*.95+e*.13*(.3+1.4*fb(x/34,z/34,5))+ss(1,6,e)*.9*(fb(x/4.6,z/4.6,6)-.4)}},
  city:{sun:[-.42,.80,.52],sunC:0xd6dcff,sunI:1.25,env:.62,fog:[0x2c2838,.0026],bounce:0x2b2a30,exposure:1.12,margin:170,night:1,sea:-1.7,
   land(e,side){return side>0&&e>2.6?-6:-.16}}};
@@ -31,7 +32,7 @@ export async function buildWorld(track,{renderer,url,low,fine,people}){
  const std=o=>keep(new THREE.MeshStandardMaterial({roughness:.8,...o})),upd=[];const time={value:0};
  // ---- far picture and light
  const panoGL=`uniform sampler2D a,b;vec3 pano(vec3 n){float u=fract(atan(n.x,n.z)/6.2831853),v=clamp((asin(clamp(n.y,-1.,1.))-(${LO.toFixed(5)}))/${(HI-LO).toFixed(5)},.002,.998);float q=u*2.;return q<1.?textureLod(a,vec2(clamp(q,.0005,.9995),v),0.).rgb:textureLod(b,vec2(clamp(q-1.,.0005,.9995),v),0.).rgb;}`;
- const domeU={a:{value:pa},b:{value:pb},uLin:LIN},dome=env=>new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:!!env,depthWrite:!!env,toneMapped:false,uniforms:domeU,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uLin;varying vec3 d;${panoGL}void main(){vec3 c=pano(normalize(d));${env?`c=pow(c,vec3(2.2));c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.55)*${D.night?'.9':'1.15'};`:''}gl_FragColor=vec4(c,1.);${env?'':'gl_FragColor.rgb=mix(gl_FragColor.rgb,pow(max(gl_FragColor.rgb,vec3(0.)),vec3(2.2)),uLin);'}}`});
+ const domeU={a:{value:pa},b:{value:pb},uLin:LIN},dome=env=>new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:!!env,depthWrite:!!env,toneMapped:false,uniforms:domeU,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uLin;varying vec3 d;${panoGL}void main(){vec3 c=pano(normalize(d));${env?`c=pow(c,vec3(2.2));c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.55)*${D.night?'.9':'1.15'};`:''}gl_FragColor=vec4(c,1.);${env?'':'gl_FragColor.rgb=mix(gl_FragColor.rgb,pow(max(gl_FragColor.rgb,vec3(0.)),vec3('+(D.night?2.2:2.5).toFixed(1)+'))*1.04,uLin);'}}`});
  const sky=new THREE.Mesh(keep(new THREE.SphereGeometry(900,48,32)),keep(dome(0)));sky.renderOrder=-100;sky.frustumCulled=false;group.add(sky);
  let env;{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,24),dome(1)));const fl=new THREE.Mesh(new THREE.CircleGeometry(39,32),new THREE.MeshBasicMaterial({color:D.bounce}));fl.rotation.x=-Math.PI/2;fl.position.y=-2.4;es.add(fl);
   const panel=(w,h,p,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);es.add(m)};panel(13,3,[0,8,1.5],D.night?1.7:3);if(D.night)panel(11,1.2,[9,3,0],1.7),panel(11,1.2,[-9,3,0],1.7);
@@ -100,7 +101,8 @@ export async function buildWorld(track,{renderer,url,low,fine,people}){
    const h=(t===2?7.5:t===3?3.2:6)*(.65+.75*hash(i,4));trees[t].push({c:tint(i),p:v3(x,y-.12*h*(t===3?1.4:.25),z),s:v3(h,h,h),ry:hash(i,5)*3.14});if(trees.reduce((q,l)=>q+l.length,0)>N)break}
   // a denser row close to the road, so that speed can be felt
   for(let s=0;s<T.L;s+=key==='mountain'?5.5:11){const i=s*7|0,side=hash(i,61)<.5?1:-1;if(key==='coast'&&side!==IN)continue;const d=side*(W+2.6+hash(i,62)*3.4),o=T.at(s,d);if(Math.abs(Math.abs(dist(o.x,o.z))-Math.abs(d))>1.2)continue;const t=key==='mountain'?(hash(i,63)<.55?2:3):3,h=(t===2?6:2.2)*(.7+.6*hash(i,64));if(hash(i,65)<.35)continue;trees[t].push({c:tint(i+9000),p:v3(o.x,ground(o.x,o.z)-.10*h,o.z),s:v3(h,h,h),ry:hash(i,66)*3})}
-  trees.forEach((l,t)=>plant(TREE[t],l));
+  // near the road each plant is a real tree with branches; further away the painted pictures do
+  if(low)trees.forEach((l,t)=>plant(TREE[t],l));else{const near=treeKit(keep,time,fine),mid=fine?treeKit(keep,time,false,near):near,R1=fine?20:0,R2=fine?80:40;trees.forEach((l,t)=>{const L=[[],[],[]];for(const q of l){const d=Math.abs(dist(q.p.x,q.p.z))-W;L[d<R1?0:d<R2?1:2].push(q)}plant(TREE[t],L[2]);[near,mid].forEach((kit,j)=>{const G=kit.geo[t],M=kit.mat[t],S=12;G.forEach((g,k)=>{const b=Array.from({length:S},()=>[]);L[j].forEach((q,i)=>{if(i%G.length===k)b[Math.min(S-1,Math.floor(T.near(q.p.x,q.p.z).s/T.L*S))].push({...q,s:q.s.clone().multiplyScalar(t===2?.93:.9)})});for(const v of b){const m=many(g,M.m,v);if(m){m.customDepthMaterial=M.d;if(j&&fine)m.castShadow=false}}})})})}
   const tufts=[[],[],[],[]];for(let i=0;i<(low?1400:4200);i++){const s=hash(i,71)*T.L,side=hash(i,72)<.5?1:-1,d=side*(W+(key==='mountain'&&side===IN?.75:.25)+Math.pow(hash(i,73),2)*7),o=T.at(s,d);if(key==='coast'&&side!==IN&&hash(i,76)<.62)continue;if(Math.abs(dist(o.x,o.z))<W+.15)continue;const h=.35+.55*hash(i,74);tufts[key==='coast'?(hash(i,75)<.6?2:3):hash(i,75)*3.99|0].push({c:tint(i,.3),p:v3(o.x,Math.max(ground(o.x,o.z),Math.abs(d)<W+1.6?o.y-.35:-99)-.04,o.z),s:v3(h,h,h),ry:hash(i,77)*3})}tufts.forEach((l,t)=>plant(TUFT[t],l,false));
   // rocks
   const rg=keep(new THREE.IcosahedronGeometry(1,2));{const p=rg.attributes.position;for(let i=0;i<p.count;i++){const v=v3(p.getX(i),p.getY(i),p.getZ(i)),f=.72+.5*fb(v.x*1.7+v.y+9,v.z*1.7+v.y*2+9,12);p.setXYZ(i,v.x*f,v.y*f*.75,v.z*f)}rg.computeVertexNormals()}
