@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import {patch,ZONE,FACTORY} from './paint.js?v=12292400';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=12292400';
-import {table,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12292400';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12292400';
+import {table,visible,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12292600';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12292600';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -123,7 +123,7 @@ export class Peloton{
  wear(n,kit,bike=this.bike.prod||'day'){this.fits[n]=wear(this.table,n,kit,bike);for(const s of this.sets){const l=s.ids.map(i=>this.fits[i]);if(l.every(Boolean))trim(s.mesh,l)}}
  // the i-th other rider (0 to 4). In a room: the code of that rider's bike, and of their outfit if their page is new enough to send one. Without a code: a rider of the game's own bunch, who changes clothes when the player already wears the same
  dress(i,code,kit){if(!this.others||!(i>=0&&i<this.n-1))return;const f=code&&colours(code);if(f){this.wear(i+1,safe(kit,GUESTS[i]),code);this.tint(i,[f.main,f.second,f.type>1?f.type-1:0]);return}
-  const mine=this.kit?kitOf(this.kit).outfit:0,k=kitOf(BUNCH[i]).outfit===mine?'r12'+'203'+BUNCH[i].slice(6):BUNCH[i];this.wear(i+1,k);this.tint(i,frameOf(k))}
+  const mine=this.kit?kitOf(this.kit).pattern:0,k=kitOf(BUNCH[i]).pattern===mine?'r12'+'203'+BUNCH[i].slice(6):BUNCH[i];this.wear(i+1,k);this.tint(i,frameOf(k))}
  async paint(code){await this.bike.paint(code);this.wear(0,this.kit||FIRST,code)}
  // the player's own outfit
  suit(kit){this.kit=kit;this.wear(0,kit);if(this.others)for(let i=0;i<this.n-1;i++)if(!this.guests)this.dress(i)}
@@ -139,7 +139,7 @@ export class Peloton{
  // how many riders besides the player, and whether the only one is the ghost
  show(n,ghost=false){if(!this.others)return;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=!ghost?m.userData.own:m.userData.bends===undefined?this.ghost.bike:this.ghost.cloth[+m.userData.bends];m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
  // a rival who comes between the camera and the player turns see-through as a whole
- fade(cam,list,dt,lim){for(let i=0;i<5;i++){const r=list[i+1];if(!r)continue;const d=Math.hypot(cam.position.x-r.x,cam.position.y-r.y-1,cam.position.z-r.z),to=d<lim*(this.seen[i]<.5?1.12:1)?0:1;this.seen[i]+=(to-this.seen[i])*(1-Math.exp(-dt*11));this.table.value[(i+1)*10+9].x=this.seen[i]}}
+ fade(cam,list,dt,lim){for(let i=0;i<5;i++){const r=list[i+1];if(!r)continue;const d=Math.hypot(cam.position.x-r.x,cam.position.y-r.y-1,cam.position.z-r.z),to=d<lim*(this.seen[i]<.5?1.12:1)?0:1;this.seen[i]+=(to-this.seen[i])*(1-Math.exp(-dt*11));visible(this.table,i+1).x=this.seen[i]}}
  firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','face','leg','shoe'])this.me.mesh[k].visible=!on}
  dispose(){}
 }

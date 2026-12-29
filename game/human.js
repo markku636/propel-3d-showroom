@@ -1,12 +1,13 @@
 // The riders themselves: shapes from rider.json, what they wear (painted by a shader from a table with one row per rider), and how they move.
 import * as THREE from 'three';
-import {look,FIRST,LENS} from './kits.js?v=12292400';
-const ROW=10,MAX=6;
+import {look,FIRST,LENS} from './kits.js?v=12292600';
+const ROW=12,MAX=6;
 export const NIGHT={value:0},TIME={value:0};      // 1 on the city circuit at night: reflective and glowing parts light up
-// ---- one row per rider: 0 body colour, skin tone / 1 second colour, sleeves / 2 third colour, outfit / 3 shorts, beard / 4 socks, hair style / 5 shoes, lens / 6 gloves, number / 7 hair colour, helmet / 8 shoulders, waist, hips, eyes / 9 how visible
+// ---- one row per rider: 0 body colour, skin tone / 1 second colour, sleeves / 2 third colour, outfit / 3 shorts, beard / 4 socks, hair style / 5 shoes, lens / 6 gloves, number / 7 hair colour, helmet / 8 shoulders, waist, hips, eyes / 9 how visible / 10 helmet colour, own colours or as the jersey / 11 its second colour
 export const table=()=>({value:Array.from({length:ROW*MAX},()=>new THREE.Vector4(1,1,1,1))});
+export const visible=(tab,i)=>tab.value[i*ROW+9];      // x: 1 there, 0 melted away
 const C=new THREE.Color(),NUM=[25,12,31,46,58,63];
-export function wear(tab,i,code,bike){const k=look(code,bike),T=tab.value,put=(r,h,w)=>{C.set(h);T[i*ROW+r].set(C.r,C.g,C.b,w)};[[k.c[0],k.tone],[k.c[1],k.sleeve],[k.c[2],k.outfit],[k.c[3],k.beard],[k.socks,k.hair],[k.shoes,k.lens],[k.gloves,NUM[i]],[k.hairColour,k.helmet]].forEach(([h,w],r)=>put(r,h,w));T[i*ROW+8].set(k.sh,k.wa,k.hi,k.eyes);return k}
+export function wear(tab,i,code,bike){const k=look(code,bike),T=tab.value,put=(r,h,w)=>{C.set(h);T[i*ROW+r].set(C.r,C.g,C.b,w)};[[k.c[0],k.tone],[k.c[1],k.sleeve],[k.c[2],k.pattern],[k.c[3],k.beard],[k.socks,k.hair],[k.shoes,k.lens],[k.gloves,NUM[i]],[k.hairColour,k.helmet]].forEach(([h,w],r)=>put(r,h,w));T[i*ROW+8].set(k.sh,k.wa,k.hi,k.eyes);put(10,k.h[0],k.hat);put(11,k.h[1],0);return k}
 const vec=h=>{C.set(h);return`vec3(${C.r.toFixed(4)},${C.g.toFixed(4)},${C.b.toFixed(4)})`};
 
 // ---- vertex side: one knee or elbow bends softly, gear that was not chosen shrinks to a point, shoulders and hips follow the build
@@ -14,7 +15,10 @@ const VARS=`attribute float iS;
 #ifdef BENDS
 attribute float iK;
 #endif
-attribute vec3 aCol;attribute vec2 aTint;uniform vec4 uR[${ROW*MAX}];uniform float uTime;`;
+attribute vec3 aCol;attribute vec2 aTint;uniform vec4 uR[${ROW*MAX}];uniform float uTime;
+// two kinds of helmet share one shell: 0 vented, 1 and 2 smooth, 3 long tail, 4 with a peak
+#define HAT(h) (h<1.5?h:h-1.)
+`;
 const JOINT=`float kj=floor(aTint.x*25.5+.5);
 #ifdef BENDS
 float J=kj==5.?475.:325.,S=kj==5.?78.:50.,w=iK*smoothstep(J-S,J+S,position.y),cw=cos(w),sw=sin(w);
@@ -32,7 +36,7 @@ vec2 q=vec2(position.x,position.y-J);transformed.xy=vec2(q.x*cw-q.y*sw,q.x*sw+q.
 int ri=int(iS+.5)*${ROW};vec4 fit=uR[ri+8];
 if(kj<1.5){float t=(position.x+225.)*.9131+(position.y-885.)*.4078;transformed.z*=mix(mix(fit.z,fit.y,smoothstep(20.,170.,t)),fit.x,smoothstep(330.,540.,t));}
 else if(kj<2.5){transformed.z*=1.-(1.-fit.x)*1.1*smoothstep(1262.,1205.,position.y);float nk=smoothstep(1212.,1140.,position.y)*smoothstep(520.,470.,position.x);transformed.x-=52.*nk;transformed.y+=22.*nk;}
-float mk=floor(aCol.x*255.+.5);if(mk>15.&&(abs(kj-3.5)<.6||kj==6.)){float kd=floor(mk/16.),no=mod(mk,16.);float on=kd<1.5?min(uR[ri+7].w,1.):kd<2.5?fit.w+1.:uR[ri+4].w+1.;if(abs(no-on)>.5)transformed=vec3(446.,1290.,0.);
+float mk=floor(aCol.x*255.+.5);if(mk>15.&&(abs(kj-3.5)<.6||kj==6.)){float kd=floor(mk/16.),no=mod(mk,16.);float on=kd<1.5?HAT(uR[ri+7].w):kd<2.5?fit.w+1.:uR[ri+4].w+1.;if(abs(no-on)>.5)transformed=vec3(446.,1290.,0.);
  else if(kd>2.5&&position.x<345.){float f=(345.-position.x)/120.;transformed.z+=f*f*(26.*sin(uTime*7.+iS)+9.*sin(uTime*12.3+iS*2.));transformed.y+=f*f*8.*sin(uTime*9.1+iS*3.);}}
 #endif
 }`;
@@ -53,12 +57,14 @@ vec3 gEm=vec3(0.);float gIr=0.,gLens=0.;
 vec3 suit(vec2 u,float o,inout float ro){vec3 A=U(0).rgb,B=U(1).rgb,K=U(2).rgb,c=A;float s=u.x,w=u.y;
  if(o<.5){float v=s-w*.62,g=clamp((v-60.)/330.,0.,1.);c=mix(A,B,clamp((g*1.12-fract(v/34.))*34./max(fwidth(v),.001)+.5,0.,1.));c=mix(c,K,ln(3.,v-426.));c=mix(c,A,up(v-436.)*(1.-up(v-470.)));}
  else if(o<1.5){vec2 q=vec2(s,w)/15.;q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-.5;float hx=max(abs(f.x),abs(f.y));c=mix(A,B,up(.36-hx)*.22);ro=mix(.60,.44,up(.36-hx));float v=s-w*.7;gIr=max(ln(3.2,v-250.),max(ln(1.8,v-268.),max(ln(7.,v-392.),ln(1.4,v-410.))));gEm+=K*gIr*.10*uNight;}
- else if(o<2.5){float v=s-w*.55,g=smoothstep(-40.,640.,s);vec3 n=mix(B,K,smoothstep(120.,520.,s+30.*sin(w*.03)));c=mix(A,A*3.4+B*.05,g*.5);float m=0.;for(int i=0;i<6;i++){float a=float(i);m=max(m,ln(1.2+a*.75,v-(150.+a*a*8.+a*34.)));}m=max(m,ln(1.6,w-(96.+22.*tri(s/180.)))*up(s-20.)*(1.-up(s-560.)));c=mix(c,n,m);gEm+=n*m*(.10+1.5*uNight);ro=.6;}
+ else if(o<2.5){float v=s-w*.55,g=smoothstep(-40.,640.,s);vec3 n=mix(B,K,smoothstep(120.,520.,s+30.*sin(w*.03)));c=mix(A,min(A*3.4+B*.05,A+.12),g*.5);float m=0.;for(int i=0;i<6;i++){float a=float(i);m=max(m,ln(1.2+a*.75,v-(150.+a*a*8.+a*34.)));}m=max(m,ln(1.6,w-(96.+22.*tri(s/180.)))*up(s-20.)*(1.-up(s-560.)));c=mix(c,n,m);gEm+=n*m*(.10+1.5*uNight);ro=.6;}
  else if(o<3.5){vec2 q=cell(vec2(s,w*1.05)/50.);float heat=clamp(1.15-s/560.+.35*(vn(vec3(s,w,1.)*.012)-.5),0.,1.);float cr=smoothstep(.015+.20*heat,.0,q.x),rim=smoothstep(.10+.32*heat,.0,q.x)*heat;vec3 fire=mix(B,K,smoothstep(.30,1.,cr*heat));c=mix(A*(.7+.9*q.y),fire,clamp(cr*step(.02,heat)+rim*.35,0.,1.));gEm+=fire*(cr*heat)*(.10+.5*uNight);ro=mix(.8,.45,cr);}
  else if(o<4.5){vec2 q=cell(vec2(s*.8+w*.35,w-s*.12)/78.);float g=clamp((470.-s)/430.+(q.y-.5)*1.2,0.,1.);c=mix(A,mix(K,B,smoothstep(.35,1.,g)),smoothstep(.08,.5,g));c*=.90+.18*fract(q.y*7.3);c=mix(c,vec3(1.),smoothstep(.035,.0,q.x)*.6);ro=.5+.25*q.y;}
  else if(o<5.5){float g=s+14.*sin(w*.02);c=mix(A,B,smoothstep(30.,270.,g));c=mix(c,K,smoothstep(290.,560.,g));for(int i=0;i<6;i++){float a=float(i);c=mix(c,A*.8,ln(9.5-a*1.45,s-(118.+a*30.))*(1.-up(w-190.)));}}
  else if(o<6.5){vec3 q=vec3(s*.012,w*.018,3.);float a=vn(q)+.35*vn(q*2.7),b=vn(q*1.2+20.)+.35*vn(q*3.1+8.);a=floor(a*24.)/24.;c=mix(A,B,up((a-.72)*60.));c=mix(c,A*1.75+vec3(.02,.02,0.),up((b-.80)*60.));c=mix(c,K,ln(4.,s-w*.5-470.));ro=.78;}
- else{float z=w-70.-46.*(tri(s/210.)*2.-1.)*step(0.,1.),z2=w-196.-34.*(tri(s/140.+.3)*2.-1.);c=A;float hb=(1.-up(abs(z)-(32.*smoothstep(20.,320.,s)+2.)));c=mix(c,B,hb);c=mix(c,K,ln(2.2,abs(z)-(32.*smoothstep(20.,320.,s)+8.)));c=mix(c,B,ln(10.,z2));}
+ else if(o<7.5){float z=w-70.-46.*(tri(s/210.)*2.-1.)*step(0.,1.),z2=w-196.-34.*(tri(s/140.+.3)*2.-1.);c=A;float hb=(1.-up(abs(z)-(32.*smoothstep(20.,320.,s)+2.)));c=mix(c,B,hb);c=mix(c,K,ln(2.2,abs(z)-(32.*smoothstep(20.,320.,s)+8.)));c=mix(c,B,ln(10.,z2));}
+ else if(o<8.5)c=A;   // plain; the second colour is for the sleeves
+ else{c=mix(A,B,ln(30.,s-400.));c=mix(c,K,ln(5.,s-352.));c=mix(c,K,ln(5.,s-448.));}
  return c;}
 // two figures on a white square, as race numbers are
 float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
@@ -82,8 +88,9 @@ void body(inout vec3 c,inout float me,inout float ro){vec3 p=vP,A=U(0).rgb,B=U(1
   float y=1290.-p.y;c=mix(c,vec3(.012),up(z-44.)*up(y)*max(ln(3.4,p.x-478.-y*.20),ln(3.4,p.x-430.-y*.86)*up(74.-y)));ro=mix(.46,.8,hair);}
  else if(k<3.5){vec2 a=p.xy-vec2(444.,1311.);float x=a.x*.9888-a.y*.1494,y=a.x*.1494+a.y*.9888,s=300.-x*1.5,in_=length(vec3(x/139.,y/83.,z/82.)),hel=U(7).w;c=suit(vec2(s,z*1.5+40.),o,ro);
   if(o<.5){c=mix(A,B,up(z-36.-x*.05)*(1.-up(z-40.-x*.05)));c=mix(c,B,up(-x-60.+z*.5));}else if(o<1.5){c=A;gIr=max(ln(2.4,z-36.-x*.05),ln(2.,x+98.-z*.35));}else if(o>4.5&&o<5.5){s=300.-x*2.2;c=mix(K,B,smoothstep(120.,330.,s));c=mix(c,A,smoothstep(330.,560.,s));}
-  ro=o>.5&&o<1.5?.42:.17;float rim=y+40.;c=mix(c,mix(K,D,.0),ln(2.4,p.y-mix(1277.,1306.,smoothstep(455.,520.,p.x)))*step(.5,o)*up(p.x-400.));
-  vec3 ax=vec3(155.,mix(97.,102.,step(hel,.5)),mix(93.,96.,step(hel,.5)));float kq=length(vec3(x,y,z)/ax),dd=kq*(kq-1.)/length(vec3(x,y,z)/ax/ax);float dk=max(up(1.045-in_),x>-55.?up(-2.6-dd):up((vCol.y-.5)*8.));c=mix(c,vec3(.010),dk);ro=mix(ro,.85,dk);gEm*=1.-dk;gIr*=1.-dk;}
+  ro=o>.5&&o<1.5?.42:.17;if(U(10).w>.5){vec3 H=U(10).rgb,J=U(11).rgb;gEm=vec3(0.);gIr=0.;ro=.17;c=mix(H,J,up(z-20.-x*.04)*(1.-up(z-33.-x*.10)));c=mix(c,J,up(-x-60.-y*.9+z*.35));if(x>118.&&hel>3.5&&y>-10.)c=J;D=J;K=J;}
+  float rim=y+40.;c=mix(c,mix(K,D,.0),ln(2.4,p.y-mix(1277.,1306.,smoothstep(455.,520.,p.x)))*step(.5,o)*up(p.x-400.));
+  float hr=hel<.5||hel>3.5?1.:0.;vec3 ax=vec3(155.,mix(97.,102.,hr),mix(93.,96.,hr));float kq=length(vec3(x,y,z)/ax),dd=kq*(kq-1.)/length(vec3(x,y,z)/ax/ax);float dk=max(up(1.045-in_),x>-55.?up(-2.6-dd):up((vCol.y-.5)*8.));c=mix(c,vec3(.010),dk);ro=mix(ro,.85,dk);gEm*=1.-dk;gIr*=1.-dk;}
  else if(k<4.5){if(vCol.y>.5){c=mix(D,K,step(.5,o));if(o<.5)c=vec3(.012);me=0.;ro=.22;}else{gLens=1.;c=vec3(.02);me=1.;ro=.035;}}
  else if(k<5.5){float w=abs(atan(p.z,p.x)),a=w*66.,hem=p.y-392.;c=skin;vec3 q=vec3(p.x,p.y*.32,p.z);c*=1.+.10*(vn(p*.02)-.5);c=mix(c,skin*vec3(.90,.80,.76),smoothstep(26.,10.,length((p-vec3(60.,470.,0.))*vec3(.4,1.,.9)))*.35);ro=.42;
   float r2=.7;vec3 g=suit(vec2(560.-p.y*1.1,a),o,r2),L=D;float pat=(o>1.5&&o<6.5?1.:0.)*up(p.y-215.-22.*sin(w*2.)),sh=1.-up(hem);vec3 e0=gEm;L=mix(D,g,pat);if(o>.5&&o<1.5)pat=1.;gEm=e0*pat*sh;gIr*=(o>.5&&o<1.5?1.:0.)*sh*step(230.,p.y);c=mix(c,L,sh);ro=mix(ro,mix(.60,r2,pat),sh);c=mix(c,mix(B,K,step(.5,o)),ln(9.,p.y-379.)*sh);
@@ -91,7 +98,7 @@ void body(inout vec3 c,inout float me,inout float ro){vec3 p=vP,A=U(0).rgb,B=U(1
  else if(k<6.5){c=U(7).rgb*(.55+.75*vn(p*vec3(.14,.5,.5)));ro=.52;c*=mix(1.,.6,step(p.y,1200.)*0.);}
  else if(k<7.5){c=U(5).rgb;ro=.30;if(vCol.y>.5){c=mix(vec3(.55),K,step(.5,o)*.8);me=.85;ro=.28;}else{float f=-109.+10.*exp(-(p.x-28.)*(p.x-28.)/1600.);c=mix(c,mix(B,K,step(.5,o)),up(-p.x-20.-p.y*.25)*.0);vec3 T=mix(B,K,step(.5,o));c=mix(c,T,ln(3.,p.x+6.+p.y*.30)*up(z-14.));c=mix(c,T,ln(2.,p.x-6.+p.y*.30)*up(z-14.));vec2 g=fract(p.xz/9.)-.5;c=mix(c,c*.12,up(.22-length(g))*up(p.x-122.-z*.5)*up(30.-z)*up(p.y+99.));
    if(o>1.5&&o<2.5)gEm+=K*(ln(3.,p.x+6.+p.y*.30)*up(z-14.))*(.1+1.4*uNight);float so=1.-up(p.y-f-5.5);vec2 cb=floor((p.xz+p.y*.3)/5.);c=mix(c,vec3(.011+.010*mod(cb.x+cb.y,2.)),so);ro=mix(ro,.22,so);c=mix(c,vec3(.02),up(p.y+6.)*0.);}}
- else if(k<8.5){float w=abs(atan(p.z,p.x)),end=mix(292.,1e4,sleeve);c=skin*(1.+.10*(vn(p*.02)-.5));ro=.42;float r2=.7;vec3 g=suit(vec2(600.-p.y*.9,w*52.+60.),o,r2);if(o<.5)g=mix(mix(B,A,up(p.y-120.)),B,up(p.y-250.));float on=1.-up(p.y-end);c=mix(c,g,on);ro=mix(ro,r2,on);gEm*=on;gIr*=on;c=mix(c,mix(B,K,step(.5,o)),ln(6.,p.y-end+7.)*on);
+ else if(k<8.5){float w=abs(atan(p.z,p.x)),end=mix(292.,1e4,sleeve);c=skin*(1.+.10*(vn(p*.02)-.5));ro=.42;float r2=.7;vec3 g=suit(vec2(600.-p.y*.9,w*52.+60.),o,r2);if(o<.5)g=mix(mix(B,A,up(p.y-120.)),B,up(p.y-250.));if(o>7.5&&o<8.5)g=B;float on=1.-up(p.y-end);c=mix(c,g,on);ro=mix(ro,r2,on);gEm*=on;gIr*=on;c=mix(c,mix(B,K,step(.5,o)),ln(6.,p.y-end+7.)*on);
   float gl=up(p.y-596.);c=mix(c,U(6).rgb,gl);ro=mix(ro,.7,gl);gEm*=1.-gl;gIr*=1.-gl;}
  else{c=U(6).rgb;ro=.62;if(p.y>300.){c=mix(c,K,up(p.y-648.)*ln(16.,p.x-548.-(z-197.)*.3));}else c=mix(c,K,up(p.y-22.)*ln(9.,p.x+22.));}}
 // the colour of a coated lens, or of a line that changes with the angle
@@ -132,7 +139,7 @@ export function people(scene,geom,shapes,ids,tab,near){const N=ids.length,mats=[
  const add=(k,g,as=k,per=1)=>{const n=N*per,b=k==='leg'||k==='arm';g.deleteAttribute('aMr');g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(n).map((_,i)=>ids[Math.floor(i/per)]),1));if(b)g.setAttribute('iK',new THREE.InstancedBufferAttribute(new Float32Array(n),1));const m=new THREE.InstancedMesh(g,mats[+b],n);m.customDepthMaterial=dm[+b];m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.userData={per,as,bends:b,own:m.material};scene.add(m);mesh[k]=m};
  add('torso',geom(shapes.torso));add('head',geom(shapes.head));add('face',geom(shapes.face),'head');add('leg',geom(shapes.leg),'leg',2);add('shoe',geom(shapes.shoe),'shoe',2);add('arm',geom(shapes.arm),'arm',2);add('handR',half(geom(shapes.hands),1));add('handL',half(geom(shapes.hands),-1));const f=geom(shapes.fist);add('fistL',flip(f));add('fistR',f);return mesh}
 // the head holds every helmet, pair of glasses and hair style; only those that somebody in the group wears are worth drawing
-export function trim(mesh,fits){const g=mesh.head.geometry,m=g.attributes.aCol.array,all=g.userData.all??=g.index.array,want=new Set(fits.flatMap(k=>[16+Math.min(k.helmet,1),33+k.eyes,49+k.hair])),key=[...want].sort().join();if(g.userData.key===key)return;g.userData.key=key;const o=[];for(let i=0;i<all.length;i+=3){const v=m[all[i]*3];if(v<16||want.has(v))o.push(all[i],all[i+1],all[i+2])}g.setIndex(new THREE.BufferAttribute(new all.constructor(o),1))}
+export function trim(mesh,fits){const g=mesh.head.geometry,m=g.attributes.aCol.array,all=g.userData.all??=g.index.array,want=new Set(fits.flatMap(k=>[16+[0,1,1,2,3][k.helmet],33+k.eyes,49+k.hair])),key=[...want].sort().join();if(g.userData.key===key)return;g.userData.key=key;const o=[];for(let i=0;i<all.length;i+=3){const v=m[all[i]*3];if(v<16||want.has(v))o.push(all[i],all[i+1],all[i+2])}g.setIndex(new THREE.BufferAttribute(new all.constructor(o),1))}
 
 // ---- movement. All lengths in mm in the rider's own space: x forward, y up, z to the right
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4(),A=M(),R0=M(),B0=M(),S0=M(),T0=M(),H0=M(),X=V(),Y=V(),Z=V(),ZZ=V(0,0,1),ONE=V(1,1,1),NONE=M().makeScale(0,0,0),P0=V(),P1=V(),P2=V(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion();

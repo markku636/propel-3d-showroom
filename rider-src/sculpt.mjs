@@ -60,7 +60,18 @@ const slits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let q=1e9;c
  for(const[zz,w,f,b]of[[0,9,.28,1.25],[31,8.5,.34,1.35],[61,7.5,.46,1.45]]){const zc=zz*(1-.10*(a-.8)),wd=w*ss(f-.02,f+.32,a)*ss(b+.42,b-.05,a);q=min(q,max(abs(Z-zc)-wd,(-o-.20)*100,1-wd))}
  for(const[zz,w]of[[15,8],[45,8]]){const wd=w*ss(1.72,1.95,a)*ss(2.75,2.45,a);q=min(q,max(abs(Z-zz)-wd,(-o-.18)*100,1-wd))}
  return q};
-// ---- eyes: a wide shield, a slimmer pair, and the visor that belongs to the aero helmet
+// time trial: the smooth shell drawn out into a long tail, no openings but two small ones in front
+function trial(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let d=ell(u,v,z,158,97,93);d=U(d,ell(u+70,v+1,z,150,74,76),44);d=U(d,cap(u,v,z,[-90,8,0],[-262,-16,0],58,13),52);d=I(d,-268-u,7);
+ d+=1.7*G(Z-30-u*.07,2.4)*ss(150,90,u)*ss(-240,-170,u)+1.5*G(v+30-u*.05,2.2)*ss(-60,-100,u)*ss(-250,-200,u);return d}
+const nose=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt);return cap(u,v,abs(z),[152,34,13],[92,80,17],7,4)};
+// rough roads: deep at the back, few and wide openings, a peak over the eyes
+const deep=x=>x>455?edge(x):mix(1216,1268,ss(315,455,x));
+function trail(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt);let d=ell(u,v,z,152,103,98);d=U(d,ell(u+46,v+14,z,122,86,86),36);return I(d,-158-u-v*.1,18)}
+const wideSlits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let q=1e9;const a=atan2(v+20,u),o=hypot(u/152,v/103)-1;
+ for(const[zz,w,f,b]of[[0,13,.50,1.20],[42,12,.55,1.35]]){const zc=zz*(1-.08*(a-.8)),wd=w*ss(f-.02,f+.25,a)*ss(b+.32,b-.02,a);q=min(q,max(abs(Z-zc)-wd,(-o-.20)*100,1-wd))}
+ for(const[zz,w]of[[0,12],[42,11]]){const wd=w*ss(1.72,1.95,a)*ss(2.70,2.40,a);q=min(q,max(abs(Z-zz)-wd,(-o-.18)*100,1-wd))}return q};
+const peak=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z),h=v-46+(u-128)*.10+Z*Z*.0052;return I(I(abs(h)-2.6,u-206+Z*Z*.010,4),max(108-u,Z-70),5)};
+// ---- eyes: a wide shield, a slimmer pair, and the visor of the two smooth helmets
 const lens=(x,y,z,r,o)=>{const u=x-(596-r)-o-(y-1282)*.06,w=z*r/(r-8);return(u>0?hypot(u,w):abs(w))-r};   // round in front, straight along the temples
 const face=(z,top,bot,nose)=>[top-abs(z)*.05,bot+nose*G(z,15)+abs(z)*.10];
 const plate=(x,y,z,{r=92,o=14,top=1310,bot=1242,nose=24,wide=81,th=2.2,back=492})=>{const Z=abs(z),[t,b]=face(z,top,bot,nose);return I(I(abs(lens(x,y,z,r,o))-th,max(y-t,b-y),5),max(Z-wide,back-x),7)};
@@ -118,11 +129,13 @@ export function parts(grade,only){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7)
  const lf=limbf(leg),af=limbf(arm);out.leg=build(lf,rings(leg,-88,985,n(64,30),n(40,18)),{tris:n(4300,960),e:3,code:5,ao:40});out.arm=build(af,rings(arm,-60,655,n(46,22),n(32,14)),{tris:n(2900,620),e:3,code:8,ao:30});
  const both=(x,y,z)=>min(shoe(x,y,z),dials(x,y,z)),SB=[-80,-130,-60,225,50,60];out.shoe=join([build(shoe,skin(shoe,SB,h*2.2),{tris:n(2500,520),err:E,e:1.2,code:7,ao:14,sky:both}),build(dials,skin(dials,[30,-75,-18,120,-10,18],h*1.3),{tris:n(500,50),err:E,e:.5,code:7,mark:()=>[0,255,0],ao:8,sky:both})]);
  const HB=[255,1195,-105,625,1425,105],A=(x,y,z)=>S(rim(aero(x,y,z),x,y,z),ports(x,y,z),2.5),R=(x,y,z)=>S(rim(road(x,y,z),x,y,z),chan(x,y,z),3);
+ const TBX=[160,1195,-105,625,1425,105],rim2=(d,x,y,z)=>S(I(d,deep(x)-y,6),inner(x,y,z),3),TT=(x,y,z)=>S(rim(trial(x,y,z),x,y,z),nose(x,y,z),2),wch=(x,y,z)=>max(wideSlits(x,y,z),-(trail(x,y,z)+10)),TR=(x,y,z)=>min(S(rim2(trail(x,y,z),x,y,z),wch(x,y,z),3),peak(x,y,z)),PB=[255,1195,-105,665,1425,105];
  const gl=(q,c,k,t)=>{const p={...q,th:n(2.1,3.4)};return build((x,y,z)=>plate(x,y,z,p),skin((x,y,z)=>plate(x,y,z,p),[455,1195,-100,640,1340,100],h*1.8),{tris:t,err:E,e:.6,code:4,mark:()=>[k,c,0],ao:6})};
  const fr=(f,k,t)=>build(f,skin(f,[420,1250,-95,640,1325,95],h*1.5),{tris:t,err:E,e:.5,code:4,mark:()=>[k,255,0],ao:6});
  const ha=(f,k,t,b)=>build(f,skin(f,b,h*2.4),{tris:t,err:E,e:2,code:6,mark:()=>[k,0,0],ao:16});
  const M=(x,y,z)=>S(rim(aero(x,y,z),x,y,z),ports(x,y,z),2.5);
  out.head=join([build(R,skin(R,HB,h*1.7),{tris:n(7600,900),e:1,code:3,mark:dark(chan,16),ao:20,err:n(.008,.2)}),build(A,skin(A,HB,h*2),{tris:n(5200,700),e:1,err:n(.008,.2),code:3,mark:dark(ports,17),ao:20}),
+  build(TT,skin(TT,TBX,h*2),{tris:n(5200,700),e:1,err:n(.008,.2),code:3,mark:dark(nose,18),ao:20}),build(TR,skin(TR,PB,h*1.7),{tris:n(6800,900),e:1,err:n(.008,.2),code:3,mark:dark(wch,19),ao:20}),
   gl(G1,0,33,n(800,110)),fr(frame1,33,n(560,90)),gl(G2,0,34,n(560,90)),fr(frame2,34,n(560,90)),gl(G3,0,35,n(900,130)),
   ha(crop,49,n(700,120),[340,1195,-100,480,1290,100]),ha(pony,50,n(1400,200),[205,1095,-100,480,1300,100]),ha(braid,51,n(1500,220),[195,1075,-100,480,1300,100]),ha(curls,52,n(1500,220),[325,1175,-110,490,1295,110])]);
  out.fist=build(fist,skin(fist,[-95,-45,-60,60,50,60],h*2),{tris:n(3000,460),err:E,e:1,code:10,ao:14});

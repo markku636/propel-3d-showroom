@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12290900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12292100';
-import {Peloton} from './riders.js?v=12292400';
-import {NIGHT} from './human.js?v=12292400';
-import {Wardrobe} from './wardrobe.js?v=12292400';
-import {buildWorld} from './world.js?v=12292400';
+import {Peloton} from './riders.js?v=12292600';
+import {NIGHT} from './human.js?v=12292600';
+import {Wardrobe} from './wardrobe.js?v=12292600';
+import {buildWorld} from './world.js?v=12292600';
 import {BIKES} from './paint.js?v=12292400';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12292400';
+import {Garage} from './garage.js?v=12292600';
 import {Sound} from './audio.js?v=12290900';
 import {Extras} from './fx.js?v=12291200';
 import {Post} from './post.js?v=12290900';
@@ -64,7 +64,7 @@ const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerH
 seg('o-track',Object.entries(TRACKS).map(([k,t])=>{const T=new Track(k);return[k,t.name,(T.L/1000).toFixed(1)+' 公里',outline(T)]}),'track',k=>setTrack(k).catch(fail));
 const BAR=['極速','加速','過彎','體力恢復'];
 function bikeInfo(){const b=BIKES[pick.bike];$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${b.bars[i]}%"></i></dd>`).join('');shop.show()}
-const repaint=(live=false)=>{peloton?.paint(pick.prod);if(garage){garage.live=live;garage.paint(pick.prod)}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on);room.tellMe({kit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}});
+const repaint=(live=false)=>{peloton?.paint(pick.prod);if(garage){garage.live=live;garage.paint(pick.prod)}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on);room.tellMe({kit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod);
 let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
 {const el=$('o-tier');el.innerHTML=['低','中','高'].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
@@ -282,7 +282,7 @@ let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=f
 
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&!duel&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
-async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();folk=getJSON('./people.json?v=12290643');const logos=getJSON('./logos.json?v=12290643'),people=getJSON('./rider.json?v=12292300'),models=await getJSON('./models.json?v=12292300',n=>{$('bar').style.width=Math.min(80,n/1.0e6*80)+'%'});models.rider=await people;$('lt').textContent='正在鋪路';peloton=new Peloton(scene,models,6,await logos,renderer);await Promise.race([document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join('')),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);peloton.suit(wardrobe.code);await peloton.paint(pick.prod);garage=new Garage(renderer,$('view'),models,await logos,touch||tier<1);garage.onhand=()=>markView();garage.crew=peloton;await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');invited();setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}}).catch(fail);Promise.all([getJSON('./garage.json?v=12290643'),getJSON('./surface.json?v=12290643')]).then(([j,k])=>garage.finer(j,k)).then(()=>{if(tier>0&&world)return renderer.compileAsync?.(garage.bike.all.reduce((g,m)=>(g.children.push(m),g),new THREE.Group()),cam,scene)}).catch(e=>console.warn('finer model',e));last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}catch(e){fail(e)}}
+async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();folk=getJSON('./people.json?v=12290643');const logos=getJSON('./logos.json?v=12290643'),people=getJSON('./rider.json?v=12292600'),models=await getJSON('./models.json?v=12292300',n=>{$('bar').style.width=Math.min(80,n/1.0e6*80)+'%'});models.rider=await people;$('lt').textContent='正在鋪路';peloton=new Peloton(scene,models,6,await logos,renderer);await Promise.race([document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join('')),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);peloton.suit(wardrobe.code);await peloton.paint(pick.prod);garage=new Garage(renderer,$('view'),models,await logos,touch||tier<1);garage.onhand=()=>markView();garage.crew=peloton;await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');invited();setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}}).catch(fail);Promise.all([getJSON('./garage.json?v=12290643'),getJSON('./surface.json?v=12290643')]).then(([j,k])=>garage.finer(j,k)).then(()=>{if(tier>0&&world)return renderer.compileAsync?.(garage.bike.all.reduce((g,m)=>(g.children.push(m),g),new THREE.Group()),cam,scene)}).catch(e=>console.warn('finer model',e));last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}catch(e){fail(e)}}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
 window.__ride={scene,set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,set auto(f){auto=f},set view(v){view=v},pick,key};

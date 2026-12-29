@@ -1,7 +1,8 @@
-// What a rider looks like, as one short text: r1 and one letter or digit per choice, in the order of FIELDS, for example r1210310000.
+// What a rider looks like, as one short text: r2 and one letter or digit per choice, in the order of FIELDS, for example r2200012003110000.
+// A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
 import {colours} from './finish.js?v=12292400';
-// ready-made outfits, all drawn for this game: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
+// ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
  {name:'跟車同色',note:'顏色跟著車架走',c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
  {name:'夜行',note:'全黑，線條會隨角度變色',c:['#0c0d10','#1b1d22','#8d7bd8','#0b0c0e'],sleeve:1,socks:'#0d0e11',shoes:'#0d0e11',gloves:'#0b0c0e',head:[2,0,1]},
@@ -11,26 +12,42 @@ export const OUTFITS=[
  {name:'夕暮',note:'紫到橘的漸層',c:['#3b1c6b','#f0567a','#ffb45c','#20103c'],sleeve:0,socks:'#f0567a',shoes:'#f3ede6',gloves:'#20103c',head:[0,1,5]},
  {name:'林道',note:'迷彩，螢光收邊',c:['#4b5a3c','#232b20','#c9f03a','#171b15'],sleeve:0,socks:'#c9f03a',shoes:'#1a1e17',gloves:'#1a1e17',head:[0,1,4]},
  {name:'閃電',note:'黃底，黑色閃電',c:['#f6c915','#131313','#f4f1e8','#111111'],sleeve:0,socks:'#131313',shoes:'#f6c915',gloves:'#131313',head:[1,0,0]}];
-export const HELMETS=['多孔','空力','空力加面罩'],EYES=['大片式','半框'],HAIRS=['短髮','馬尾','辮子','捲髮','剃光'],BEARDS=['不留','短鬍渣','落腮鬍'],BUILDS=['標準','精瘦','壯碩','窄肩'];
+// patterns that belong to no set
+const MORE=[{c:['#e6e3da','#e6e3da','#26344f','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417'},{c:['#16264a','#f0efea','#d3202c','#101114'],sleeve:0,socks:'#f0efea',shoes:'#f0efea',gloves:'#131417'}];
+export const PATTERNS=['斜紋','蜂巢','流線','裂紋','碎冰','漸層','迷彩','閃電','素色','橫條'],SLEEVES=['短袖','長袖'];
+// what a coloured part can be: 0 the pattern's own colour (on a helmet: as the jersey, or one colour), 1 the bike's, then these
+export const PAINT=[['黑','#131417'],['白','#f0efea'],['灰','#8b9096'],['酒紅','#6d1730'],['紅','#d3202c'],['橘','#f0641e'],['黃','#f6c915'],['螢光黃','#c9f03a'],['綠','#1d8a4e'],['湖綠','#2ab8a6'],['天藍','#5fb4e6'],['藍','#1f5fc4'],['深藍','#16264a'],['紫','#6a35c2'],['粉紅','#f0567a'],['沙','#c9b08a']];
+export const HELMETS=['多孔','空力','空力加面罩','計時長尾','越野帽簷'],VISOR=[2,3],EYES=['大片式','半框'],HAIRS=['短髮','馬尾','辮子','捲髮','剃光'],BEARDS=['不留','短鬍渣','落腮鬍'],BUILDS=['標準','精瘦','壯碩','窄肩'];
 export const LENS=[['煙黑','#2b2f36','#6b7079'],['藍紫','#5a35d6','#25c3e8'],['火紅','#e0301e','#ffb12a'],['冰藍','#7fd6ff','#e8fbff'],['翠綠','#0fae6a','#c8f04a'],['玫瑰金','#e58a7c','#ffd9a8']];
 export const SKINS=['#e6b899','#d29a75','#b97f58','#95603f','#6d4229','#43281b'],TONES=[0,.17,.36,.58,.80,1];
 export const HAIR=[['黑','#0f0d0c'],['深棕','#2e1c12'],['棕','#6a4123'],['金','#c79a52'],['紅棕','#8c3518'],['銀','#b9bcc2'],['湖藍','#1f93a8'],['粉','#d8628f']];
-// field, how many choices, and what it is when nothing was chosen; helmet, eyes and lens then follow the outfit
-export const FIELDS=[['outfit',OUTFITS.length],['helmet',HELMETS.length],['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
-export const write=k=>'r1'+FIELDS.map(([f])=>k[f].toString(36)).join('');
+// field and how many choices it has
+const P=PAINT.length+2,FACE=[['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
+export const FIELDS=[['pattern',PATTERNS.length],['c0',P],['c1',P],['c2',P],['sleeve',SLEEVES.length],['helmet',HELMETS.length],['h0',P],['h1',P],...FACE],OLD=[['outfit',OUTFITS.length],['helmet',3],...FACE];
+// a set puts its pattern, colours, sleeves and what the head wears on a rider; face, hair and build stay
+export const fitted=(k,outfit)=>{const o=OUTFITS[outfit],[helmet,eyes,lens]=o.head,c=outfit?0:1;return{...k,pattern:outfit,c0:c,c1:c,c2:c,sleeve:o.sleeve,h0:0,h1:0,helmet,eyes,lens}};
+// the set that jersey and helmet colours still are, or -1 once something about them was changed
+export const setOf=k=>{const o=OUTFITS[k.pattern],c=k.pattern?0:1;return o&&k.c0===c&&k.c1===c&&k.c2===c&&k.sleeve===o.sleeve&&!k.h0&&!k.h1?k.pattern:-1};
+const text=(k,l)=>l.map(([f])=>k[f].toString(36)).join('');
+export const write=k=>{const outfit=setOf(k);return outfit>=0&&k.helmet<3?'r1'+text({...k,outfit},OLD):'r2'+text(k,FIELDS)};
 // text to rider, or null when anything about it is not right
-export function read(code){if(typeof code!=='string'||code.length!==2+FIELDS.length||!code.startsWith('r1'))return null;const k={};for(let i=0;i<FIELDS.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<FIELDS[i][1]))return null;k[FIELDS[i][0]]=v}return k}
-export const fitted=(k,outfit)=>{const[helmet,eyes,lens]=OUTFITS[outfit].head;return{...k,outfit,helmet,eyes,lens}};
+export function read(code){const l=typeof code!=='string'?null:code.startsWith('r1')?OLD:code.startsWith('r2')?FIELDS:null;if(!l||code.length!==2+l.length)return null;const k={};for(let i=0;i<l.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<l[i][1]))return null;k[l[i][0]]=v}
+ if(l===FIELDS)return k;const{outfit,helmet,eyes,lens,...rest}=k;return{...fitted(rest,outfit),helmet,eyes,lens}}
 const kit=(outfit,skin,hair,dye,beard,build)=>write(fitted({skin,hair,dye,beard,build},outfit));
 export const FIRST=kit(0,1,0,1,0,0);
 // the five riders of the game's own bunch, and for people in a room who have not chosen anything
 export const BUNCH=[kit(7,2,0,0,2,2),kit(4,4,3,0,0,0),kit(3,1,0,4,1,0),kit(6,5,0,0,0,1),kit(5,0,1,3,0,3)],GUESTS=[kit(0,3,3,0,0,0),kit(0,0,1,3,0,3),kit(0,5,0,0,2,2),kit(0,1,2,0,0,3),kit(0,2,0,2,1,1)];
 export const safe=(code,other=FIRST)=>read(code)?code:other;
 // the colours of a frame that goes with an outfit, for the riders of the bunch
-export const frameOf=code=>{const o=OUTFITS[read(code).outfit].c;return[[o[0],o[1]],[o[0],o[1]],[o[1],o[0]],[o[1],o[0]],[o[1],o[0]],[o[1],o[2]],[o[0],o[2]],[o[0],o[1]]][read(code).outfit]};
+export const frameOf=code=>{const o=OUTFITS[read(code).pattern].c;return[[o[0],o[1]],[o[0],o[1]],[o[1],o[0]],[o[1],o[0]],[o[1],o[0]],[o[1],o[2]],[o[0],o[2]],[o[0],o[1]]][read(code).pattern]};
 const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(h.slice(i,i+2),16)*f)).toString(16).padStart(2,'0')).join('');
 const light=h=>(parseInt(h.slice(1,3),16)*.3+parseInt(h.slice(3,5),16)*.59+parseInt(h.slice(5,7),16)*.11)/255;
+// the bike's own three colours for clothes, light and dark kept apart
+const ofBike=bike=>{const[a,b]=colours(bike).tops,near=Math.abs(light(a)-light(b))<.12?(light(a)>.45?shade(b,.45):'#e9e7e1'):b;return[a,near,light(a)>.5?shade(near,.8):'#eceae4']};
 // everything the drawing needs to know about one rider. bike = the code of their bike's finish
-export function look(code,bike){const k=read(code)||read(FIRST),o=OUTFITS[k.outfit];let{c,socks,shoes,gloves}=o;
- if(k.outfit===0&&bike){const[a,b]=colours(bike).tops,near=Math.abs(light(a)-light(b))<.12?(light(a)>.45?shade(b,.45):'#e9e7e1'):b;c=[a,near,light(a)>.5?shade(near,.8):'#eceae4',c[3]];shoes=light(a)<.12?a:'#ecebe6';socks=light(a)>.5?'#ecebe6':near}
- return{...k,c,socks,shoes,gloves,sleeve:o.sleeve,eyes:k.helmet===2?2:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}
+export function look(code,bike){const k=read(code)||read(FIRST),o=OUTFITS[k.pattern]??MORE[k.pattern-OUTFITS.length],B=bike?ofBike(bike):OUTFITS[0].c,paint=v=>PAINT[v-2][1];let{socks,shoes,gloves}=o;
+ const c=[k.c0,k.c1,k.c2].map((v,i)=>v>1?paint(v):v?B[i]:o.c[i]);c.push(o.c[3]);if(k.pattern===8&&!k.c1)c[1]=c[0];   // a plain jersey has plain sleeves until they get a colour of their own
+ // in other colours than the pattern's own, shorts and gloves go black, and socks and shoes follow the jersey
+ if(k.c0||k.c1||k.c2){const[a,b]=c;c[3]='#101114';gloves='#131417';shoes=light(a)<.12?a:'#ecebe6';socks=light(a)>.5?'#ecebe6':b}
+ const h0=k.h0>1?paint(k.h0):k.h0?B[0]:c[0],h1=k.h1>1?paint(k.h1):k.h1?B[1]:h0;
+ return{...k,c,socks,shoes,gloves,hat:k.h0||k.h1?1:0,h:[h0,h1],eyes:VISOR.includes(k.helmet)?2:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}
