@@ -59,20 +59,21 @@ def weave():                                     # 64 mm: 2/2 twill of 2 mm tows
 def tyre():                                      # one eighth of the circumference (266 mm) by the full 62.6 mm of rubber you can see
     w,h=4096,2048;X=np.broadcast_to((np.arange(w,dtype=F)+.5)/w*266.2,(h,w));V=np.broadcast_to((((np.arange(h,dtype=F)+.5)/h-.5)*62.6)[:,None],(h,w));a=np.abs(V)
     grain=noise(w,h,1700,820,61);big=fbm(w,h,12,4,62,4);H=grain*.10+.05*big
-    # shoulder: slanted cuts, two lengths, only between 8.5 and 16 mm from the middle
-    pit=266.2/64;q=((X+(a-8)*.95)/pit)%1;q=np.minimum(q,1-q)*pit;lng=(((X+(a-8)*.95)/pit).astype(int)%2)==0;band=sm(8.2,9.2,a)*(1-sm(np.where(lng,16.2,13.2)-.8,np.where(lng,16.2,13.2),a));cut=(1-sm(.42,.72,q))*band;H=H-cut*.95
-    # wear dimples on the middle, a fine mould line, and hair-thin rings on the crown
-    dx=((X/66.55)%1-.5)*66.55;dv=V-3.2*np.where((X/66.55).astype(int)%2==0,1,-1);dim=1-sm(.75,1.05,np.sqrt(dx*dx+dv*dv));H=H-dim*.8;H=H+.10*np.exp(-(V/.12)**2)+.035*np.sin(V*2*np.pi/.62)*(1-sm(7.2,8.4,a))
-    # sidewall: casing threads crossing under thin rubber, two moulded rings and the size in raised letters (numbers from the size this bike carries)
-    side=sm(17.2,18.4,a);c1=np.sin((X*.7071+V*.7071)*2*np.pi/.665);c2=np.sin((X*.7071-V*.7071)*2*np.pi/.665);H=H+side*(.045*c1+.03*c2);
-    for r0,wd,am in((17.6,.35,.35),(27.4,.30,.45),(28.6,.22,.35)):H=H+am*np.exp(-((a-r0)/wd)**2)
-    L=Image.new('L',(w,h),0);fn=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',150)
+    # shoulder, as on the maker's close-ups: a slick crown, a hair line along each shoulder with tiny nibs, and one short curved cut every 44 mm, the two sides half a step apart
+    pit=266.2/6;sg=np.where(V>0,0,.5);t=(a-6.8)/9.0;bend=1.9*np.clip(t,0,1)**2.2*pit*0+2.6*np.clip(t,0,1)**2.5;q=((X+bend)/pit+sg)%1;q=np.minimum(q,1-q)*pit;cut=(1-sm(.34,.62,q*(1+.5*sm(.8,1.,t))))*sm(6.6,7.3,a)*(1-sm(15.0,15.8,a));H=H-cut*1.15
+    seam=np.exp(-((a-12.3)/.11)**2);nib=np.exp(-(((X/7.39+sg)%1-.5)*7.39/.28)**2-((a-12.3)/.30)**2);H=H-seam*.22+nib*.5
+    # crown: buffed across, with a fine mould line
+    buf=noise(w,h,1500,46,63);H=H+.10*np.exp(-(V/.12)**2)+.07*(buf-.5)*(1-sm(9,12,a))
+    # sidewall: fine marks running out from the rim, two moulded rings and the size in raised letters (numbers from the size this bike carries)
+    side=sm(16.4,17.8,a);rad=noise(w,h,1300,24,64);H=H+side*(rad-.5)*.30
+    for r0,wd,am in((16.9,.30,.25),(26.6,.30,.45),(27.8,.22,.40),(29.0,.22,.35)):H=H+am*np.exp(-((a-r0)/wd)**2)
+    L=Image.new('L',(w,h),0);fn=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',96)
     for top in(1,0):
-        t=Image.new('L',(w,230),0);d=ImageDraw.Draw(t);d.text((420,24),'28-622   700x28C',font=fn,fill=255);d.text((2700,24),'ROTATION',font=fn,fill=255);x0=3560;d.polygon([(x0,95),(x0+150,95),(x0+150,60),(x0+260,113),(x0+150,166),(x0+150,131),(x0,131)],fill=255)
-        t=t.resize((w,int(230*32.7/15.4*.62)));yc=h//2+(-1 if top else 1)*int(23*32.7);tt=t if top else t.transpose(Image.ROTATE_180);
+        t=Image.new('L',(w,150),0);d=ImageDraw.Draw(t);d.text((420,20),'700x28C  28-622',font=fn,fill=255)
+        t=t.resize((w,int(150*32.7/15.4*.52))).transpose(Image.FLIP_TOP_BOTTOM);yc=h//2+(-1 if top else 1)*int(21.4*32.7);tt=t if top else t.transpose(Image.ROTATE_180)
         L.paste(tt,(0,yc-tt.size[1]//2))
-    let=np.asarray(L,F)/255;H=H+.42*let;gx=(np.roll(H,-1,1)-np.roll(H,1,1))*.5*16*.30*.62;gy=(np.roll(H,1,0)-np.roll(H,-1,0))*.5*16*.30;l=1/np.sqrt(gx*gx+gy*gy+1);nx=.5-gx*l*.5;ny=.5-gy*l*.5
-    ti=.46+.05*(grain-.5)+.12*(big-.5)-.22*cut-.15*dim+.10*(1-sm(5.5,8.5,a))*(.5+.5*fbm(w,h,60,8,64,3))+.10*let+side*(.02*c1-.04);ro=.80+.10*(grain-.5)-.10*(1-sm(6,9,a))+.12*cut-.10*let+side*.02;save('tyre',nx,ny,ro,ti)
+    let=np.asarray(L,F)[:,::-1]/255;H=H+.26*let;gx=(np.roll(H,-1,1)-np.roll(H,1,1))*.5*16*.30*.62;gy=(np.roll(H,1,0)-np.roll(H,-1,0))*.5*16*.30;l=1/np.sqrt(gx*gx+gy*gy+1);nx=.5-gx*l*.5;ny=.5-gy*l*.5
+    ti=.46+.05*(grain-.5)+.10*(big-.5)-.24*cut-.08*seam+.06*(1-sm(5.5,8.5,a))*(.5+.5*fbm(w,h,60,8,64,3))+.05*let+side*(.16*(rad-.5)-.02);ro=.76+.10*(grain-.5)+.12*(buf-.5)*(1-sm(9,12,a))+.12*cut-.07*let+side*.14*(rad-.5);save('tyre',nx,ny,ro,ti)
 def tape():                                      # 88.6 mm, once round the bar: soft synthetic with a pressed zigzag, as on the maker's close-ups
     n=2048;y,x=np.mgrid[0:n,0:n].astype(F);mm=88.6/n;z=np.abs((x/n*10)%1-.5)*2;ph=(y*mm+z*3.6)/(88.6/36);t=np.abs(ph%1-.5)*2;ridge=sm(.30,.62,t);d1,d2,i=cells(n,n,190,190,71);skin=sm(0,.2,d2-d1)*.35+.3*noise(n,n,900,900,73);wear=fbm(n,n,6,6,72,4)
     H=ridge*1.25+skin;nx,ny=nrm(H*6,.40);ti=.50+.12*(wear-.5)-.11*(1-ridge);ro=.68+.12*(1-ridge)+.12*(noise(n,n,500,500,74)-.5)+.08*(wear-.5);save('tape',nx,ny,ro,ti)
