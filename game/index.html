@@ -24,11 +24,15 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #garage header{pointer-events:none;padding:calc(26px + var(--st)) 0 0 calc(var(--gut) + var(--sl))}#garage h1,#menu h1{font-size:19px;font-weight:500}
 #g-views{position:absolute;right:calc(var(--gut) + var(--sr));top:calc(16px + var(--st));display:flex;gap:26px}#g-views button,.pick button{position:relative;font-size:15px}
 #g-views button::after,.pick button::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}#g-views button[aria-pressed=true]::after,.pick button[aria-pressed=true]::after{transform:none}
-#g-panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:end;padding:0 calc(var(--gut) + var(--sr)) calc(34px + var(--sb)) calc(var(--gut) + var(--sl))}
+#g-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.2fr) minmax(0,.95fr) auto;gap:clamp(24px,4vw,64px);align-items:end;padding:0 calc(var(--gut) + var(--sr)) calc(34px + var(--sb)) calc(var(--gut) + var(--sl))}
 #o-bike button{display:block;text-align:left;font-size:clamp(21px,2.25vw,32px);font-weight:300;line-height:1.2;padding:5px 0;color:#97989b;transition:color .25s;white-space:nowrap}#o-bike button:hover{color:#c4c4c4}#o-bike button[aria-pressed=true]{color:var(--ink)}
 #g-spec{font-size:14px;color:var(--dim);margin-top:8px}
-#o-prod{display:flex;gap:14px;margin-left:-5px}#o-prod button{width:44px;height:44px;display:grid;place-items:center;font-size:0;border-radius:50%}#o-prod i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.14)}#o-prod button::before{content:"";grid-area:1/1;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);opacity:0;transform:scale(.8);transition:.25s}#o-prod i{grid-area:1/1}#o-prod button[aria-pressed=true]::before{opacity:1;transform:none}
-#g-paint{font-size:15px;margin-top:2px}
+.dots{display:flex;flex-wrap:wrap;margin-left:-9px}.dots button{width:44px;height:44px;display:grid;place-items:center;font-size:0;border-radius:50%}.dots i{grid-area:1/1;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.dots button::before{content:"";grid-area:1/1;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);opacity:0;transform:scale(.8);transition:.25s}.dots button[aria-pressed=true]::before{opacity:1;transform:none}.dots button:disabled{opacity:.18;cursor:default}
+#g-paint{font-size:15px}#g-paint small{font-size:13px;color:var(--dim);margin-left:10px;white-space:nowrap}.now{display:flex;align-items:center;justify-content:space-between;gap:4px 18px}#b-shop{flex:none;color:var(--mark)}#b-shop:hover{color:var(--ink)}.fin{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center}.fin>.lab{align-self:start;line-height:44px}
+/* own colours */
+#shop{position:absolute;right:0;top:0;bottom:0;width:min(440px,44vw);padding:calc(26px + var(--st)) calc(var(--gut) + var(--sr)) 0 var(--gut);background:var(--ground);overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;animation:in .5s cubic-bezier(.2,.7,.2,1)}.shopping #g-views{right:calc(min(440px,44vw) + 24px)}
+#shop h2{font-size:19px;font-weight:500}#s-slots{display:flex;gap:8px 22px;flex-wrap:wrap}#s-slots button{display:flex;align-items:center;gap:10px;min-height:48px;text-align:left;color:var(--dim);border-bottom:1px solid transparent}#s-slots button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}#s-slots i{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}#s-slots small{display:block;font-size:13px;line-height:1.3;color:var(--dim)}#s-slots b{display:block;font-weight:400;line-height:1.3}
+#shop .two-btn::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:30px;background:linear-gradient(transparent,var(--ground));pointer-events:none}#s-chart .lab{margin-top:6px}#s-note:empty{display:none}#shop .two-btn{margin-top:auto;padding-bottom:calc(22px + var(--sb))}
 #bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;align-items:center;font-size:14px}#bars dt{color:var(--dim)}#bars dd{height:1px;background:var(--line);position:relative}#bars i{position:absolute;left:0;top:-.5px;height:2px;background:var(--ink);transition:width .6s cubic-bezier(.2,.7,.2,1)}
 #bars+p{font-size:13px;color:var(--dim);margin-top:9px}
 /* choosing the circuit */
@@ -72,6 +76,16 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .set{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:14px}.set small{display:block;font-size:13px;color:var(--dim)}.set>:last-child{flex:none}.set .pick{gap:18px}
 .set input[type=number]{width:76px;min-height:44px;padding:0 8px;font:inherit;color:inherit;text-align:right;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--mark)}.set input:focus-visible,summary:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}
 #gear summary{cursor:pointer;color:var(--dim)}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#t-close{align-self:flex-start}
+/* room */
+#room{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop{background:rgba(8,9,10,.5)}
+#room h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:0;background:var(--ground);padding:8px 0;box-shadow:0 12px 0 var(--ground)}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
+#m-out{display:grid;gap:16px}#m-no{font-size:44px;font-weight:300;letter-spacing:.12em;text-transform:uppercase;line-height:1.1;user-select:text;-webkit-user-select:text}#m-list{list-style:none}#m-list li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:11px 0}#m-list li:last-child{border-bottom:1px solid var(--line)}#m-list span:last-child{color:var(--dim);font-size:14px}#m-list .me{color:var(--mark)}#m-list small{display:block;font-size:13px;color:var(--dim)}#m-close{align-self:flex-start}
+#crew{left:calc(27px + var(--sl));top:calc(74px + var(--st));margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6;display:grid;grid-template-columns:auto auto auto;gap:0 14px}#crew li{display:contents}#crew .me{font-weight:600}#crew .me span:first-child{box-shadow:-9px 0 0 -6px var(--mark)}#crew .off{opacity:.6}#crew span+span{text-align:right}
+#sig{left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));display:flex;gap:4px;pointer-events:auto}#sig button{min-height:44px;padding:0 10px;font-size:14px;text-shadow:inherit;white-space:nowrap}#sig small{opacity:.7;margin-right:4px}.touch #sig small{display:none}
+.touch #crew{top:calc(212px + var(--st));left:calc(22px + var(--sl))}.touch #sig{bottom:calc(120px + var(--sb))}#r-list small{display:block;font-size:13px;color:var(--mark)}
+@media(max-width:700px){#sig{flex-direction:column;left:auto;right:calc(8px + var(--sr));transform:none;bottom:calc(230px + var(--sb))!important;align-items:flex-end}#sig button{min-height:40px}}
+@media(max-height:520px) and (orientation:landscape){.touch #crew{top:calc(62px + var(--st));left:calc(140px + var(--sl))}.touch #sig{bottom:calc(8px + var(--sb))}}
+.inroom #r-mode,.guest #o-track,.guest .duo .r-set{display:none}
 /* pause and result */
 .sheet{position:fixed;inset:0;display:grid;justify-items:end;background:rgba(8,9,10,.34)}
 .sheet>div{width:min(440px,100%);height:100%;overflow:auto;background:var(--ground);padding:calc(44px + var(--st)) calc(var(--gut) + var(--sr)) calc(30px + var(--sb)) var(--gut);display:flex;flex-direction:column;gap:30px;touch-action:pan-y}
@@ -83,11 +97,14 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
 @media(max-width:1000px){#g-panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px}#g-panel .main{grid-column:2}#g-stats{grid-row:2;grid-column:1}#bars+p{margin-top:5px}}
-@media(max-width:560px){#garage header{padding-top:calc(16px + var(--st))}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-panel .main{grid-column:1/-1}#o-prod{gap:2px;justify-content:flex-end;margin:0 -8px 0 0}#g-fin{text-align:right}#g-fin .lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:560px){#garage header{padding-top:calc(16px + var(--st))}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-panel .main{grid-column:1/-1}#g-fin{grid-column:1/-1}#g-fin>.lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-height:800px){#menu{gap:18px}#o-track button{min-height:60px}.duo .pick button{min-height:38px}.keys{line-height:1.4}}
 @media(max-width:760px),(max-height:520px){#place #rank{font-size:34px}#place{gap:16px;left:calc(18px + var(--sl))}#gaps{top:calc(62px + var(--st));left:calc(18px + var(--sl));font-size:13px}#clock .n{font-size:21px}#map{width:92px;height:92px;right:calc(14px + var(--sr))}#big{font-size:92px}#say{font-size:16px}.touch #speed{left:calc(18px + var(--sl))}#tools{right:calc(8px + var(--sr))}}
 @media(max-width:700px) and (orientation:portrait){#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
 @media(max-height:520px) and (orientation:landscape){#garage header p,#g-stats,#g-spec{display:none}#g-panel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;padding-bottom:calc(14px + var(--sb))}#g-panel .main{grid-column:auto}#o-bike button{font-size:19px;min-height:40px}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
+@media(max-width:560px) and (max-height:720px){#g-spec,#bars+p{display:none}#g-panel{row-gap:6px}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}}
+@media(orientation:portrait) and (max-width:1000px){#shop{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
+@media(max-height:520px) and (orientation:landscape){#shop{padding-top:6px;gap:4px}#shop h2,#shop .proto,#s-how .lab,#g-fin>.lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}#g-panel{grid-template-columns:auto minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -100,21 +117,32 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="g-views" role="group" aria-label="看車的角度"><button type="button" class="text" data-view="front">正面</button><button type="button" class="text" data-view="side">側面</button><button type="button" class="text" data-view="rear">後面</button><button type="button" class="text" data-view="top">上面</button></div>
   <div id="g-panel">
     <div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p></div>
-    <div id="g-fin"><p class="lab">車架顏色</p><div id="o-prod" role="group" aria-label="車架顏色"></div><p id="g-paint"></p></div>
+    <div id="g-fin"><p class="lab">車架塗裝</p><div class="now"><p id="g-paint"></p><button type="button" class="text" id="b-shop">自己配色</button></div><div class="fin"><span class="lab">量產色</span><div class="dots" id="o-prod" role="group" aria-label="官網量產色"></div></div><div class="fin"><span class="lab">設計</span><div class="dots" id="o-design" role="group" aria-label="現成設計"></div></div></div>
     <div id="g-stats"><dl id="bars"></dl><p>性能是遊戲設定，不是官方數據。</p></div>
     <button type="button" class="main" id="next">選賽道</button>
+  </div>
+  <div id="shop" role="region" aria-label="自己配色" hidden>
+    <h2>自己配色</h2>
+    <div id="s-how"><div class="row"><span class="lab">版型</span><div class="pick" id="s-type" role="group" aria-label="版型"></div></div>
+    <div class="row"><span class="lab">表面</span><div class="pick" id="s-matte" role="group" aria-label="表面處理"></div></div></div>
+    <div id="s-slots" role="group" aria-label="要改哪個顏色"></div>
+    <p id="s-note" class="lab" role="status"></p>
+    <div id="s-chart"></div>
+    <p class="proto">色卡和版型跟展示間一樣。這裡配出來的樣子和現成設計都是這個遊戲自己的，不是官方塗裝。</p>
+    <div class="two-btn"><button type="button" class="text" id="s-no">取消</button><button type="button" class="main" id="s-ok">完成</button></div>
   </div>
 </section>
 <section id="menu" hidden>
   <h1>選賽道</h1>
   <div id="o-track" role="group" aria-label="賽道"></div>
-  <div class="duo"><div class="row"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
-  <div class="row"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
-  <div class="row"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
-  <div class="row" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
-  <div class="row"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
+  <div class="duo"><div class="row" id="r-mode"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
+  <div class="row r-set"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
+  <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
+  <div class="row r-set" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
+  <div class="row r-set"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
   <div class="duo row"><span class="lab">訓練台</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
+  <div class="duo row"><span class="lab">多人</span><button type="button" class="text" id="b-room">和朋友一起騎</button></div>
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
   <dl class="keys kbd"><dt>方向鍵</dt><dd>踩踏、煞車、左右轉，WASD 也可以</dd><dt>空白鍵</dt><dd>衝刺，會用體力，路上的水壺能補回來</dd><dt>C、B</dt><dd>換視角、按住回頭看</dd><dt>R、P</dt><dd>重新開始、暫停</dd></dl>
@@ -125,12 +153,14 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="hud" hidden>
   <div id="place"><div><span class="n" id="rank">6</span><span class="n" id="of">/6</span></div><div><span class="n" id="lap">1/2</span> 圈</div></div>
   <div id="gaps"><span id="g-up"></span><span id="g-dn"></span></div>
+  <ol id="crew" hidden></ol>
   <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
   <div id="speed"><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
+  <div id="sig" hidden role="group" aria-label="喊話"></div>
   <div id="tools"><button type="button" id="b-back">回看</button><button type="button" id="b-view">視角</button><button type="button" id="b-snd">聲音</button><button type="button" id="b-pause">暫停</button></div>
 </div>
 <div id="pad" hidden>
@@ -138,7 +168,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" id="tb">煞車</button><button type="button" id="ts">衝刺</button>
 </div>
 
-<div class="sheet" id="pause" hidden><div><h2>暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">訓練台</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
+<div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">訓練台</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台</h2>
   <div><p id="t-state" role="status"></p><p id="t-err" class="lab" role="alert" hidden></p></div>
@@ -150,8 +180,20 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
   <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details>
   <button type="button" class="text" id="t-close">關閉</button></dialog>
+<dialog id="room" aria-labelledby="m-title"><h2 id="m-title">和朋友一起騎</h2>
+  <p id="m-state" class="lab" role="status"></p><p id="m-err" role="alert" hidden></p>
+  <div id="m-out"><label class="set"><span>你的名字<small>最多八個字</small></span><input id="m-name" maxlength="8" autocomplete="off"></label>
+   <div class="set"><span>開新房間<small>開好後把連結傳給朋友，最多六個人</small></span><button type="button" class="main" id="m-open">開房間</button></div>
+   <div class="set"><span>加入房間<small>輸入朋友給的房號</small></span><span><input id="m-code" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="房號"> <button type="button" class="text" id="m-join">加入</button></span></div></div>
+  <div id="m-in" hidden><p class="lab">房號</p><p id="m-no"></p><button type="button" class="text" id="m-copy">複製邀請連結</button></div>
+  <div class="set" id="m-how" hidden><span>玩法<small id="m-hint"></small></span><div class="pick" id="m-ride" role="group" aria-label="多人玩法"></div></div>
+  <label class="set" id="m-watt" hidden><span>讓同房的人看到我的功率<small>關掉後，他們只看得到車速</small></span><input id="m-share" type="checkbox"></label>
+  <ol id="m-list"></ol><p id="m-set" class="lab"></p>
+  <div class="acts" id="m-acts" hidden><button type="button" class="main" id="m-hop" hidden>加入這場團騎</button><button type="button" class="main" id="m-go">開始</button><button type="button" class="text" id="m-edit">改賽道</button><button type="button" class="text" id="m-leave">離開房間</button></div>
+  <p class="lab">同房的人看得到你的名字、車款、位置和車速，用訓練台時還有功率。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。</p>
+  <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12290900"></script>
+<script type="module" src="./main.js?v=12291910"></script>
 </body>
 </html>

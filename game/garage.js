@@ -1,11 +1,11 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=12290900';
+import {Bike,standing,surfaces} from './riders.js?v=12291900';
 const D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
 const V=(...a)=>new THREE.Vector3(...a);
 const FULL='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
 export class Garage{
- constructor(renderer,canvas,models,logos,small){this.r=renderer;this.models=models;this.logos=logos;this.small=small;this.exposure=1.12;this.light=1;const s=this.scene=new THREE.Scene();
+ constructor(renderer,canvas,models,logos,small){this.r=renderer;this.models=models;this.logos=logos;this.small=small;this.exposure=1.12;this.light=1;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;const s=this.scene=new THREE.Scene();
   // what the paint and metal see: a dark room with one large soft box overhead, two strips behind the bike for the rim light, and a wide dim fill in front
   const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.BoxGeometry(16,9,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.030,.031,.034),side:THREE.BackSide})));
   const box=(w,h,p,i,to=[0,.4,0],tone=[1,1,1])=>{const g=new THREE.PlaneGeometry(w,h,1,1),m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{i:{value:i},t:{value:V(...tone)}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vU;uniform float i;uniform vec3 t;void main(){vec2 d=smoothstep(vec2(0.),vec2(.16),min(vU,1.-vU));gl_FragColor=vec4(t*i*(.25+.75*d.x*d.y),1.);}'}));m.position.set(...p);m.lookAt(...to);e.add(m)};
@@ -38,7 +38,8 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  points(){const l=[],v=V();for(const m of this.bike.all){if(m.userData.grade&&m.userData.grade!=='sl')continue;const p=m.geometry.attributes.position,n=Math.max(1,Math.floor(p.count/160));for(let i=0;i<p.count;i+=n)l.push(v.fromBufferAttribute(p,i).applyMatrix4(m.matrix).clone())}this.pts=l}
  zoom(f){this.to.k=Math.min(1.35,Math.max(.22,this.to.k*f))}
  view(n){const[a,e,k]=VIEWS[n];this.spin=false;this.rate=3.1;let d=a*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:e*D,k}}
- async paint(prod){const first=!this.prod;this.prod=prod;if(!first&&this.active){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}await this.bike.paint(prod);if(this.proxy!==this.bike){await this.proxy.paint(prod);this.proxy.vis(false)}this.shade();this.down=false}
+ // live = a colour tried out in the paint shop, which shows at once without dimming the light
+ async paint(prod){const first=!this.prod;this.prod=prod;if(!first&&this.active&&!this.live){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}await this.bike.paint(prod);if(this.proxy!==this.bike){await this.proxy.paint(prod);this.proxy.vis(false)}if(!this.live)this.shade();this.down=false}
  // the finer model and the surface pictures arrive in the background; the light model then only serves the reflection
  async finer(json,surf){if(surf)await surfaces(surf,this.r);if(!json){this.fine=true;return}const b=new Bike(this.scene,json,this.models.bike.logo,this.logos,true);b.vis(false);await b.paint(this.prod);if(b.prod!==this.prod)await b.paint(this.prod);this.bike.vis(false);b.vis(true);b.place(this.P);this.bike=b;for(const m of b.all)m.updateMatrixWorld();this.fine=true}
  // soft contact shadow: the bike seen from below, darker the closer it is to the floor, then blurred; red = touching, green = overall
@@ -52,10 +53,10 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
   this.tm.value.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
   const both=this.bike!==this.proxy;if(both){this.bike.vis(false);this.proxy.vis(true)}this.bg.visible=this.floor.visible=false;const au=r.shadowMap.autoUpdate,c=r.getClearColor(new THREE.Color()).clone(),ca=r.getClearAlpha();r.shadowMap.autoUpdate=false;r.setClearColor(0x000000,1);r.setRenderTarget(this.rt);r.clear();r.render(this.scene,v);r.setRenderTarget(null);r.setClearColor(c,ca);r.shadowMap.autoUpdate=au;this.bg.visible=this.floor.visible=true;if(both){this.proxy.vis(false);this.bike.vis(true)}}
  render(cam){this.r.toneMappingExposure=this.exposure*this.light;if(this.el>.004)this.mirror(cam);this.r.render(this.scene,cam)}
- // free = the part of the screen that the words leave for the bike
- frame(cam,dt,free){if(this.spin)this.to.az-=dt*.10;const e=1-Math.exp(-dt*this.rate),t=this.to;this.az+=(t.az-this.az)*e;this.el+=(t.el-this.el)*e;this.k+=(t.k-this.k)*e;if(!this.spin&&this.rate<4)this.rate+=(4-this.rate)*Math.min(1,dt*1.2);this.light+=((this.down?.0:1)-this.light)*(1-Math.exp(-dt*(this.down?16:5)));
+ // free = the part of the screen that the words leave for the bike; the bike glides over when that part changes
+ frame(cam,dt,to){const free=this.room??={...to},q=this.still||free.W!==to.W||free.H!==to.H?1:1-Math.exp(-dt*8);for(const k of['top','h','x','w'])free[k]+=(to[k]-free[k])*q;free.W=to.W;free.H=to.H;cam.setViewOffset(to.W,to.H,to.W/2-free.x-free.w/2,to.H/2-free.top-free.h/2,to.W,to.H);if(this.spin)this.to.az-=dt*.10;const e=1-Math.exp(-dt*this.rate),t=this.to;this.az+=(t.az-this.az)*e;this.el+=(t.el-this.el)*e;this.k+=(t.k-this.k)*e;if(!this.spin&&this.rate<4)this.rate+=(4-this.rate)*Math.min(1,dt*1.2);this.light+=((this.down?.0:1)-this.light)*(1-Math.exp(-dt*(this.down?16:5)));
   const T=Math.tan(FOV*D/2),ty=T*free.h/free.H*.95,tx=T*free.w/free.H*.88,ce=Math.cos(this.el),f=V(Math.sin(this.az)*ce,Math.sin(this.el),Math.cos(this.az)*ce),r=V(Math.cos(this.az),0,-Math.sin(this.az)),u=V().crossVectors(f,r);let y0=1e9,y1=-1e9;for(const p of this.pts){const y=p.dot(u);if(y<y0)y0=y;if(y>y1)y1=y}
   const mid=(y0+y1)/2;let d=0;for(const p of this.pts){const z=p.dot(f);d=Math.max(d,Math.abs(p.dot(r))/tx+z,Math.abs(p.dot(u)-mid)/ty+z)}d*=this.k;const at=u.multiplyScalar(mid);cam.position.copy(at).addScaledVector(f,d);if(cam.position.y<.03)cam.position.y=.03;cam.up.set(0,1,0);cam.near=Math.max(.05,d-3);cam.far=d+12;cam.fov=FOV;cam.lookAt(at);cam.updateProjectionMatrix();
   this.scene.environmentRotation.y=this.az;this.key.position.set(Math.sin(this.az-.42)*1.7,3,Math.cos(this.az-.42)*1.7);
-  this.mid.value.set(.5,1-(free.top+free.h*.46)/free.H);this.asp.value=free.w/free.H}
+  this.mid.value.set((free.x+free.w/2)/free.W,1-(free.top+free.h*.46)/free.H);this.asp.value=free.W/free.H}
 }
