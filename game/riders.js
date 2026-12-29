@@ -1,7 +1,7 @@
 // Bikes and riders: loads the light models, and poses every moving part each frame. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch,ZONE} from './paint.js?v=12291900';
-import {read,colours,inks} from './finish.js?v=12291900';
+import {patch,ZONE,FACTORY} from './paint.js?v=12292000';
+import {read,colours,inks} from './finish.js?v=12292000';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -97,7 +97,7 @@ const LEG=[475,490],ARM=[325,300];
 // One bike of either grade, with the showroom's paint and word marks. Used by the player in the race and on the choosing screen.
 const SILVERY=[['#a4a8ae',0],['#c3c6ca',.45],['#8f9399',1]];
 export class Bike{
- constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U=this.own={uScheme:this.scheme,uA:{value:[0,1,2,3].map(()=>new THREE.Color())},uKind:{value:new THREE.Vector2()},uOwn:{value:new THREE.Vector3()}};
+ constructor(scene,parts,logoParts,svg,hd=false){this.svg=svg;this.scheme={value:0};this.foil={value:1};this.mat=partMaterial(0,hd);this.all=[];this.logos=[];const U=this.own={uScheme:this.scheme,uA:{value:[0,1,2,3,4,5].map(()=>new THREE.Color())},uKind:{value:new THREE.Vector3()},uOwn:{value:new THREE.Vector3()}};
   const add=(g,m,on,grade,k)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on,grade,k};scene.add(o);this.all.push(o);return o},paint=fork=>patch(new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.08}),fork,U),pf=paint(false);
   const pk=paint(true);this.coats=[pf,pk];const not=o=>o.userData.not='tcr';not(add(geom(parts.coat),pf,'body'));not(add(geom(parts.coatf),pk,'steer'));add(geom(parts.steer),this.mat,'steer');for(const g of['sl','pro','tcr'])if(parts[g])for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}
   for(const n in logoParts){const m=add(geom(logoParts[n]),new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n.startsWith('fork')?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol)/.test(n))this.foilOn(m.material);this.logos.push(m)}this.shown=true;this.grade='sl'}
@@ -106,11 +106,12 @@ uniform float uFoil;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 if(uFoil>.5){vec3 V=normalize(vViewPosition);float ft=1.80-vMapUv.y*1.05-vMapUv.x*.12+dot(normal,V)*1.2+V.x*.7;if(uFoil>1.5){float q=sin(vMapUv.y*6.+vMapUv.x*9.+dot(normal,V)*5.+V.x*4.);diffuseColor.rgb=mix(mix(vec3(.050,.030,.23),vec3(.035,.085,.34),smoothstep(-.5,.6,q)),vec3(.24,.075,.29),smoothstep(.55,1.,-q));}else diffuseColor.rgb=band(ft);roughnessFactor=.32;metalnessFactor=.2;}`)}}
  // colours: same word mark treatment as the showroom, the shape of the official files is never touched. code = a factory colour or an own design, see finish.js
- async paint(code){this.prod=code;const f=read(code)??read('day'),prod=f.prod,own=!prod,U=this.own;this.grade=f.bike;this.scheme.value=own?5:['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;
-  if(own){const l=inks(f);l.slice(0,2).forEach((p,i)=>{U.uA.value[i*2].set(p.c);U.uA.value[i*2+1].set(p.c2)});U.uKind.value.set(l[0].kind,l[1].kind);U.uOwn.value.set(f.type,f.matte?1:0,f.bike==='tcr'?1:0)}
+ async paint(code){this.prod=code;const f=read(code)??read('day'),prod=f.prod,O=prod&&FACTORY[prod],own=!prod||!!O,U=this.own;   // own = drawn from paints: a chart design, or a production colour from the list in paint.js
+  this.grade=f.bike;this.scheme.value=own?5:['day','miami','silver','black','prism'].indexOf(prod);this.foil.value=prod==='day'?1:prod==='prism'?2:0;
+  if(own){const l=O?[...O.paints,...O.paints].slice(0,3):[...inks(f).slice(0,2),inks(f)[0]];l.forEach((p,i)=>{U.uA.value[i*2].set(p.c);U.uA.value[i*2+1].set(p.c2)});U.uKind.value.set(...l.map(p=>p.kind));U.uOwn.value.set(f.type,f.matte?1:0,f.bike==='tcr'?1:0)}
   for(const m of this.coats)m.clearcoat=f.matte?1e-4:1;   // never quite 0, which would build the shader anew
   this.img??={};for(const k of['giant','symbol','propel'])if(!this.img[k]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(this.svg[k]);await im.decode();this.img[k]=im}
-  if(this.prod!==code)return;const ink=own?inks(f)[2]:null;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'&&f.type!==2||slot==='forklow'&&prod!=='miami'||slot==='propel'&&+n<2&&!own&&prod!=='day';if(m.userData.off)continue;
+  if(this.prod!==code)return;const ink=own?inks(f)[2]:null;for(const m of this.logos){const[slot,n]=m.name.split('_'),im=this.img[slot.startsWith('fork')?'giant':slot.replace(/^t(?=giant|symbol)/,'')],silver=prod==='silver'||prod==='black';m.userData.off=slot==='fork'&&f.type!==2||slot==='forklow'&&prod!=='miami'||slot==='propel'&&(O?!O.words:+n<2&&!own&&prod!=='day');if(m.userData.off)continue;
    // TYPE 2 changes colour part way up the down tube, so the name is smaller there and sits below the border; the TCR's shorter one already does
    const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const w0=slot==='giant'&&f.type===2?W*.76:W,x0=n==='1'?W-w0:0,iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(w0*.96/iw,H*.9/ih);x.drawImage(im,x0+(w0-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
    if(ink){let c=ink.c;if(ink.kind>1&&ink.kind<4){c=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)c.addColorStop(i/8,i%2?ink.c2:ink.c)}x.fillStyle=c;x.fillRect(0,0,W,H)}
