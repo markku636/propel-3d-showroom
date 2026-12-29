@@ -123,15 +123,17 @@ setInterval(()=>{const on=trainer.on;put('b-gear',on?`已連接　${Math.round(t
 const tab={get(k){try{return JSON.parse(sessionStorage.getItem('ride-'+k))}catch{return null}},set(k,v){try{v===null?sessionStorage.removeItem('ride-'+k):sessionStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // short calls to the others, shown above the rider's head
 const SAY=['👍 加油','✋ 等我','🚀 衝啊','😂 哈哈','💧 喝水'];
-let sentAt=0,shoutAt=0,crewAt=0,keptAt=0,warned=-1,newsText='',wasLost=false;
+let sentAt=0,shoutAt=0,crewAt=0,keptAt=0,warned=-1,newsText='',wasLost=false,wasHost=false;
 const seat=id=>duel.field.findIndex(p=>p.id===id),live=n=>duel?.n===n&&race?.n===n,rider=(n,id)=>{const r=live(n)&&race.riders[seat(id)];return r?.net?r:null},least=share=>race.track.L*share/27;   // no bike in the game is faster than 27 m/s
 const room=new Room({
- change(){const lost=room.state==='lost';if(lost!==wasLost){wasLost=lost;if(duel&&mode==='race')say(lost?'連線中斷，正在重新連。你可以繼續騎':'重新連上了',lost?0:2200)}remember();roomShow()},
+ change(){const lost=room.state==='lost';if(lost!==wasLost){wasLost=lost;if(duel&&mode==='race')say(lost?'連線中斷，正在重新連。你可以繼續騎':'重新連上了',lost?0:2200)}
+  // whoever takes over as host goes on with the choices of the room, not with their own
+  const h=room.in&&room.host;if(h&&!wasHost&&room.set){Object.assign(pick,room.set,{mode:'race'});for(const m of marks)m();stages();if(!duel&&built&&built!==worldKey())setTrack(pick.track).catch(fail)}wasHost=h;remember();roomShow()},
  news(t){newsText=t;if(duel&&mode==='race')say(t,3500);roomShow()},
  closed(t){if(duel?.at&&race.n===duel.n){for(const r of race.riders)if(r.net&&!r.done)r.out=1;if(mode==='race')say('連線沒有恢復，你可以自己騎完',4500);return}if(duel){duel=null;newRace();open('menu')}roomOpen()},
  async load(D,late){sound.wake();duel={...D,slot:D.field.findIndex(p=>p.id===room.id),at:0};const mine=duel,was=late?tab.get('seat'):null;warned=-1;Object.assign(pick,D.set,{mode:'race'});for(const m of marks)m();stages();if(!late)roomOpen();
   try{if(built===worldKey()&&world)newRace();else await setTrack(pick.track)}catch(e){console.error(e);if(duel===mine){quit();room.error='賽道沒有載入成功，請再試一次。';roomShow()}return}
-  if(duel!==mine||race.n!==D.n)return;$('room').close();open('race');put('g-up','');put('g-dn','');
+  if(duel!==mine||race.n!==D.n)return;last=performance.now();acc=0;$('room').close();open('race');put('g-up','');put('g-dn','');
   // what happened while the road was being built
   for(const[id,a]of room.last)rider(D.n,id)&&race.hear(seat(id),a);for(const o of room.log){if(o.t==='sprint'&&o.id===room.id)race.cross(race.me,o.k,o.time);else if(o.t==='sprint'||o.t==='fin'||o.t==='out')tell_[o.t](o.n,o.id,o.t==='fin'?o.time:o.k,o.t==='fin'?o.tally:o.time)}
   if(late){race.enter(room.clock,was?.code===room.code&&was.n===D.n?{...was,laps:was.laps.map(t=>t??Infinity)}:undefined);prev=race.riders.map(snap);camYaw=race.me.h;showLap();say(was?.n===D.n?'回到剛才的位置':'從隊伍後面加入',2600)}

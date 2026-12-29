@@ -29,7 +29,7 @@ export class Race{
     skill:1+(.028-.016*i)+(this.rand()-.5)*.014,line:(this.rand()-.5)*2.4,burst:4+this.rand()*20,vd:0}}
  wire(r){r.net={at:-9,prog:r.prog,d:r.d,v:0,e:0,lean:0,steer:0}}
  // someone else joins a group ride that is under way; drawn from the first word they send
- add(){const r=this.rider(this.riders.length);this.wire(r);r.fresh=1;this.riders.push(r);this.place(r);return r}
+ add(){const r=this.rider(this.riders.length);this.wire(r);this.riders.push(r);this.place(r);return r}
  // this rider enters a race that began `since` seconds ago (3 of them countdown): at the saved place, or behind the last of the others
  enter(since,from){const p=this.me,L=this.track.L;this.start();this.t=Math.max(0,since);if(since<3)return;this.beep=0;this.phase='race';this.clock=since-3;let prog=from?.prog;
   if(prog===undefined){const o=this.riders.filter(r=>r!==p&&!r.out&&!r.done&&r.net.at>=0).sort((a,b)=>a.prog-b.prog)[0];prog=(o?o.prog+o.v*(this.now-o.net.at):0)-7;p.d=o?.d>0?-1.2:1.2;p.v=o?o.v*.8:0}else{p.d=clamp(from.d,-this.track.half,this.track.half);p.v=4}
@@ -81,7 +81,7 @@ export class Race{
   p.lane=(p.lane||0)+(lane-(p.lane||0))*.02;return{...inp,sprint:0,auto:1,lane:p.lane,brake:Math.max(inp.brake||0,p.v>safe*1.03?clamp((p.v-safe)*.35,.1,1):0)}}
  locate(r){const q=this.track.near(r.x,r.z,r.i);r.i=q.i;let ds=q.s-r.s;ds-=Math.round(ds/this.track.L)*this.track.L;r.prog+=ds;r.s=q.s;r.d=q.d}
  // someone else's rider: moves on at the last known speed and is drawn gently towards where it must be by now
- hear(i,a){const r=this.riders[i];if(!r?.net||r.out||a[0]<r.net.at)return;if(r.fresh){r.fresh=0;r.prog=a[1];r.d=a[2];r.v=a[3]}const[at,prog,d,v,e,lean,steer,f,rpm]=a;Object.assign(r.net,{at,prog,d,v,e,lean,steer});r.watts=a[9];r.pedal=f&1;r.sprint=f&2?1:0;r.rpm=rpm}
+ hear(i,a){const r=this.riders[i];if(!r?.net||r.out||a[0]<r.net.at)return;if(r.net.at<0&&Math.abs(a[1]-r.prog)>14){r.prog=a[1];r.d=a[2];r.v=a[3];r.s=wrap(r.prog,this.track.L)}const[at,prog,d,v,e,lean,steer,f,rpm]=a;Object.assign(r.net,{at,prog,d,v,e,lean,steer});r.watts=a[9];r.pedal=f&1;r.sprint=f&2?1:0;r.rpm=rpm}
  remote(r,dt){const T=this.track,n=r.net;if(r.out)return;if(n.at>=0){const old=this.now-n.at,age=clamp(old,0,.8),along=n.v*Math.cos(n.e),want=n.prog+along*age,err=want-r.prog;let adv;r.still=old>1.6;if(r.still)r.pedal=0;if(Math.abs(err)>14)adv=err;else adv=clamp((age<.8?along:0)+err*3,Math.min(0,along),34)*dt;
    r.braking=r.v-n.v>.4;r.v+=((old<.9?n.v:0)-r.v)*Math.min(1,dt*(old<.9?9:3));r.prog+=adv;r.s=wrap(r.s+adv,T.L);r.d+=(n.d+(n.v*Math.sin(n.e))*Math.min(age,.3)-r.d)*Math.min(1,dt*8);r.lean+=(n.lean-r.lean)*Math.min(1,dt*9);r.steer+=(n.steer-r.steer)*Math.min(1,dt*9);r.e=(r.e||0)+(n.e-(r.e||0))*Math.min(1,dt*9)}
   this.place(r,r.e||0)}
