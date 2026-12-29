@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
-import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=6fe0480a';
+import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=90286b4d';
+// An old copy of the page kept by the browser has no frame colour row: ask once for the new page.
+if(!document.getElementById('frameset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
 
 const $=id=>document.getElementById(id),stage=$('stage');
 // Size M, millimetres. Origin is the bottom bracket, +x forward, +y up, +z the rider's right.
@@ -89,7 +91,7 @@ let cfg={...BASE};try{const o=JSON.parse(localStorage.getItem('bike-build-2')||'
 const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管正面'],['propel','PROPEL','上管前段，白晝流星和自選配色還有後下叉兩側'],['cadex','CADEX','前後輪框兩側，只用在 Advanced SL']];
 // Official files shown by default, as SVG text by slot. PROPEL is the outlined word from Giant Taiwan's 2026 bike flyer (PDF), only turned upright. Add cadex to logos.json when it arrives.
 // The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
-const files=fetch('./logos.json?v=6fe0480a').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
+const files=fetch('./logos.json?v=90286b4d').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
 const note=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
@@ -147,8 +149,8 @@ function settle(){if(cfg.type===0)return;const msg=[],ch=[];if(cfg.type===2)for(
 const HTML=[
  ()=>seg('model',[['Propel','Propel','3 種版型'],['TCR','TCR','3 種版型',1],['Defy','Defy','1 種版型',1],['Trinity','Trinity','3 種版型',1]],'Propel',2)+`<p>官網客製目前開放這四個車系。這裡只有 Propel 有 3D 模型，其他三個還沒做。</p>`,
  ()=>seg('grade',Object.entries(GRADES).map(([k,g])=>[k,g.name,g.post]),cfg.grade,2)+`<h3>這個等級的 3D 模型</h3><dl><dt>車款</dt><dd>2027 ${G_().bike}，M 號</dd><dt>車架</dt><dd>${cfg.grade==='PRO'?'Advanced':'Advanced SL'} 等級碳纖維</dd><dt>前叉</dt><dd>Advanced SL 等級碳纖維</dd><dt>座桿</dt><dd>${G_().post}</dd><dt>大盤，飛輪</dt><dd>${G_().rings}，10-${STOCK().cas}T</dd><dt>輪組</dt><dd>${G_().wheel}</dd><dt>坐墊</dt><dd>${SADDLES[STOCK().saddle][0]}</dd><dt>量產色售價</dt><dd>${nt(G_().price)}</dd></dl><p>規格和售價取自官網車款頁。兩個等級的車架角度和主要尺寸相同，差在碳纖維等級、座桿和配備。換等級時，還是原配的零件會跟著換成新等級的原配，你改過的零件會留著。</p><p>官網寫塗裝版型適用 Propel 系列，沒有逐一列出年式和型號，所以這台能不能客製要問門市。</p>`,
- ()=>{const s=slots();if(!s.some(x=>x[0]===target))target='main';let h=`<h3>版型</h3>`+seg('type',TYPES.map((t,i)=>[i,t[0]]),cfg.type)+`<p>${cfg.type===0&&cfg.grade==='PRO'?'官網這款的「黑」：帶細閃的深棕黑車架，GIANT 字樣是銀色。選 TYPE 1 到 3 就能自己配色。邁阿密霓彩和銀／綠是 Advanced SL 的塗裝，要先把等級換成 Advanced SL。':TYPES[cfg.type][1]}</p>`;
-  if(!cfg.type&&cfg.grade==='SL')h+=`<h3>官網量產色</h3><div class="slots prods" role="group" aria-label="官網量產色">${Object.entries(PRODS).map(([k,q])=>`<button type="button" data-set="prod" data-v="${k}" aria-pressed="${k===cfg.prod}"><i style="background:${q[3]}"></i><span>${q[0]}<small>${q[1]}</small></span></button>`).join('')}</div><p>${PRODS[cfg.prod][2]}</p>${cfg.prod==='day'?'':`<p>官網只在 SL 0 RED 整車（${nt(RED)}）上賣這個塗裝，用的是 SRAM RED 和 CADEX Max 50。這裡只換車架和前叉的顏色，零件照你選的。</p>`}<p>選 TYPE 1 到 3 就能自己配色。</p>`;
+ ()=>{const s=slots();if(!s.some(x=>x[0]===target))target='main';let h=`<h3>版型</h3>`+seg('type',TYPES.map((t,i)=>[i,t[0]]),cfg.type)+`<p>${cfg.type===0&&cfg.grade==='PRO'?'官網這款的「黑」：帶細閃的深棕黑車架，GIANT 字樣是銀色。選 TYPE 1 到 3 就能自己配色。白晝流星、邁阿密霓彩和銀／綠是 Advanced SL 的塗裝，點 3D 畫面下方的「車架顏色」就會連等級一起換。':TYPES[cfg.type][1]}</p>`;
+  if(!cfg.type&&cfg.grade==='SL')h+=`<h3>${PRODS[cfg.prod][0]}</h3><p>${PRODS[cfg.prod][2]}</p>${cfg.prod==='day'?'':`<p>官網只在 SL 0 RED 整車（${nt(RED)}）上賣這個塗裝，用的是 SRAM RED 和 CADEX Max 50。這裡只換車架和前叉的顏色，零件照你選的。</p>`}<p>三款量產色在 3D 畫面下方的「車架顏色」切換。選 TYPE 1 到 3 就能自己配色。</p>`;
   if(cfg.type){const p=PAINTS[cfg[target]];h+=`<h3>A 表面處理</h3>`+seg('matte',[[0,'亮光'],[1,'消光']],cfg.matte)+`<h3>配色</h3><div class="slots" role="group" aria-label="要改哪個顏色">${s.map(([k,l,t])=>`<button type="button" data-target="${k}" aria-pressed="${k===target}"><i style="background:${chip(PAINTS[cfg[k]])}"></i><span>${l} ${t}<small>${PAINTS[cfg[k]].name}</small></span></button>`).join('')}</div>`+
    GROUPS.map(([g,x,f])=>`<h4>${g}${x?`<span>${x}</span>`:''}</h4><div class="chips" role="group" aria-label="${g}">${Object.values(PAINTS).filter(f).map(q=>{const b=blocked(q,target);return`<button type="button" data-set="${target}" data-v="${q.id}" aria-pressed="${q.id===p.id}" ${b?`disabled title="${b}"`:''}><i style="background:${chip(q)}"></i>${q.name}</button>`}).join('')}</div>`).join('')+
    `<p>色名、色號和加價（新台幣）照官網色卡，螢幕上的顏色是從色卡圖取的近似色。官網最後一步的小標色（黑、白、銀）要有官方小標檔才能放，這裡先沒做。</p>`}return h},
@@ -195,13 +197,20 @@ function totals(){const q=quote();$('total').innerHTML=`<span>小計<small>${sho
 $('config').addEventListener('input',e=>{const k=e.target.dataset?.price;if(!k)return;const n=digits(e.target.value);if(n==null)delete price[k];else price[k]=n;try{localStorage.setItem('bike-prices-1',JSON.stringify(price))}catch{}const m=e.target.parentNode.querySelector('small');if(m)m.textContent=srcOf(k);totals()});
 $('config').addEventListener('focusout',e=>{const k=e.target.dataset?.price;if(k)e.target.value=(k===bikeKey()?bikeP():P(k))?.toLocaleString('en-US')??''});
 const textOf=()=>{const q=quote();return['3D 雛形配置清單',...lines().map(r=>r.join('：')),'','價格小計（新台幣）',...q.rows.map((r,i)=>`${r[0]}  ${r[1]==null?none(r[0]):(i&&r[1]?'+':'')+nt(r[1])}`),`小計  ${nt(q.sum)}${q.todo.length||prod()!=='day'?`（${short(q)}）`:''}`,...(q.web?['零件價差用 2026 年 12 月 28 日網路上的單買價估算，不是捷安特的客製換件加價']:[]),'這是試算，不是報價。價格與相容性由客製化門市確認'].join('\n')};
-function ui(){$('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-step="${i}" aria-current="${i===cfg.step?'step':'false'}"><b>${i+1}</b>${s}</button>`).join('');$('body').innerHTML=HTML[cfg.step]();$('files').hidden=cfg.step!==2;$('back').hidden=cfg.step===0;$('next').hidden=cfg.step===4;if(cfg.step<4)$('next').textContent='下一步：'+STEPS[cfg.step+1];$('total').disabled=cfg.step===4;const pd=$('prices');if(pd)pd.ontoggle=()=>pricesOpen=pd.open;totals()}
+function ui(){frames();$('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-step="${i}" aria-current="${i===cfg.step?'step':'false'}"><b>${i+1}</b>${s}</button>`).join('');$('body').innerHTML=HTML[cfg.step]();$('files').hidden=cfg.step!==2;$('back').hidden=cfg.step===0;$('next').hidden=cfg.step===4;if(cfg.step<4)$('next').textContent='下一步：'+STEPS[cfg.step+1];$('total').disabled=cfg.step===4;const pd=$('prices');if(pd)pd.ontoggle=()=>pricesOpen=pd.open;totals()}
 const keep=()=>{try{localStorage.setItem('bike-build-2',JSON.stringify(cfg))}catch{}};
 const LOOK={grade:10,crank:3,cas:7,rim:1,bar:4,stem:2,tape:2,saddle:6};let look='';   // the view moves to a part when it is first picked, then stays where the person leaves it
-function set(k,v){if(!(k in cfg))return;if(k in LOOK){if(look!==k)go(LOOK[k]);look=k}else if(view===6||view===7||view===10)go(0);if(k==='grade'&&GRADES[v]&&v!==cfg.grade){const a=STOCK(),b=GRADES[v].stock;for(const n in a)if(cfg[n]===a[n])cfg[n]=b[n]}cfg[k]=typeof BASE[k]==='number'?+v:v;settle();keep();applyPaint();applyParts();refresh()}
+const restock=v=>{const a=STOCK(),b=GRADES[v].stock;for(const n in a)if(cfg[n]===a[n])cfg[n]=b[n]};   // parts still at stock follow the grade
+// ---- the maker's three frame colours, always on screen under the bike. They belong to Advanced SL in factory paint, so a pick switches those too and says so.
+$('frameset').innerHTML=Object.entries(PRODS).map(([k,q])=>`<button type="button" data-frame="${k}"><i style="background:${q[3]}"></i><span>${q[0]}<small>${q[1]}</small></span></button>`).join('');
+$('frameset').onclick=e=>{const k=e.target.closest('button')?.dataset.frame;if(!k)return;const was=[];if(cfg.grade!=='SL'){restock('SL');cfg.grade='SL';was.push('等級換成 Advanced SL')}if(cfg.type){cfg.type=0;was.push('版型換成量產色')}cfg.prod=k;
+ const near=cam.position.distanceTo(ctl.target)<pose(0).P.distanceTo(pose(0).T)*.6;if(near||view===9)go(0);   // a close-up of a part would hide the new colour
+ keep();applyPaint();applyParts();refresh();note(`車架換成${PRODS[k][0]}了${was.length?'，'+was.join('，')+'。':'。'}`)};
+function frames(){const own=cfg.type>0,sl=cfg.grade==='SL';for(const b of $('frameset').children)b.setAttribute('aria-pressed',!own&&sl&&b.dataset.frame===cfg.prod);$('frameNow').textContent=own?`現在是 ${TYPES[cfg.type][0]} 自選配色`:sl?'點一下就換':`現在是 Advanced Pro 的${prodName()}`}
+function set(k,v){if(!(k in cfg))return;if(k in LOOK){if(look!==k)go(LOOK[k]);look=k}else if(view===6||view===7||view===10)go(0);if(k==='grade'&&GRADES[v]&&v!==cfg.grade)restock(v);cfg[k]=typeof BASE[k]==='number'?+v:v;settle();keep();applyPaint();applyParts();refresh()}
 // Redraws the step but keeps the focus and scroll position where the person was.
 function refresh(){const a=document.activeElement?.dataset,y=$('config').scrollTop;ui();$('config').scrollTop=y;if(a?.set)$('body').querySelector(`[data-set="${a.set}"][data-v="${a.v}"]`)?.focus({preventScroll:true});else if(a?.target)$('body').querySelector(`[data-target="${a.target}"]`)?.focus({preventScroll:true})}
-function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(getComputedStyle(stage).position==='sticky'&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
+function step(i){if(i!==cfg.step&&(cfg.step===3||cfg.step===1)){look='';go(0)}cfg.step=i;keep();ui();$('files').ontoggle();$('config').scrollTop=0;if(getComputedStyle($('left')).position==='sticky'&&scrollY>0)scrollTo({top:0});$('steps').children[i].focus({preventScroll:true})}
 $('config').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.step)step(+d.step);else if(d.target){target=d.target;refresh()}else if(d.set)set(d.set,d.v);
  else if(b.id==='total')step(4);else if(b.id==='noprice'){price={};try{localStorage.removeItem('bike-prices-1')}catch{}refresh();note('已改回查到的價格。')}
  else if(b.id==='next')step(cfg.step+1);else if(b.id==='back')step(cfg.step-1);
@@ -219,7 +228,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
-const url='./bike.json?v=6fe0480a';
+const url='./bike.json?v=90286b4d';
 try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
  const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');

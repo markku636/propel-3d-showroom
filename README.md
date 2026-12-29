@@ -9,10 +9,11 @@
 ## 能做什麼
 
 - **等級**：Advanced SL（照 2027 Propel Advanced SL 1 Force）和 Advanced Pro（照 2027 Propel Advanced Pro 0-AXS）
-- **塗裝**：Advanced SL 可以切換三款官網量產色，也可以用 TYPE 1 到 3 自己配色
+- **車架顏色**：3D 畫面正下方有三款官網量產色，在哪一步都能點。原本選的是 Advanced Pro 或自己配的顏色時，會自動換成 Advanced SL 的量產色，畫面上會寫出來
   - 白晝流星（Advanced SL 1 Force）
   - 邁阿密霓彩（Advanced SL 0 RED）
   - 銀／綠（Advanced SL 0 RED）
+- **自己配色**：在「塗裝」選 TYPE 1 到 3，再挑車身和商標的顏色
 - **零件**：曲柄長度、飛輪、輪組框高、把手寬度、豎桿長度、坐墊，另外可以換把手帶顏色、裝水壺架
 - **價格小計**：整車、塗裝和零件價差，可以改成自己的數字，也可以複製整份清單
 
