@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><title>layout</title><style>body{margin:0;background:#888;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}iframe{border:0}pre{position:fixed;left:0;bottom:0;margin:0;font:11px monospace;background:#fff;opacity:.0}</style><pre id=o></pre><script>
+for(const f of location.search.slice(1).split('~')){const [w,h,...q]=f.split('_');const i=document.createElement('iframe');i.width=w;i.height=h;i.src='one.html?'+q.join('_').replaceAll('!','&').replaceAll(':','=');document.body.append(i)}
+addEventListener('message',e=>o.textContent+=e.data+'\n')</script>
