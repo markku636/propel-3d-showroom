@@ -6,17 +6,18 @@ export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h p
 // Riding with a trainer: real watts against slope, tyres and air. m is rider and bike in kg, draft 0 to 1
 export const pull=(watts,v,g,m,draft=0)=>watts*.97/(m*Math.max(v,1))-(v>.1||watts>0?G*(g+.004):0)-.5*1.2*.32*(1-.28*draft)*v*v/m;
 const NEAR=40;   // metres from the first to the last rider: closer than that counts as riding together
-export const EVEN={easy:150,mid:200,hard:260},BIKE=8;   // watts of someone on the keys in a room where another rider pedals a trainer
+const BIKE=8;
 // how a rider in a shared race is told to the others
-export const tell=(race,share=true,r=race.me)=>{const o=race.track.at(r.s,0),e=r.h-Math.atan2(o.tz,o.tx),f=(x,k)=>Math.round(x*k)/k;return[f(race.now,1e3),f(r.prog,100),f(r.d,100),f(r.v,100),f(Math.atan2(Math.sin(e),Math.cos(e)),200),f(r.lean,200),f(r.steer,100),(r.pedal?1:0)+(r.sprint>.5?2:0),Math.round(r.cad*30/Math.PI),race.human&&!race.human.keys&&share?Math.round(r.watts||0):0]};
-// prizes for everyone at the end of a shared race: each rider gets at most one, in this order. tally: seconds in front, seconds drafting, top speed, knocks, drinks, shouts
-const PRIZES=[['衝刺王',(r,R)=>R.score(r),1],['破風手',r=>r.tally?.[0],8],['跟車大師',r=>r.tally?.[1],8],['碰碰車',r=>r.tally?.[3],3],['啦啦隊長',r=>r.tally?.[5],3],['水壺收藏家',r=>r.tally?.[4],2],['飆速達人',r=>r.tally?.[2],1]];
+// share: 'w' tells watts, 'kg' tells watts per kilo, 'off' tells neither, nor the cadence. Never both, because together they give away the weight
+export const tell=(race,share='w',r=race.me)=>{const o=race.track.at(r.s,0),e=r.h-Math.atan2(o.tz,o.tx),f=(x,k)=>Math.round(x*k)/k,w=race.human?r.watts||0:0;return[f(race.now,1e3),f(r.prog,100),f(r.d,100),f(r.v,100),f(Math.atan2(Math.sin(e),Math.cos(e)),200),f(r.lean,200),f(r.steer,100),(r.pedal?1:0)+(r.sprint>.5?2:0),race.human&&share!=='off'?Math.round(r.rpm||0):0,share==='w'?Math.round(w):0,share==='kg'?f(w/race.human?.kg||0,100):0]};
+// prizes for everyone at the end of a shared race: each rider gets at most one, in this order. tally: seconds in front, seconds drafting, top speed, knocks, drinks, shouts, share of the time together, best five seconds in watts, how even the watts were (0 to 100)
+const PRIZES=[['衝刺王',(r,R)=>R.score(r),1],['破風手',r=>r.tally?.[0],8],['跟車大師',r=>r.tally?.[1],8],['碰碰車',r=>r.tally?.[3],3,'play'],['大力士',r=>r.tally?.[7],100,'watt'],['穩定輸出',r=>r.tally?.[8],60,'watt'],['啦啦隊長',r=>r.tally?.[5],3],['水壺收藏家',r=>r.tally?.[4],2,'play'],['飆速達人',r=>r.tally?.[2],1]];
 // a group ride is judged as one: the share of the time that everyone was close together, as seen by all who finished
 export const close=race=>{const a=race.riders.map(r=>r.done?r.tally?.[6]:undefined).filter(Number.isFinite);return Math.round(a.length?a.reduce((s,v)=>s+v,0)/a.length:0)};
-export const prizes=race=>{const out=new Map(),R=race.riders.filter(r=>r.done);for(const[name,f,min]of PRIZES){let b=null,bv=0;for(const r of R){const v=f(r,race)||0;if(v>=min&&v>bv){b=r;bv=v}}if(b&&!out.has(b))out.set(b,name)}for(const r of R)if(!out.has(r))out.set(r,'快樂完騎');return out};
+export const prizes=race=>{const out=new Map(),R=race.riders.filter(r=>r.done);for(const[name,f,min,kind]of PRIZES){if(kind&&kind!==(race.human?'watt':'play'))continue;let b=null,bv=0;for(const r of R){const v=f(r,race)||0;if(v>=min&&v>bv){b=r;bv=v}}if(b&&!out.has(b))out.set(b,name)}for(const r of R)if(!out.has(r))out.set(r,'快樂完騎');return out};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Race{
- constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false}={}){this.group=group;this.human=human; // human: {kg, ftp} when the player pedals a trainer, {kg, keys} on the keys but moving by the same laws
+ constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false}={}){this.group=group;this.human=human; // human: {kg, ftp} when the player rides on real watts
   // slot: place on the grid in a race with other people; then nobody is driven by the computer
   this.track=new Track(key,rev);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.track.speeds(10.2,6,40);
   const L=LEVELS[level];this.L=L;this.riders=[];
@@ -24,7 +25,7 @@ export class Race{
   for(let i=0;i<rivals+1;i++)this.riders.push(this.rider(i));if(slot!==null)this.rand=rng(seed+1);   // the drinks of a shared race do not depend on how many ride
   // drinks on the road: riding through one gives back stamina, and it returns later
   this.drinks=[];const N=Math.round(this.track.L/170);for(let i=0;i<N;i++){const s=wrap((i+.62)*this.track.L/N+(this.rand()-.5)*40,this.track.L),k=this.track.at(s,0).k;this.drinks.push({s,d:Math.max(-1,Math.min(1,-k*60+(this.rand()-.5)*1.7))*(this.track.half-1.9),back:0})}
-  this.shared=slot!==null;this.me=this.riders[slot??Math.min(3,rivals)];if(this.shared)for(const r of this.riders)if(r!==this.me)this.wire(r);this.sprints=[];this.tally=[0,0,0,0,0,0,0];this.together=[0,0];const p=this.me;p.player=true;p.power=1;p.skill=1;for(const r of this.riders)this.place(r,0)}
+  this.shared=slot!==null;this.me=this.riders[slot??Math.min(3,rivals)];if(this.shared)for(const r of this.riders)if(r!==this.me)this.wire(r);this.sprints=[];this.tally=[0,0,0,0,0,0,0,0,0];this.effort=[0,0,0,0];this.together=[0,0];const p=this.me;p.player=true;p.power=1;p.skill=1;for(const r of this.riders)this.place(r,0)}
  rider(i){const s=-3.2-i*2.1,d=i%2?1.25:-1.25;return{id:i,s:wrap(s,this.track.L),d,prog:s,v:0,x:0,y:0,z:0,h:0,steer:0,lean:0,crank:i*1.1,wheel:0,cad:0,sprint:0,pedal:0,laps:[],lapStart:0,done:0,draft:0,off:false,
     skill:1+(.028-.016*i)+(this.rand()-.5)*.014,line:(this.rand()-.5)*2.4,burst:4+this.rand()*20,vd:0}}
  wire(r){r.net={at:-9,prog:r.prog,d:r.d,v:0,e:0,lean:0,steer:0}}
@@ -48,24 +49,24 @@ export class Race{
   if(this.phase==='grid')return;if(this.phase==='race')this.clock+=dt;else this.after=(this.after||0)+dt;this.t+=dt;
   const p=this.me;this.player(p,dt,this.phase==='race'?inp:{gas:p.v<6?.4:0,brake:p.v>9?.35:0,left:0,right:0,sprint:0,auto:1});
   for(const r of this.riders)if(!r.player)r.net?this.remote(r,dt):this.rival(r,dt);
-  if(this.shared&&this.phase==='race'){const y=this.tally;const on=this.riders.filter(o=>o!==p&&!o.out&&!o.done&&!o.still);if(on.length&&on.every(o=>o.prog<p.prog))y[0]+=dt;if(on.length){const g=this.together;g[1]+=dt;if(Math.max(p.prog,...on.map(o=>o.prog))-Math.min(p.prog,...on.map(o=>o.prog))<=NEAR)g[0]+=dt;y[6]=100*g[0]/g[1]}if(p.draft>.4)y[1]+=dt;y[2]=Math.max(y[2],p.v*3.6)}
+  if(this.shared&&this.phase==='race'){const y=this.tally;const on=this.riders.filter(o=>o!==p&&!o.out&&!o.done&&!o.still);if(on.length&&on.every(o=>o.prog<p.prog))y[0]+=dt;if(on.length){const g=this.together;g[1]+=dt;if(Math.max(p.prog,...on.map(o=>o.prog))-Math.min(p.prog,...on.map(o=>o.prog))<=NEAR)g[0]+=dt;y[6]=100*g[0]/g[1]}if(p.draft>.4)y[1]+=dt;y[2]=Math.max(y[2],p.v*3.6);
+   if(this.human){const e=this.effort,w=p.watts||0;e[0]+=(w-e[0])*dt/5;if(this.clock>5)y[7]=Math.max(y[7],e[0]);if(this.clock>15){e[1]+=dt;const q=w-e[2];e[2]+=q*dt/e[1];e[3]+=dt*q*(w-e[2]);y[8]=e[2]>20&&e[1]>30?clamp(100*(1-Math.sqrt(e[3]/e[1])/e[2]),0,100):0}}}
   this.contact(dt);for(const r of this.riders)this.progress(r,dt);
-  for(const b of this.drinks){if(b.back>this.t)continue;let ds=b.s-p.s;ds-=Math.round(ds/this.track.L)*this.track.L;if(Math.abs(ds)<.9&&Math.abs(b.d-p.d)<.85){b.back=this.t+14;if(this.tally)this.tally[4]++;p.power=Math.min(1,p.power+.38);p.tired=false;if(this.phase==='race'&&(!this.human||this.human.keys))this.emit('drink')}}
+  for(const b of this.drinks){if(b.back>this.t)continue;let ds=b.s-p.s;ds-=Math.round(ds/this.track.L)*this.track.L;if(Math.abs(ds)<.9&&Math.abs(b.d-p.d)<.85){b.back=this.t+14;if(this.tally)this.tally[4]++;p.power=Math.min(1,p.power+.38);p.tired=false;if(this.phase==='race'&&!this.human)this.emit('drink')}}
  }
- player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human,K=H?.keys;if(H&&!K)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1);
+ player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human;if(H)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1);
   // keys are on or off, so the bars move to the new angle over a fraction of a second and return faster
   const rate=(Math.abs(st)<Math.abs(p.steer)||st*p.steer<0)?6.5:3.6;p.steer+=clamp(st-p.steer,-rate*dt,rate*dt);
   p.off=Math.abs(p.d)>half+.25;const wantSprint=inp.sprint&&p.power>.02&&!p.tired;if(p.power<=.02)p.tired=true;if(p.tired&&(p.power>.22||!inp.sprint&&p.power>.08))p.tired=false;
   p.sprint=wantSprint?1:0;p.pedal=(inp.gas||wantSprint)&&!inp.brake?1:0;
   p.power=clamp(p.power+dt*(p.sprint?-.17:((p.pedal?.062:.10)+(p.draft>.3?.05:0))*this.ride.rest),0,1);
   const along=Math.cos(p.h)*c.tx+Math.sin(p.h)*c.tz,grade=c.g*along,top=(p.sprint?SPRINT:FLAT)*this.ride.top+p.draft*1.3;let a=0;
-  if(K){const w=EVEN[this.level];p.watts=p.sprint?w*2.2:p.pedal?w*(typeof inp.gas==='number'?inp.gas:1):0;a=pull(p.watts,p.v,grade,H.kg+BIKE,p.draft)}
-  else if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE,p.draft)}
+  if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE,p.draft)}
   else{if(p.pedal)a+=(p.sprint?5.6:4.3)*this.ride.push*(1-p.v/top)*(typeof inp.gas==='number'&&!p.sprint?inp.gas:1);else a-=.22+.0024*p.v*p.v;
   a-=G*grade*(p.v>.6||p.pedal?1.35:0)}// riding as a group: whoever has dropped back and keeps pedalling is helped up to the rider in front
-  if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
+  if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*(H?clamp(p.watts/(.5*(H.ftp||150)),.3,1):1)*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
   if(inp.brake)a-=9.5*inp.brake*(p.v>0?1:0);if(p.off)a-=Math.max(0,p.v-5.2)*1.7;
-  if(!H||K)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=clamp(p.v+a*dt,0,27);p.braking=!!inp.brake&&p.v>1;
+  if(!H)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=clamp(p.v+a*dt,0,27);p.braking=!!inp.brake&&p.v>1;
   // turning: tyres hold about 1.15 g sideways on the road and half of that beside it
   const grip=(p.off?6.2:11.4)*this.ride.grip,vv=Math.max(p.v,.1),max=Math.min(1.7,grip/vv)*clamp(p.v/2.2,0,1);let yaw=p.steer*max;
   // help: part of every bend is followed by itself, and a straight bike lines up with the road
@@ -81,8 +82,9 @@ export class Race{
   p.lane=(p.lane||0)+(lane-(p.lane||0))*.02;return{...inp,sprint:0,auto:1,lane:p.lane,brake:Math.max(inp.brake||0,p.v>safe*1.03?clamp((p.v-safe)*.35,.1,1):0)}}
  locate(r){const q=this.track.near(r.x,r.z,r.i);r.i=q.i;let ds=q.s-r.s;ds-=Math.round(ds/this.track.L)*this.track.L;r.prog+=ds;r.s=q.s;r.d=q.d}
  // someone else's rider: moves on at the last known speed and is drawn gently towards where it must be by now
- hear(i,a){const r=this.riders[i];if(!r?.net||r.out||a[0]<r.net.at)return;if(r.net.at<0&&Math.abs(a[1]-r.prog)>14){r.prog=a[1];r.d=a[2];r.v=a[3];r.s=wrap(r.prog,this.track.L)}const[at,prog,d,v,e,lean,steer,f,rpm]=a;Object.assign(r.net,{at,prog,d,v,e,lean,steer});r.watts=a[9];r.pedal=f&1;r.sprint=f&2?1:0;r.rpm=rpm}
- remote(r,dt){const T=this.track,n=r.net;if(r.out)return;if(n.at>=0){const old=this.now-n.at,age=clamp(old,0,.8),along=n.v*Math.cos(n.e),want=n.prog+along*age,err=want-r.prog;let adv;r.still=old>1.6;if(r.still)r.pedal=0;if(Math.abs(err)>14)adv=err;else adv=clamp((age<.8?along:0)+err*3,Math.min(0,along),34)*dt;
+ hear(i,a){const r=this.riders[i];if(!r?.net||r.out||a[0]<r.net.at)return;if(r.net.at<0&&Math.abs(a[1]-r.prog)>14){r.prog=a[1];r.d=a[2];r.v=a[3];r.s=wrap(r.prog,this.track.L)}const[at,prog,d,v,e,lean,steer,f,rpm]=a;Object.assign(r.net,{at,prog,d,v,e,lean,steer});r.watts=a[9];r.wkg=a[10];r.pedal=f&1;r.sprint=f&2?1:0;r.rpm=rpm}
+ remote(r,dt){const T=this.track,n=r.net;if(r.out)return;if(n.at>=0){const old=this.now-n.at,age=clamp(old,0,.8),along=n.v*Math.cos(n.e),want=n.prog+along*age,err=want-r.prog;let adv;r.idle=n.v<.4&&this.phase!=='count'?(r.idle||0)+dt:0;r.still=old>1.6||r.idle>6;   // gone quiet, or standing on the road
+   if(old>1.6)r.pedal=0;if(Math.abs(err)>14)adv=err;else adv=clamp((age<.8?along:0)+err*3,Math.min(0,along),34)*dt;
    r.braking=r.v-n.v>.4;r.v+=((old<.9?n.v:0)-r.v)*Math.min(1,dt*(old<.9?9:3));r.prog+=adv;r.s=wrap(r.s+adv,T.L);r.d+=(n.d+(n.v*Math.sin(n.e))*Math.min(age,.3)-r.d)*Math.min(1,dt*8);r.lean+=(n.lean-r.lean)*Math.min(1,dt*9);r.steer+=(n.steer-r.steer)*Math.min(1,dt*9);r.e=(r.e||0)+(n.e-(r.e||0))*Math.min(1,dt*9)}
   this.place(r,r.e||0)}
  rival(r,dt){const T=this.track,n=T.n,ix=Math.floor(r.s/T.ds)%n,me=this.me,g=T.g[ix];const gap=r.prog-me.prog;

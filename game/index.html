@@ -57,6 +57,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #speed{right:calc(28px + var(--sr));bottom:calc(26px + var(--sb));text-align:right;width:180px}#speed .n{font-size:58px;font-weight:400}#speed em{font:400 14px "Hanken Grotesk",sans-serif;margin-left:7px}
 #power{height:4px;box-shadow:0 0 0 1px rgba(8,10,14,.25);background:rgba(10,14,20,.45);margin-top:10px;overflow:hidden}#power i{display:block;height:100%;background:var(--ink);transform-origin:right;transition:background .3s}#power.tired i{background:#e08374}
 #power+span{font-size:13px;display:block;margin-top:6px}
+#meter{display:flex;justify-content:flex-end;gap:20px;margin-bottom:10px;white-space:nowrap}#speed #meter .n{font-size:40px}#speed #meter em{margin-left:4px}.sensors #speed{width:330px}.watts #ts{display:none}.wattroom #r-level{display:none}
 #tools{right:calc(24px + var(--sr));top:calc(10px + var(--st));display:flex;gap:4px;pointer-events:auto}#tools button{min-width:44px;height:44px;padding:0 9px;font-size:14px;text-shadow:inherit}
 #big{left:0;right:0;top:25%;text-align:center;font-weight:300;font-size:120px;line-height:1}
 #say{left:50%;top:calc(96px + var(--st));transform:translateX(-50%);font-size:18px;white-space:nowrap}#say.warn{background:#b23f31;padding:5px 16px;text-shadow:none}
@@ -67,24 +68,24 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #pad button.on{background:rgba(238,237,234,.9);color:#141516}#pad svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
 #tl{left:calc(18px + var(--sl))}#tr{left:calc(110px + var(--sl))}#pad #ts{right:calc(18px + var(--sr));width:88px;height:88px}#pad #tb{right:calc(120px + var(--sr))}
 @media(orientation:portrait){#pad #tb{right:calc(23px + var(--sr));bottom:calc(128px + var(--sb))}}
-.touch #speed{bottom:auto;top:calc(110px + var(--st));left:calc(22px + var(--sl));right:auto;text-align:left;width:120px}.touch #speed .n{font-size:40px}.touch #power i{transform-origin:left}
+.sensors.touch #speed{width:250px}.touch #meter{justify-content:flex-start;gap:14px;margin-bottom:6px}.touch #speed #meter .n{font-size:32px}.sensors.touch #speed>.n{font-size:28px}.touch #speed{bottom:auto;top:calc(110px + var(--st));left:calc(22px + var(--sl));right:auto;text-align:left;width:120px}.touch #speed .n{font-size:40px}.touch #power i{transform-origin:left}
 .touch .kbd{display:none}.touch #ahead{bottom:calc(150px + var(--sb));width:min(40vw,260px)}
 /* trainer */
 #gear{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#gear[open]{display:flex;flex-direction:column;gap:20px}#gear::backdrop{background:rgba(8,9,10,.5)}
-#gear h2{font-size:32px;font-weight:300}#gear .acts{margin:0;gap:8px 24px}#t-err{color:#e08374;margin-top:4px}
+#gear h2{font-size:32px;font-weight:300}#t-slots{display:grid;gap:14px}#t-slots .set small.err{color:#e08374}#t-slots button{min-height:44px;color:var(--mark)}#t-slots button.off{color:var(--dim)}#gear .live small{display:block;font-size:13px}
 #gear .live{display:flex;gap:40px;color:var(--dim)}#gear .live .n{font-size:40px;font-weight:300;color:var(--ink)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:14px}.set small{display:block;font-size:13px;color:var(--dim)}.set>:last-child{flex:none}.set .pick{gap:18px}
 .set input[type=number]{width:76px;min-height:44px;padding:0 8px;font:inherit;color:inherit;text-align:right;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--mark)}.set input:focus-visible,summary:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}
 #gear summary{cursor:pointer;color:var(--dim)}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#t-close{align-self:flex-start}
 /* room */
 #room{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop{background:rgba(8,9,10,.5)}
-#room h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:0;background:var(--ground);padding:8px 0;box-shadow:0 12px 0 var(--ground)}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
+#room h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:0;background:var(--ground);padding:8px 0;box-shadow:0 40px 0 var(--ground)}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
 #m-out{display:grid;gap:16px}#m-no{font-size:44px;font-weight:300;letter-spacing:.12em;text-transform:uppercase;line-height:1.1;user-select:text;-webkit-user-select:text}#m-list{list-style:none}#m-list li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:11px 0}#m-list li:last-child{border-bottom:1px solid var(--line)}#m-list span:last-child{color:var(--dim);font-size:14px}#m-list .me{color:var(--mark)}#m-list small{display:block;font-size:13px;color:var(--dim)}#m-close{align-self:flex-start}
-#crew{left:calc(27px + var(--sl));top:calc(74px + var(--st));margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6;display:grid;grid-template-columns:auto auto auto;gap:0 14px}#crew li{display:contents}#crew .me{font-weight:600}#crew .me span:first-child{box-shadow:-9px 0 0 -6px var(--mark)}#crew .off{opacity:.6}#crew span+span{text-align:right}
+#crew{left:calc(27px + var(--sl));top:calc(74px + var(--st));margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6;display:grid;grid-template-columns:auto auto auto;justify-content:start;white-space:nowrap;gap:0 14px}#crew li{display:contents}#crew .me{font-weight:600}#crew .me span:first-child{box-shadow:-9px 0 0 -6px var(--mark)}#crew .off{opacity:.6}#crew{background:rgba(10,14,20,.34);padding:5px 10px 6px!important;margin:-5px 0 0 -10px!important}#crew .cap{grid-column:1/-1;font-size:13px;opacity:.85}#crew span+span{text-align:right}
 #sig{left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));display:flex;gap:4px;pointer-events:auto}#sig button{min-height:44px;padding:0 10px;font-size:14px;text-shadow:inherit;white-space:nowrap}#sig small{opacity:.7;margin-right:4px}.touch #sig small{display:none}
 .touch #crew{top:calc(212px + var(--st));left:calc(22px + var(--sl))}.touch #sig{bottom:calc(120px + var(--sb))}#r-list small{display:block;font-size:13px;color:var(--mark)}
 @media(max-width:700px){#sig{flex-direction:column;left:auto;right:calc(8px + var(--sr));transform:none;bottom:calc(230px + var(--sb))!important;align-items:flex-end}#sig button{min-height:40px}}
-@media(max-height:520px) and (orientation:landscape){.touch #crew{top:calc(62px + var(--st));left:calc(140px + var(--sl))}.touch #sig{bottom:calc(8px + var(--sb))}}
+@media(max-height:520px) and (orientation:landscape){.touch #crew{top:calc(62px + var(--st));left:calc(140px + var(--sl))}.sensors.touch #crew{left:calc(270px + var(--sl))}.touch #sig{bottom:calc(8px + var(--sb))}}
 .inroom #r-mode,.guest #o-track,.guest .duo .r-set{display:none}
 /* pause and result */
 .sheet{position:fixed;inset:0;display:grid;justify-items:end;background:rgba(8,9,10,.34)}
@@ -92,7 +93,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #res,#pause{background:rgba(8,9,10,.10)}#pause{cursor:grab;touch-action:none}#pause:active{cursor:grabbing}#pause>div{cursor:auto}.sheet h2{font-size:38px;font-weight:300}.acts{display:flex;gap:28px;align-items:center;margin-top:auto;flex-wrap:wrap}
 #pause .acts{margin-top:0}#pause>div{justify-content:center}
 #res ol{list-style:none}#res li{display:grid;grid-template-columns:28px 1fr auto;padding:9px 0;border-top:1px solid var(--line);color:var(--dim)}#res li:last-child{border-bottom:1px solid var(--line)}#res li.me{color:var(--ink);font-weight:500}#res li .n{align-self:center;font-weight:inherit}
-#res .sum{display:flex;gap:40px;flex-wrap:wrap}#res .sum div{font-size:14px;color:var(--dim)}#res .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin-top:6px}
+#res .sum{display:flex;gap:20px 40px;flex-wrap:wrap}#res .sum div{font-size:14px;color:var(--dim)}#res .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin-top:6px}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;background:var(--ground);z-index:5;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load h1{font-size:24px;font-weight:400}#load div{width:min(260px,70vw);height:1px;background:var(--line)}#load i{display:block;height:1px;width:0;background:var(--ink);transition:width .2s}#load span{font-size:14px;color:var(--dim)}
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
@@ -100,7 +101,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(max-width:560px){#garage header{padding-top:calc(16px + var(--st))}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-panel .main{grid-column:1/-1}#g-fin{grid-column:1/-1}#g-fin>.lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-height:800px){#menu{gap:18px}#o-track button{min-height:60px}.duo .pick button{min-height:38px}.keys{line-height:1.4}}
 @media(max-width:760px),(max-height:520px){#place #rank{font-size:34px}#place{gap:16px;left:calc(18px + var(--sl))}#gaps{top:calc(62px + var(--st));left:calc(18px + var(--sl));font-size:13px}#clock .n{font-size:21px}#map{width:92px;height:92px;right:calc(14px + var(--sr))}#big{font-size:92px}#say{font-size:16px}.touch #speed{left:calc(18px + var(--sl))}#tools{right:calc(8px + var(--sr))}}
-@media(max-width:700px) and (orientation:portrait){#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
+@media(max-width:700px) and (orientation:portrait){.team #place{flex-direction:column;gap:4px;top:calc(14px + var(--st))}#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
 @media(max-height:520px) and (orientation:landscape){#garage header p,#g-stats,#g-spec{display:none}#g-panel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;padding-bottom:calc(14px + var(--sb))}#g-panel .main{grid-column:auto}#o-bike button{font-size:19px;min-height:40px}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
 @media(max-width:560px) and (max-height:720px){#g-spec,#bars+p{display:none}#g-panel{row-gap:6px}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}}
 @media(orientation:portrait) and (max-width:1000px){#shop{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
@@ -136,12 +137,12 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <h1>選賽道</h1>
   <div id="o-track" role="group" aria-label="賽道"></div>
   <div class="duo"><div class="row" id="r-mode"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
-  <div class="row r-set"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
+  <div class="row r-set" id="r-level"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
   <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
   <div class="row r-set" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
   <div class="row r-set"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
-  <div class="duo row"><span class="lab">訓練台</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
+  <div class="duo row"><span class="lab">感測器</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
   <div class="duo row"><span class="lab">多人</span><button type="button" class="text" id="b-room">和朋友一起騎</button></div>
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
@@ -154,9 +155,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="place"><div><span class="n" id="rank">6</span><span class="n" id="of">/6</span></div><div><span class="n" id="lap">1/2</span> 圈</div></div>
   <div id="gaps"><span id="g-up"></span><span id="g-dn"></span></div>
   <ol id="crew" hidden></ol>
-  <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span></div>
+  <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span><span id="road"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
-  <div id="speed"><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
+  <div id="speed"><div id="meter" hidden><div><b class="n" id="mw">–</b><em>W</em></div><div><b class="n" id="mr">–</b><em>轉</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
@@ -168,13 +169,16 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" id="tb">煞車</button><button type="button" id="ts">衝刺</button>
 </div>
 
-<div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">訓練台</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
+<div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
-<dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台</h2>
-  <div><p id="t-state" role="status"></p><p id="t-err" class="lab" role="alert" hidden></p></div>
-  <div class="live" id="t-live" hidden><div><b class="n" id="t-w">0</b> W</div><div><b class="n" id="t-rpm">–</b> 轉／分</div></div>
-  <div class="acts"><button type="button" class="main" id="t-go">連接訓練台</button><button type="button" class="text" id="t-all">找不到？列出所有裝置</button><button type="button" class="text" id="t-off" hidden>中斷連線</button></div>
-  <label class="set"><span>體重<small>影響爬坡速度</small></span><span><input id="t-kg" type="number" inputmode="numeric" min="30" max="180"> kg</span></label>
+<dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台和感測器</h2>
+  <p id="t-state" class="lab" role="status"></p>
+  <div class="live" id="t-live" hidden><div><b class="n" id="t-w">–</b> W<small id="t-wf"></small></div><div><b class="n" id="t-rpm">–</b> 轉／分<small id="t-rf"></small></div></div>
+  <div id="t-slots"></div>
+  <label class="set" id="t-allrow"><span>列出附近所有藍牙裝置<small>找不到自己的裝置時再打開</small></span><input id="t-all" type="checkbox"></label>
+  <div class="set" id="t-fw" hidden><span>功率用哪一個</span><div class="pick" id="t-watts" role="group" aria-label="功率來源"></div></div>
+  <div class="set" id="t-fr" hidden><span>踏頻用哪一個</span><div class="pick" id="t-cad" role="group" aria-label="踏頻來源"></div></div>
+  <label class="set"><span>體重<small>影響爬坡速度和每公斤瓦數，只留在這台裝置</small></span><span><input id="t-kg" type="number" inputmode="numeric" min="30" max="180"> kg</span></label>
   <label class="set"><span>能維持一小時的功率<small>對手的強度照這個調整</small></span><span><input id="t-ftp" type="number" inputmode="numeric" min="50" max="500"> W</span></label>
   <label class="set"><span>坡度改變阻力<small id="t-how"></small></span><input id="t-slope" type="checkbox"></label>
   <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
@@ -183,17 +187,19 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <dialog id="room" aria-labelledby="m-title"><h2 id="m-title">和朋友一起騎</h2>
   <p id="m-state" class="lab" role="status"></p><p id="m-err" role="alert" hidden></p>
   <div id="m-out"><label class="set"><span>你的名字<small>最多八個字</small></span><input id="m-name" maxlength="8" autocomplete="off"></label>
-   <div class="set"><span>開新房間<small>開好後把連結傳給朋友，最多六個人</small></span><button type="button" class="main" id="m-open">開房間</button></div>
+   <div class="set"><span>開手遊版房間<small>用觸控、鍵盤或手把騎，有體力和衝刺</small></span><button type="button" class="main" id="m-play" aria-label="開手遊版房間">開房間</button></div>
+   <div class="set"><span>開訓練台版房間<small>用真的踩踏功率騎，每個人都要連訓練台或功率計</small></span><button type="button" class="main" id="m-real" aria-label="開訓練台版房間">開房間</button></div>
    <div class="set"><span>加入房間<small>輸入朋友給的房號</small></span><span><input id="m-code" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="房號"> <button type="button" class="text" id="m-join">加入</button></span></div></div>
-  <div id="m-in" hidden><p class="lab">房號</p><p id="m-no"></p><button type="button" class="text" id="m-copy">複製邀請連結</button></div>
+  <div id="m-in" hidden><p class="lab" id="m-kind"></p><p id="m-no"></p><button type="button" class="text" id="m-copy">複製邀請連結</button></div>
   <div class="set" id="m-how" hidden><span>玩法<small id="m-hint"></small></span><div class="pick" id="m-ride" role="group" aria-label="多人玩法"></div></div>
-  <label class="set" id="m-watt" hidden><span>讓同房的人看到我的功率<small>關掉後，他們只看得到車速</small></span><input id="m-share" type="checkbox"></label>
+  <div class="set" id="m-need" hidden><span id="m-needt"></span><button type="button" class="text" id="m-gear">感測器</button></div>
+  <div class="set" id="m-watt" hidden><span>給同房的人看<small>兩種不會一起送出，因為合起來能算出體重</small></span><div class="pick" id="m-share" role="group" aria-label="給同房的人看的功率"></div></div>
   <ol id="m-list"></ol><p id="m-set" class="lab"></p>
   <div class="acts" id="m-acts" hidden><button type="button" class="main" id="m-hop" hidden>加入這場團騎</button><button type="button" class="main" id="m-go">開始</button><button type="button" class="text" id="m-edit">改賽道</button><button type="button" class="text" id="m-leave">離開房間</button></div>
-  <p class="lab">同房的人看得到你的名字、車款、位置和車速，用訓練台時還有功率。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。</p>
+  <p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。</p>
   <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12291910"></script>
+<script type="module" src="./main.js?v=12292100"></script>
 </body>
 </html>

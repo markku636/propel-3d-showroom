@@ -2,8 +2,9 @@
 // Only the first handshake goes through a public PeerJS server (0.peerjs.com); the room code is part of the name under which the hub can be found there.
 // When the hub goes away, the rider who has been in the room longest becomes the new hub under the next name, and the others move over while they keep riding.
 // Everything that arrives comes from someone else's browser, so it is checked here before the game sees it.
-export const MAX=6,PROTO=2;
+export const MAX=6,PROTO=3;
 export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:5000,turn:9000,search:40000,load:45000};   // ms; the tests shorten these
+// kind 'play': everyone on keys, touch or a game controller. kind 'watt': only riders with a real power source ride. It is chosen when the room is opened and stays
 const PRE='ride3-',ABC='23456789abcdefghjkmnpqrstuvwxyz',NAMES=4;   // names a room can move through: code, code-1, code-2, code-3
 // Addresses are found with these two; there is no relay server, so some pairs of networks cannot reach each other
 const NET={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
@@ -12,16 +13,16 @@ const now=()=>performance.now(),wait=ms=>new Promise(r=>setTimeout(r,ms)),num=(x
 // ---- checking what others send
 export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`]/gu,'').trim()].slice(0,8).join('').trim()||'車友';
 export const cleanCode=s=>{const t=String(s??'').trim(),m=/[?&]room=([^&#]+)/.exec(t);return(m?m[1]:t).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)};
-export const cleanSet=o=>({track:['mountain','coast','city'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race'});
+export const cleanSet=o=>({track:['mountain','coast','city'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race',kind:o?.kind==='watt'?'watt':'play'});
 export const cleanLook=s=>typeof s==='string'&&/^[\w:.-]{1,32}$/.test(s)?s:'';   // bike and finish as one short code; the game decides what an unknown one looks like
-const cleanKey=s=>typeof s==='string'&&/^[0-9a-f]{0,16}$/.test(s)?s:'',cleanOne=p=>({id:int(p?.id,0,1e6),name:cleanName(p?.name),watt:!!p?.watt,look:cleanLook(p?.look),busy:!!p?.busy,host:!!p?.host,away:!!p?.away,k:cleanKey(p?.k)});
+const cleanKey=s=>typeof s==='string'&&/^[0-9a-f]{0,16}$/.test(s)?s:'',cleanOne=p=>({id:int(p?.id,0,1e6),name:cleanName(p?.name),watt:!!p?.watt,look:cleanLook(p?.look),busy:!!p?.busy,host:!!p?.host,away:!!p?.away,seat:!!p?.seat,k:cleanKey(p?.k)});
 const cleanList=a=>(Array.isArray(a)?a:[]).slice(0,MAX).map(cleanOne);
 const cleanSeat=p=>{const{id,name,watt,look,k}=cleanOne(p);return{id,name,watt,look,k}};
-// one rider at one moment: race clock, distance, side, speed, angle to the road, lean, bars, pedalling and sprinting, cadence, watts
-const LIM=[[0,1e5],[-1e3,1e5],[-12,12],[0,30],[-3.2,3.2],[-1.3,1.3],[-1,1],[0,3],[0,250],[0,2500]];
+// one rider at one moment: race clock, distance, side, speed, angle to the road, lean, bars, pedalling and sprinting, cadence, watts, watts per kilo (a rider sends one of the last two, or neither)
+const LIM=[[0,1e5],[-1e3,1e5],[-12,12],[0,30],[-3.2,3.2],[-1.3,1.3],[-1,1],[0,3],[0,250],[0,2500],[0,30]];
 export const cleanState=a=>Array.isArray(a)&&a.length===LIM.length&&a.every(Number.isFinite)?a.map((v,i)=>Math.min(LIM[i][1],Math.max(LIM[i][0],v))):null;
 // what a rider did on the way, for the prizes at the end
-const cleanTally=a=>Array.from({length:7},(_,i)=>num(a?.[i],0,1e5));
+const cleanTally=a=>Array.from({length:9},(_,i)=>num(a?.[i],0,1e5));
 // a message about a rider in race n; null when it is not one that the game knows
 export function clean(m,id=int(m?.id,0,1e6)){const n=int(m?.n,0,1e6);switch(m?.t){
  case's':{const a=cleanState(m.a);return a&&{t:'s',n,id,a}}
@@ -38,8 +39,8 @@ const WHY={'peer-unavailable':'找不到這個房間。請確認房號，或請�
 export class Room{
  // on: {change(), load(race, late), go(n, seconds since the start), state(n,id,values), fin(n,id,time,tally), shout(n,id,which), sprint(n,id,point,time), out(n,id), away(n,id), in(n,id,who), news(text), closed(text)}
  constructor(on){this.on=on;this.run=0;this.reset()}
- reset(){this.run++;clearInterval(this.beat);clearTimeout(this.late);for(const t of this.holds?.values()??[])clearTimeout(t);Object.assign(this,{state:'off',host:false,code:'',gen:0,id:-1,players:[],set:null,peer:null,hub:null,links:new Map(),holds:new Map(),error:'',rtt:0,opening:0});this.forget()}
- forget(n=0,race=null){Object.assign(this,{n,race,began:0,ready:null,last:new Map(),log:[],own:[]})}
+ reset(){this.run++;clearInterval(this.beat);clearTimeout(this.late);for(const t of this.holds?.values()??[])clearTimeout(t);Object.assign(this,{state:'off',was:0,host:false,code:'',gen:0,id:-1,players:[],set:null,peer:null,hub:null,links:new Map(),holds:new Map(),error:'',rtt:0,opening:0});this.forget()}
+ forget(n=0,race=null){Object.assign(this,{n,race,riding:false,began:0,ready:null,last:new Map(),log:[],own:[]})}
  get in(){return this.state==='on'||this.state==='lost'}
  get me(){return this.players.find(p=>p.id===this.id)}
  get clock(){return this.began?(now()-this.began)/1000:-1}          // seconds since the countdown began
@@ -64,9 +65,9 @@ export class Room{
  // tries the hub under one name: 'in', 'gone' (nobody has that name), 'silent' (no way through) or 'no' (turned away)
  knock(p,g,limit){const run=this.run,to=this.name(g);return new Promise(ok=>{let c,done=false;const end=r=>{if(done)return;done=true;clearTimeout(t);p.off('error',err);if(r!=='in')c?.close();ok(r)},err=e=>{if(e.type==='peer-unavailable'&&String(e.message).endsWith(to))end('gone')},t=setTimeout(()=>end('silent'),limit);p.on('error',err);
   try{c=p.connect(to,{reliable:true,serialization:'json'})}catch{}if(!c)return end('silent');c.seen=now();
-  c.on('open',()=>{this.quick(c,m=>this.hub===c&&this.told(m));c.send({t:'hello',v:PROTO,name:this.mine.name,watt:!!this.mine.watt,look:this.mine.look||'',key:this.mine.key||'',n:this.race?this.n:this.was||0,live:!!this.race})});
+  c.on('open',()=>{this.quick(c,m=>this.hub===c&&this.told(m));c.send({t:'hello',v:PROTO,name:this.mine.name,watt:!!this.mine.watt,look:this.mine.look||'',key:this.mine.key||'',n:this.riding?this.n:this.was||0,live:this.riding})});
   c.on('data',m=>{if(run!==this.run||!m||typeof m!=='object')return;c.seen=now();if(this.hub===c)return this.told(m);if(done)return;
-   if(m.t==='hi'){if(this.host){for(const l of this.links.values()){l.pid=null;l.close()}this.links.clear();this.host=false}if(this.peer!==p)this.peer?.destroy();this.peer=p;this.hub=c;this.gen=g;this.id=int(m.id,0,1e6);this.state='on';this.error='';this.pulse();for(const o of this.own)c.send(o);this.on.change();end('in')}
+   if(m.t==='hi'){if(this.host){for(const l of this.links.values()){l.pid=null;l.close()}this.links.clear();this.host=false}if(this.peer!==p)this.peer?.destroy();this.peer=p;this.hub=c;this.gen=g;this.id=int(m.id,0,1e6);this.state='on';this.error='';this.was=0;this.pulse();for(const o of this.own)c.send(o);this.on.change();end('in')}
    else if(m.t==='no'){end('no');this.fail(String(m.text).replace(/[<>&]/g,'').slice(0,60))}});
   const shut=()=>{if(this.hub===c){this.hub=null;this.adrift()}else end('silent')};c.on('close',shut);c.on('error',shut)})}
  // a second lane for positions: a late one is worthless, so it is never sent twice and never holds up the next
@@ -90,12 +91,16 @@ export class Room{
  guest(c){c.seen=c.fill=now();c.left=120;c.pid=null;const drop=()=>this.lost(c),hear=m=>{if(!this.host)return;const t=now();c.left=Math.min(120,c.left+(t-c.fill)*.06);c.fill=t;if(c.left<1)return;c.left--;c.seen=t;if(m&&typeof m==='object')this.hear(c,m)};   // at most 60 messages a second from one rider
   c.on('open',()=>this.quick(c,m=>c.pid!=null&&hear(m)));c.on('data',hear);c.on('close',drop);c.on('error',drop);setTimeout(()=>{if(c.pid==null)c.close()},TIME.dial*2)}
  async hello(c,m){const run=this.run,no=text=>{c.send({t:'no',text});setTimeout(()=>c.close(),400)};if(m.v!==PROTO)return no('版本不同，請大家都重新整理頁面。');const k=await mark(typeof m.key==='string'?m.key:'');if(run!==this.run||!this.host||!c.open)return;
-  const seat=k&&this.race?.field.find(o=>o.k===k),same=!!seat&&m.n===this.n&&(!!m.live||!this.log.some(o=>o.t==='fin'&&o.id===seat.id));let p=k&&this.players.find(o=>o.k===k);if(p?.host)return no('這個房間已經在你的另一個分頁開著。');
+  const seat=k&&this.race?.field.find(o=>o.k===k),same=!!seat&&m.n===this.n&&(!!m.live||!this.over(seat.id)&&this.may(m));let p=k&&this.players.find(o=>o.k===k);if(p?.host)return no('這個房間已經在你的另一個分頁開著。');
   if(p){const o=this.links.get(p.id);if(o){o.pid=null;o.close()}}else{if(this.players.length>=MAX)return no('房間滿了，最多六個人。');
    const name=seat?.name??this.unique(cleanName(m.name));p={id:seat?.id??this.fresh(),name,watt:false,look:'',busy:false,host:false,away:false,k};this.players.push(p)}
   this.free(p.id);p.away=false;p.watt=!!m.watt;p.look=cleanLook(m.look);c.pid=p.id;this.links.set(p.id,c);c.send({t:'hi',id:p.id});const riding=p.busy;p.busy=same;this.share();
-  if(!same){if(riding)this.cast({t:'out',n:this.n,id:p.id});return}
+  if(!same){if(riding)this.cast({t:'out',n:this.n,id:p.id});if(this.race)c.send({t:'load',watch:true,race:this.race,late:this.sofar()});return}
   if(m.live){this.cast({t:'in',n:this.n,id:p.id,who:cleanSeat(seat)},p.id);c.send({t:'log',n:this.n,log:this.log})}else this.enter(p.id)}
+ // a trainer room takes only riders with real power
+ may(p){return this.set.kind!=='watt'||!!p.watt}
+ over(id){return this.log.some(o=>o.t==='fin'&&o.id===id)}
+ sofar(){return{clock:this.clock,log:this.log,states:[...this.last]}}
  unique(name){let q=name;for(let i=2;this.players.some(p=>p.name===q);i++)q=[...name].slice(0,7).join('')+i;return q}
  fresh(){return Math.max(-1,...this.players.map(p=>p.id),...(this.race?.field??[]).map(p=>p.id))+1}
  lost(c,gone){const id=c.pid;if(id==null||this.links.get(id)!==c)return;c.pid=null;this.links.delete(id);c.close();this.part(id,gone)}
@@ -105,26 +110,26 @@ export class Room{
  free(id){clearTimeout(this.holds.get(id));this.holds.delete(id)}
  tell(m,but){const f=m.t==='s';for(const[id,c]of this.links)if(id!==but&&c.open)f?this.dart(c,m):c.send(m)}
  cast(m,but){this.tell(m,but);this.apply(m)}
- share(){this.tell({t:'room',players:this.players,set:this.set,open:this.roomy?this.n:0});this.on.change()}
+ share(){const on=this.race&&this.began>0&&this.players.some(p=>p.busy);for(const p of this.players)p.seat=!!on&&!p.busy&&this.race.field.some(q=>q.id===p.id)&&!this.over(p.id);this.tell({t:'room',players:this.players,set:this.set,open:this.roomy?this.n:0});this.on.change()}
  hear(c,m){if(c.pid==null){if(m.t==='hello'&&!c.asked){c.asked=true;this.hello(c,m)}return}const id=c.pid,p=this.players.find(o=>o.id===id);if(!p)return;
   switch(m.t){case'ping':c.send({t:'pong',at:num(m.at,0,1e12)});break;case'bye':this.lost(c,!m.soft);break;case'me':p.watt=!!m.watt;p.look=cleanLook(m.look);this.share();break;
    case'ready':if(m.n===this.n){this.ready?.add(id);this.check()}break;case'enter':if(m.n===this.n&&!p.busy)this.enter(id);break;
    case'back':if(p.busy&&m.n===this.n){p.busy=false;this.cast({t:'out',n:this.n,id});this.ready?.delete(id);this.share();this.check()}break;
    case'shout':if(now()-(c.shout||-1e9)<500)break;c.shout=now();   // falls through
    case's':case'fin':case'sprint':{const o=clean(m,id);if(o&&o.n===this.n&&this.race?.field.some(q=>q.id===id))this.cast(o,id)}}}
- // everyone in the room rides
- begin(){const f=this.players.filter(p=>!p.away);if(!this.host||f.length<2||this.ready)return;for(const p of this.players)p.busy=!p.away;const race={n:this.n+1,seed:Math.random()*1e6|0,set:{...this.set},field:f.map(cleanSeat)};this.tell({t:'load',race});this.forget(race.n,race);this.ready=new Set();this.share();clearTimeout(this.late);this.late=setTimeout(()=>this.check(true),TIME.load);this.on.load(race,null)}
+ // everyone in the room rides; in a trainer room, everyone with real power. The others keep a record of the race, in case one of them has to take over as hub
+ begin(){const f=this.players.filter(p=>!p.away&&this.may(p));if(!this.host||f.length<2||this.ready)return;for(const p of this.players)p.busy=f.includes(p);const race={n:this.n+1,seed:Math.random()*1e6|0,set:{...this.set},field:f.map(cleanSeat)};this.tell({t:'load',race});this.forget(race.n,race);this.ready=new Set();this.share();clearTimeout(this.late);this.late=setTimeout(()=>this.check(true),TIME.load);if(this.me.busy){this.riding=true;this.on.load(race,null)}}
  check(force){if(!this.host||!this.ready||!this.race)return;const here=this.race.field.filter(q=>this.players.some(p=>p.id===q.id&&p.busy&&!p.away));if(!force&&!here.every(q=>this.ready.has(q.id)))return;clearTimeout(this.late);this.ready=null;this.tell({t:'go',n:this.n});this.go(0)}
  go(late){this.began=now()-late*1000;this.on.go(this.n,late);if(this.host)this.share()}
  // into a race that is under way: back to the own place, or, on a group ride, as a new rider at the back
- enter(id){const p=this.players.find(o=>o.id===id),R=this.race;if(!p||!R||this.log.some(o=>o.t==='fin'&&o.id===id))return;let seat=R.field.find(o=>o.id===id);if(!seat){if(!this.roomy)return;seat=cleanSeat(p);R.field.push(seat)}p.busy=true;this.cast({t:'in',n:this.n,id,who:seat},id);const late={clock:this.clock,log:this.log,states:[...this.last]};id===this.id?this.on.load(R,{clock:this.clock}):this.links.get(id)?.send({t:'load',race:R,late});this.share()}
+ enter(id){const p=this.players.find(o=>o.id===id),R=this.race;if(!p||!R||this.over(id)||!this.may(p))return;let seat=R.field.find(o=>o.id===id);if(!seat){if(!this.roomy)return;seat=cleanSeat(p);R.field.push(seat)}p.busy=true;this.cast({t:'in',n:this.n,id,who:seat},id);const late=this.sofar();if(id===this.id){this.riding=true;this.on.load(R,{clock:this.clock})}else this.links.get(id)?.send({t:'load',race:R,late});this.share()}
  get roomy(){if(!this.host)return this.opening>0;return!!this.race&&this.began>0&&this.race.set.ride==='group'&&this.race.field.length<MAX&&this.players.some(p=>p.busy)}
 
  // ---- guest
  told(m){if(m.t==='pong'){const r=now()-num(m.at,0,1e12);if(r>=0&&r<4000)this.rtt=this.rtt?Math.min(r,this.rtt*1.1):r}
   else if(m.t==='room'){const was=this.players.find(p=>p.host)?.id;this.players=cleanList(m.players);this.set=cleanSet(m.set);this.opening=int(m.open,0,1e6);const h=this.players.find(p=>p.host);if(was!==undefined&&h&&h.id!==was)this.on.news(`${h.name} 接手當房主`);this.on.change()}
-  else if(m.t==='load'){const r=m.race,field=(Array.isArray(r?.field)?r.field:[]).slice(0,MAX).map(cleanSeat);if(!field.some(p=>p.id===this.id))return;const race={n:int(r.n,1,1e6),seed:int(r.seed,0,1e6),set:cleanSet(r.set),field},l=m.late;this.forget(race.n,race);
-   if(l){const clock=num(l.clock,-1,1e5);if(clock>=0)this.began=now()-clock*1000-this.rtt/2;for(const e of(Array.isArray(l.states)?l.states:[]).slice(0,MAX)){const a=cleanState(e?.[1]);if(a)this.last.set(int(e[0],0,1e6),a)}this.relog(l.log,true);this.on.load(race,{clock:this.clock})}else this.on.load(race,null)}
+  else if(m.t==='load'){const r=m.race,field=(Array.isArray(r?.field)?r.field:[]).slice(0,MAX).map(cleanSeat);const ride=!m.watch&&field.some(p=>p.id===this.id),race={n:int(r.n,1,1e6),seed:int(r.seed,0,1e6),set:cleanSet(r.set),field},l=m.late;if(m.watch&&this.riding&&race.n===this.n)return;this.forget(race.n,race);this.riding=ride;
+   if(l){const clock=num(l.clock,-1,1e5);if(clock>=0)this.began=now()-clock*1000-this.rtt/2;for(const e of(Array.isArray(l.states)?l.states:[]).slice(0,MAX)){const a=cleanState(e?.[1]);if(a)this.last.set(int(e[0],0,1e6),a)}this.relog(l.log,true);if(ride)this.on.load(race,{clock:this.clock})}else if(ride)this.on.load(race,null)}
   else if(m.t==='go'&&m.n===this.n&&!this.began)this.go(this.rtt/2000);
   else if(m.t==='log'&&m.n===this.n)this.relog(m.log);
   else if(m.t==='end'){const c=this.hub;this.hub=null;c.close();this.adrift(true,!m.soft)}
@@ -141,7 +146,7 @@ export class Room{
   if(o.t==='fin')this.on.fin(n,id,o.time,o.tally);else if(o.t==='sprint'||o.t==='shout')this.on[o.t](n,id,o.k,o.time);else this.on[o.t]?.(n,id)}
  pulse(){let t0=now();const beat=()=>{const t=now(),slept=t-t0>TIME.beat+3000;const long=t-t0>TIME.silent;t0=t;if(this.host){for(const c of[...this.links.values()])slept?c.seen=t:t-c.seen>TIME.silent&&this.lost(c);if(long)this.regain()}
    else if(this.hub){const c=this.hub;if(slept)c.seen=t;else if(t-c.seen>TIME.silent){this.hub=null;c.close();this.adrift();return}if(c.open)c.send({t:'ping',at:t})}};clearInterval(this.beat);this.beat=setInterval(beat,TIME.beat);beat()}
- change(set){if(!this.host||!this.in)return;const s=cleanSet(set);if(JSON.stringify(s)!==JSON.stringify(this.set)){this.set=s;this.share()}}
+ change(set){if(!this.host||!this.in)return;const s=cleanSet({...set,kind:this.set.kind});if(JSON.stringify(s)!==JSON.stringify(this.set)){this.set=s;this.share()}}
  up(m){if(this.host)return;if(this.hub?.open)this.hub.send(m)}
  // on a trainer or not, and which bike
  tellMe(o){if(!this.mine)return;Object.assign(this.mine,o);const p=this.me,{watt,look}=this.mine;if(!p||p.watt===!!watt&&p.look===cleanLook(look))return;p.watt=!!watt;p.look=cleanLook(look);this.host?this.share():this.up({t:'me',watt:!!watt,look})}
@@ -149,7 +154,7 @@ export class Room{
  send(n,a){if(n!==this.n)return;const o={t:'s',n,id:this.id,a};this.last.set(this.id,a);if(this.host)this.tell(o);else if(this.hub)this.dart(this.hub,o)}
  // things that must not get lost: kept, and told again after a change of hub
  say(t,n,o){if(n!==this.n)return;const m={t,n,id:this.id,...o};if(t!=='shout'){this.own.push(m);this.log.push(clean(m))}this.host?this.tell(m):this.up(m)}
- hop(){this.host?this.enter(this.id):this.up({t:'enter',n:this.opening})}
+ hop(){this.host?this.enter(this.id):this.up({t:'enter',n:this.opening||this.n})}
  // off the bike and back to the room
- back(n){if(!this.in)return;if(this.host){const p=this.me;if(p.busy&&n===this.n){p.busy=false;this.tell({t:'out',n,id:this.id});this.ready?.delete(this.id);this.share();this.check()}}else this.up({t:'back',n})}
+ back(n){this.riding=false;if(!this.in)return;if(this.host){const p=this.me;if(p.busy&&n===this.n){p.busy=false;this.tell({t:'out',n,id:this.id});this.ready?.delete(this.id);this.share();this.check()}}else this.up({t:'back',n})}
 }

@@ -9,7 +9,7 @@ const until=async(f,what,ms=2500)=>{const t=Date.now();while(!f()){if(Date.now()
 // a player who does what the game does: gets the road ready, then rides
 function player(name){const log=[],r=new Room({change(){},load(D,late){log.push(['load',D.n,D.field.map(p=>p.name),!!late]);setTimeout(()=>r.loaded(D.n),10)},go:(n,s)=>log.push(['go',n,s]),state:(n,id,a)=>log.push(['state',id,a[1]]),fin:(n,id,t)=>log.push(['fin',id,t]),shout:(n,id,k)=>log.push(['shout',id,k]),sprint:(n,id,k)=>log.push(['sprint',id,k]),out:(n,id)=>log.push(['out',id]),away:(n,id)=>log.push(['away',id]),in:(n,id)=>log.push(['in',id]),news(){},closed:t=>log.push(['closed',t])});
  r.got=(t,...a)=>log.filter(e=>e[0]===t&&a.every((v,i)=>e[i+1]===v)).length;r.log_=log;r.who={name,watt:false,key:name+'-secret'};return r}
-const state=(at,prog,v=10)=>[at,prog,0,v,0,0,0,1,80,0];
+const state=(at,prog,v=10)=>[at,prog,0,v,0,0,0,1,80,0,0];
 async function room(n,set={}){const P=Array.from({length:n},(_,i)=>player('車友'+i));await P[0].open(P[0].who,{track:'coast',laps:2,...set});for(const p of P.slice(1)){await p.join(P[0].code,p.who);assert.equal(p.state,'on')}await until(()=>P.every(p=>p.players.length===n),'everyone listed');return P}
 const ride=async P=>{P[0].begin();await until(()=>P.every(p=>p.got('go')),'countdown')};
 const shut=P=>P.forEach(p=>p.leave());
@@ -17,8 +17,8 @@ const freeze=(p,on)=>{p.peer.frozen=on;p.realBeat=p.beat;if(on)clearInterval(p.b
 
 test('input from others is cut down to what the game knows',()=>{
  assert.equal(cleanName('<img src=x onerror=1>'),'img src=');assert.equal(cleanName(' \u202e\u0000 '),'車友');assert.equal(cleanName('🚴🚴🚴🚴🚴🚴🚴🚴🚴'),'🚴'.repeat(8));assert.equal(cleanName({}),'[object');
- assert.equal(cleanCode('https://x.y/game/?room=AbC234&z=1'),'abc234');assert.deepEqual(cleanSet({track:'__proto__',laps:99}),{track:'mountain',dir:'a',light:'day',level:'mid',laps:2,ride:'race'});
- assert.equal(cleanState([1,2,3]),null);assert.equal(cleanState([NaN,0,0,0,0,0,0,0,0,0]),null);assert.equal(cleanState([1,1e9,99,99,0,0,0,0,0,9999])[3],30);
+ assert.equal(cleanCode('https://x.y/game/?room=AbC234&z=1'),'abc234');assert.deepEqual(cleanSet({track:'__proto__',laps:99}),{track:'mountain',dir:'a',light:'day',level:'mid',laps:2,ride:'race',kind:'play'});
+ assert.equal(cleanState([1,2,3]),null);assert.equal(cleanState([NaN,0,0,0,0,0,0,0,0,0,0]),null);assert.equal(cleanState([1,1e9,99,99,0,0,0,0,0,9999,99])[3],30);
  assert.equal(clean({t:'load'}),null);assert.equal(clean(null),null);assert.equal(clean({t:'fin',n:1,id:2,time:'x',tally:'x'}).time,1);assert.equal(clean({t:'s',n:1,a:state(1,1),id:9},3).id,3)});
 
 test('five riders: list, countdown, positions, shouts, finish',async()=>{const P=await room(5);await ride(P);
@@ -51,3 +51,9 @@ test('the hub falls silent and wakes up later: one room, not two',async()=>{cons
 test('the hub leaves while the road is being built',async()=>{const P=await room(3);const slow=P[2].loaded;P[2].loaded=()=>{};P[0].begin();await until(()=>P[1].got('load')&&P[2].got('load'),'load');P[0].leave();await until(()=>P[1].got('go')&&P[2].got('go'),'still starts',4000);shut(P)});
 
 test('blocked network and no server give a clear answer',async()=>{const P=await room(1),q=player('q');const p=q.join(P[0].code,q.who);await until(()=>q.peer,'dialled');net.blocked.add(q.peer);await p;assert.match(q.error,/擋住/);const F=globalThis.Peer;globalThis.Peer=class extends F{constructor(i){super(i);this.destroy();setTimeout(()=>this.emit('error',{type:'network'}),5)}};await q.open(q.who,{});assert.match(q.error,/配對服務/);globalThis.Peer=F;shut([...P,q])});
+
+test('a trainer room: only real power rides, the rest wait and can take over as host',async()=>{const P=await room(4,{kind:'watt',ride:'group'});P[2].tellMe({watt:true});P[3].tellMe({watt:true});await until(()=>P[0].players.filter(p=>p.watt).length===2,'watts known');P[0].begin();await until(()=>P[2].got('go')&&P[3].got('go'),'go');assert.equal(P[0].got('load'),0);assert.equal(P[1].got('load'),0);assert.deepEqual(P[1].race.field.map(p=>p.id),[P[2].id,P[3].id]);
+ P[1].hop();await wait(60);assert.equal(P[1].got('load'),0);const code=P[0].code;P[0].leave();await until(()=>P[1].host&&P[2].state==='on'&&P[3].state==='on','a rider-less host',4000);P[2].send(1,state(1,20));await until(()=>P[3].got('state',P[2].id),'positions still flow');assert.equal(P[3].got('out',P[2].id),0);assert.equal(P[1].set.kind,'watt');
+ P[1].tellMe({watt:true});P[1].hop();await until(()=>P[1].got('load')&&P[2].got('in',P[1].id),'in with a trainer');P[1].change({...P[1].set,kind:'play'});assert.equal(P[1].set.kind,'watt');shut(P)});
+test('a trainer rider who reloads loses the link: the place waits until it is back',async()=>{const P=await room(3,{kind:'watt',ride:'race'});for(const p of P)p.tellMe({watt:true});await until(()=>P[0].players.every(p=>p.watt),'watts');await ride(P);const id=P[2].id;P[2].leave(true);const q=player('車友2');await q.join(P[0].code,q.who,1);await until(()=>q.me?.seat,'seat kept');assert.equal(q.got('load'),0);assert.equal(q.id,id);q.tellMe({watt:true});await until(()=>P[0].players.find(p=>p.id===id).watt,'watt');q.hop();await until(()=>q.got('load')&&P[1].got('in',id),'back');shut([...P,q])});
+test('someone who went back to the room is not put on the bike again when the host changes',async()=>{const P=await room(3);await ride(P);P[2].back(1);await until(()=>P[1].got('out',P[2].id),'out');P[0].leave();await until(()=>(P[1].host&&P[2].state==='on'),'moved',4000);await wait(80);assert.equal(P[1].got('in',P[2].id),0);assert.equal(P[1].players.find(p=>p.id===P[2].id).busy,false);assert.equal(P[2].got('load'),1);shut(P)});
