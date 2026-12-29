@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>layout check</title><style>body{margin:8px;background:#555;display:flex;gap:10px;flex-wrap:wrap}iframe{border:0;background:#789}</style><script type=module>
+const Q=new URLSearchParams(location.search),html=(await(await fetch('../game/index.html')).text()).replace(/<script type="(module|importmap)"[^>]*>.*?<\/script>/gs,'');
+for(const spec of(Q.get('f')||'390x844-menu-off').split(',')){const[sz,view,st]=spec.split('-'),[w,h]=sz.split('x'),f=document.createElement('iframe');f.width=w;f.height=h;const base=new URL('../game/',location.href).href;
+f.srcdoc=html.replace('<head>',`<head><base href="${base}">`)+`<script type=module>
+import {Tilt} from '${base}tilt.js';document.documentElement.classList.add('touch');const $=i=>document.getElementById(i),seg=(i,a,on=0)=>$(i).innerHTML=a.map((t,j)=>'<button type=button aria-pressed='+(j===on)+'>'+t+'</button>').join('');
+seg('o-track',['山路','海邊','夜城'].map((n,i)=>'<svg viewBox="0 0 58 46"><path d="M5 5L50 10L40 40L10 35Z"/></svg><b>'+n+'</b><small>1.'+i+' 公里</small>'));seg('o-mode',['一場比賽','三站賽','計時']);seg('o-level',['輕鬆','一般','挑戰'],1);seg('o-dir',['順著騎','反過來騎']);seg('o-light',['白天','傍晚']);seg('o-laps',['1 圈','2 圈','3 圈'],1);seg('o-tier',['低','中','高'],1);$('best').textContent='這條賽道還沒有成績。';$('load').hidden=true;
+class E extends Event{};if('${st}'!=='android')E.requestPermission=async()=>'${st}'==='denied'?'denied':'granted';Object.defineProperty(window,'DeviceOrientationEvent',{value:'${st}'==='never'?undefined:E,configurable:true});if('${st}'!=='android')Object.defineProperty(navigator,'userAgent',{value:'iPhone'});
+const t=new Tilt({get:(k,d)=>'${st}'==='ask'?{on:true}:d,set(){}},true);t.panel($('o-tilt'));t.panel($('p-tilt'),true);if(!['off','ask','never'].includes('${st}')){await t.on();if('${st}'!=='denied'&&'${st}'!=='wait'){t.hear({beta:20,gamma:3})}}
+$('${view}').hidden=false;if('${view}'==='pause')for(const id of['hud'])$(id).hidden=true;if(${Q.get('s')||0})$('${view}').scrollTop=${Q.get('s')||0};
+<\/script>`;document.body.append(f)}
+</script>
