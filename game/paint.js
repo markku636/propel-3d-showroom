@@ -1,0 +1,65 @@
+// Frame paint, taken from the showroom page: the three factory colours of the 2027 Propel Advanced SL, drawn by the shader in bike millimetres.
+export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)']};
+// The frame and fork share one shader patch. It works in bike millimetres, so the template borders sit in the same place on both sides.
+export function patch(mat,fork,U){mat.defines={...mat.defines,FORK:fork?1:0};mat.customProgramCacheKey=()=>'gpaint1'+(fork?1:0);mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMm=position;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vMm;uniform float uScheme;
+float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return n3(p)*.5+n3(p*2.1+7.)*.28+n3(p*4.3+3.)*.15+n3(p*9.1)*.07;}
+// ---- two factory colours of the 2027 Propel Advanced SL 0 RED. Zones are placed in bike millimetres, read off the side photos on Giant Taiwan's site.
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float sq(float x,float g){float w=max(fwidth(g)*1.1,.012),f=abs(fract(x)-.5)*2.;return mix(sst(.5-w,.5+w,f),.5,clamp(w*1.6-.5,0.,1.));}
+float hc(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
+// Stencil look, as in the close-ups: each angular patch stays clean inside, and paint misted along two of its sides fades out over a couple of centimetres with a visible grain.
+float flakes(vec2 q,vec3 p){float v=0.,px=max(length(fwidth(q)),.05);float grain=h3(floor(p*2.6));for(int l=0;l<2;l++){float g=l==0?47.:36.;vec2 o=q/g+float(l)*17.3,c=floor(o);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 k=c+vec2(i,j);float a=hc(k)*6.2832,e=hc(k+91.7),t=hc(k+47.1);if(e<(l==0?.08:.32))continue;
+ vec2 d=(o-k-vec2(.5)-vec2(t-.5,e-.57)*.62)*g;d=vec2(cos(a)*d.x+sin(a)*d.y,cos(a)*d.y-sin(a)*d.x);d.x+=d.y*(t-.5)*1.1;d.y+=d.x*(e-.57)*.5;vec2 h=g*vec2(.27+.15*t,.22+.16*e),r=abs(d)-h;
+ float inside=sst(px*.7,-px*.7,max(r.x,r.y)),out1=length(max(r,0.));
+ float lit=step(0.,d.y)*sst(1.5,-1.5,r.x+max(r.y,0.)*.35*(e-.3)),w=g*(.36+.2*e);
+ float mist=lit*pow(clamp(1.-out1/w,0.,1.),1.5)*(.72+.28*e);mist*=mix(1.,.62+.76*grain,sst(0.,w*.8,out1)*clamp(1.6-px*2.2,0.,1.));
+ v=mix(max(v,mist),v*.12,inside);}}return clamp(v,0.,1.);}
+void silverTeal(vec3 p,out vec3 c,out float me,out float ro){float t=1.,f=1.;
+#if !FORK
+ if(p.x<-130.){t=p.y<130.?sst(-232.,-172.,p.x):0.;f=sst(-205.,-185.,p.x);}
+ else if(p.y>468.){t=sst(82.,170.,p.x);f=sst(180.,225.,p.x);}
+ else if(p.x<62.&&p.y>95.){t=1.-sst(228.,305.,p.y);f=1.-sst(100.,150.,p.y);}
+#endif
+ float k=flakes(vec2(p.x+p.z*.62,p.y+p.z*.12),p)*f*t;
+ vec3 teal=mix(lin(vec3(.19,.75,.735)),lin(vec3(.0,.53,.57)),k),silver=lin(vec3(.715,.735,.75))*(.95+.1*h3(floor(p*1.6)));
+ c=mix(silver,teal,t);me=mix(.42,.0,t);ro=mix(.36,.42,t);}
+vec3 neon(float m){vec3 b=lin(vec3(.18,.63,.90)),v=lin(vec3(.50,.36,.76)),k=lin(vec3(.865,.37,.575));return m<.5?mix(b,v,sst(0.,1.,m*2.)):mix(v,k,sst(0.,1.,m*2.-1.));}
+void miami(vec3 p,out vec3 c){float a=0.,m=0.,s=0.;// a = how much colour covers the white, m = blue to pink, s = pale stripes on top
+ float col,w;
+#if FORK
+ a=1.-sst(236.,300.,p.y);m=sst(146.,196.,p.y);
+ w=p.x+(p.y-240.)*.42;col=floor(w/7.5);s=sq(p.y/9.5+mod(col,2.)*.5,p.y/9.5)*sst(188.,204.,p.y)*(1.-sst(252.,275.,p.y))*sst(506.,513.,w)*.55;
+#else
+ float u=p.x*.6595+p.y*.7517,b=p.y*.6595-p.x*.7517;
+ if(p.x+.296*p.y<-26.&&(p.x<-130.?p.y<388.:false)){
+  if(p.y>92.&&p.x>-385.){a=1.-sst(-262.,-196.,p.x);m=sst(-326.,-286.,p.x);w=p.y*.735-p.x*.678;s=sq(w/6.+floor((p.x*.735+p.y*.678)/21.)*.37,w/6.)*sst(-292.,-270.,p.x)*(1.-sst(-225.,-212.,p.x))*.5;}
+  else{a=1.-sst(-296.,-236.,p.x);m=sst(-376.,-336.,p.x);}
+ }else if(p.x<120.&&p.y>395.){
+  a=sst(604.,540.,p.y)*sst(428.,492.,p.y)*(1.-sst(-20.,52.,p.x));m=1.;
+  w=p.x+(p.y-506.)*.55;float up=step(506.+p.x*.02,p.y);s=sq(w/11.+up*.5,w/11.)*sst(-70.,-60.,p.x)*(1.-sst(30.,55.,p.x))*(1.-sst(5.,8.,abs(p.y-506.-p.x*.03)))*.75;
+ }else if(p.x<72.&&p.y>98.&&b>42.){
+  float o=p.x+.296*p.y;a=(1.-sst(-2.,24.,o))*(1.-sst(268.,306.,p.y+o*.8))*sst(98.,130.,p.y);m=0.;
+  float g=p.y+o*mix(.1,.9,sst(200.,290.,p.y));col=floor((o+40.)/8.5);s=sq(g/12.+mod(col,2.)*.5,g/12.)*sst(172.,186.,p.y)*.6;
+ }else if(p.y>468.&&p.x<345.){a=sst(280.,312.,p.x);m=0.;}
+ else{
+  // head tube: colour runs from blue behind to pink in front, and ends on a slanted line above the down tube
+  float line=p.y-(456.-(p.x-350.)*.34),d=p.x-.45*(p.y-430.);
+  float hd=sst(-14.,12.,line),mh=sst(368.,428.,d);
+  float ad=sst(88.,126.,u)*(1.-sst(500.,576.,u)),md=sst(258.,352.,u);
+  a=mix(ad,1.,hd);m=mix(md,mh,hd);
+  float cx=p.x+(p.y-490.)*.02;float n=step(398.,cx)+step(422.-(470.-p.y)*.08,cx)+step(441.,cx);
+  float sl=mix(.62,.22,sst(430.,545.,p.y));float hw=(p.y-sl*(p.x-385.))/15.5,hs=sq(hw+n*.5,hw)*sst(358.,374.,p.x)*.62;
+  float cu=floor((u+b*.35)/27.),dir=mod(cu,2.);float dw=(u*mix(.75,.35,sst(120.,260.,u))+b*(dir>.5?1.:-.55))/8.6,ds=sq(dw+dir*.5,(u*.6+b)/8.6)*sst(108.,128.,u)*(1.-sst(285.,325.,u))*.55;
+  float streak=sst(.62,.8,n3(vec3(u*.012,b*.35,3.)))*sst(300.,340.,u)*.28;
+  s=mix(max(ds,streak),hs,hd);
+ }
+#endif
+ vec3 white=lin(vec3(.835,.835,.835)),pale=lin(vec3(.80,.79,.85));
+ c=mix(white,mix(neon(m),pale,s),a);}`).replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+{diffuseColor.rgb=vec3(.604,.604,.597);metalnessFactor=0.;roughnessFactor=.42;vec3 Ve=normalize(vViewPosition);float g=dot(normal,Ve);if(g<.22){normal=normalize(normal+Ve*(.22-g));clearcoatNormal=normal;}if(uScheme>1.5)silverTeal(vMm,diffuseColor.rgb,metalnessFactor,roughnessFactor);else if(uScheme>.5){miami(vMm,diffuseColor.rgb);metalnessFactor=0.;roughnessFactor=.42;}}`)};return mat}

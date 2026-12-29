@@ -1,0 +1,18 @@
+// All sound is made on the spot: wind, tyres, freewheel clicks, brakes, bumps and signals. Nothing is recorded or downloaded.
+export class Sound{
+ constructor(){this.on=true;try{this.on=localStorage.getItem('ride-sound')!=='0'}catch{}}
+ // browsers only allow sound after a key press or tap
+ wake(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const c=this.ctx=new A();this.out=c.createGain();this.out.gain.value=this.on?.8:0;const lim=c.createDynamicsCompressor();this.out.connect(lim).connect(c.destination);
+   const b=this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(this.out);s.start();return{g:g.gain,f:fl.frequency}};
+   this.wind=loop('bandpass',500,.6);this.tyre=loop('lowpass',180,.4);this.chain=loop('bandpass',2600,3);this.brake=loop('bandpass',1900,9);this.crowd=loop('bandpass',900,.5);this.sea=loop('lowpass',420,.3)}catch{this.ctx=null}}
+ toggle(){this.on=!this.on;try{localStorage.setItem('ride-sound',this.on?'1':'0')}catch{}this.wake();if(this.ctx)this.out.gain.setTargetAtTime(this.on?.8:0,this.ctx.currentTime,.05);return this.on}
+ tone(f,len,vol=.2,type='triangle',at=0,to){const c=this.ctx;if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(this.out);o.start(t);o.stop(t+len+.05)}
+ burst(f,len,vol,type='lowpass',at=0){const c=this.ctx;if(!c)return;const t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(fl).connect(g).connect(this.out);s.start(t,Math.random());s.stop(t+len+.02)}
+ event(e){if(!this.ctx)return;if(e.type==='beep')this.tone(520,.22,.25,'square');if(e.type==='go'){this.tone(1040,.6,.25,'square')}if(e.type==='hit'){this.burst(260,.28,.5+.5*e.power);this.burst(2400,.12,.18*e.power,'highpass')}if(e.type==='bump')this.burst(500,.14,.25+.3*e.power);
+  if(e.type==='lap')[660,880].forEach((f,i)=>this.tone(f,.25,.18,'triangle',i*.12));if(e.type==='finish')[523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,i===5?.8:.2,.2,'triangle',i*.13));if(e.type==='pass')this.tone(740,.12,.10,'sine',0,990)}
+ frame(p,dt,{crowd=0,sea=0,quiet=false}={}){const c=this.ctx;if(!c)return;const t=c.currentTime,s=Math.min(1,p.v/20),set=(k,v)=>k.setTargetAtTime(v,t,.08);if(quiet){for(const k of['wind','tyre','chain','brake'])set(this[k].g,0);set(this.crowd.g,crowd*.10);set(this.sea.g,sea*.12);return}
+  set(this.wind.g,s*s*.55);set(this.wind.f,260+s*900);set(this.tyre.g,s*(p.off?.9:.30));set(this.tyre.f,p.off?700:150+s*160);set(this.chain.g,p.pedal?.018+.05*s:0);set(this.brake.g,p.braking&&p.v>3?.10*Math.min(1,p.v/10):0);set(this.crowd.g,crowd*.22);set(this.crowd.f,820+160*Math.sin(t*2.1));set(this.sea.g,sea*(.10+.07*Math.sin(t*.7)));
+  // freewheel: a click for every few degrees the wheel turns while the legs rest
+  if(!p.pedal&&p.v>.8){this.click=(this.click||0)+p.v*dt/.339*36/(2*Math.PI)*.55;let n=0;while(this.click>1&&n<3){this.click--;n++;this.burst(5200,.018,.10,'highpass',Math.random()*dt)}if(this.click>1)this.click=0}}
+}
