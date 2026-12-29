@@ -93,8 +93,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(max-width:700px) and (orientation:portrait){#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
 @media(max-height:520px) and (orientation:landscape){#garage header p,#g-stats,#g-spec{display:none}#g-panel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;padding-bottom:calc(14px + var(--sb))}#g-panel .main{grid-column:auto}#o-bike button{font-size:19px;min-height:40px}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
 @media(max-width:560px) and (max-height:720px){#g-spec,#bars+p{display:none}#g-panel{row-gap:6px}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}}
-@media(orientation:portrait) and (max-width:1000px){#shop{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2{display:none}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
-@media(max-height:520px) and (orientation:landscape){#shop{padding-top:12px;gap:4px}#shop h2,#shop .proto{display:none}}
+@media(orientation:portrait) and (max-width:1000px){#shop{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
+@media(max-height:520px) and (orientation:landscape){#shop{padding-top:6px;gap:4px}#shop h2,#shop .proto,#s-how .lab,#g-fin>.lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}#g-panel{grid-template-columns:auto minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -113,8 +113,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   </div>
   <div id="shop" role="region" aria-label="自己配色" hidden>
     <h2>自己配色</h2>
-    <div class="row"><span class="lab">版型</span><div class="pick" id="s-type" role="group" aria-label="版型"></div></div>
-    <div class="row"><span class="lab">表面</span><div class="pick" id="s-matte" role="group" aria-label="表面處理"></div></div>
+    <div id="s-how"><div class="row"><span class="lab">版型</span><div class="pick" id="s-type" role="group" aria-label="版型"></div></div>
+    <div class="row"><span class="lab">表面</span><div class="pick" id="s-matte" role="group" aria-label="表面處理"></div></div></div>
     <div id="s-slots" role="group" aria-label="要改哪個顏色"></div>
     <p id="s-note" class="lab" role="status"></p>
     <div id="s-chart"></div>
