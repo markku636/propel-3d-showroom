@@ -143,6 +143,9 @@
 - `game/wardrobe.js`：選車畫面的「騎士造型」面板
 - `game/human.js`：騎士的車衣圖案、配件和動作
 - `game/rider.json`：騎士和裝備的 3D 模型，由 `rider-src/` 的程式算出來，沒有用掃描或別人的素材。重新產生：`npm i meshoptimizer` 後執行 `node rider-src/pack.mjs`
+- `game/bikes/*.bin`：遊戲用的三台車模型。每台車一個檔，選到才下載。`light-*` 是一進來先看到的輕量版，也是比賽用的，`fine-*` 是選車畫面近看用的細緻版。三台共用的零件在 `*-all.bin`，兩台 Propel 共用的車架在 `*-propel.bin`，`rivals.bin` 是對手的車
+- `game/mesh.js`：解開上面這些檔案，每個點、法線和標記都和壓縮前一模一樣。解壓縮在背景做，不會卡住畫面
+- `bike-src/`：壓縮前的模型 `light.json` 和 `fine.json`。改過模型後執行 `node bike-src/pack.mjs`，會重新產生 `game/bikes/`，並先確認解開後一樣才寫檔。改了 `game/bikes/` 要一起換掉 `riders.js` 和 `index.html` 裡 `.bin?v=` 後面的數字
 - `game/trainer.js`：藍牙裝置的連接、讀數和阻力控制
 - `game/ride.js`：前方坡度圖、騎乘紀錄、統計和 TCX 檔
 - `game/plan.js`、`game/coach.js`：訓練課表的內容和計時、選課表的畫面和騎乘中的提示
@@ -160,7 +163,7 @@
 - `hd-a.json`、`hd-b.json`、`hd-c.json`（電腦）和 `hd-s-*.json`（手機）：高精細版的貼圖，由 `hd-src/` 的程式算出來，沒有用照片或別人的素材
 - `game/track.js`：六條賽道的路線、坡度和爬坡路段。`game/world.js` 把路和周圍畫出來，長途只畫看得到的範圍，遠處用比較粗的地形
 - `game/net.js`：多人房間、連線和資料檢查。`game/vendor/peerjs.min.js` 是 PeerJS 1.5.5，MIT 授權，見 `game/vendor/LICENSE.txt`
-- `tests/`：塗裝代碼、騎士造型、感測器、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
+- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
 - `vendor/`：three.js 和 meshoptimizer 的解碼器，MIT 授權，見 `vendor/LICENSE.txt`
 
 要更新網站，把改好的檔案推到 `main`，GitHub Pages 會自動更新。

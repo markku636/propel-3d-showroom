@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>三景公路賽</title>
 <meta name="description" content="用鍵盤或觸控玩的 3D 公路車賽道遊戲，設計討論用的雛形，不是捷安特官方產品。">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#eeedea;--dim:#a3a4a7;--line:rgba(238,237,234,.16);--ground:#131415;--mark:#a9cbd8;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gut:clamp(18px,3vw,44px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -143,6 +144,37 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
+<link rel="modulepreload" href="./main.js?v=12310630">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./track.js?v=12301900">
+<link rel="modulepreload" href="./physics.js?v=12301900">
+<link rel="modulepreload" href="./riders.js?v=12302200">
+<link rel="modulepreload" href="./paint.js?v=12292400">
+<link rel="modulepreload" href="./looks.js?v=12292400">
+<link rel="modulepreload" href="./finish.js?v=12292400">
+<link rel="modulepreload" href="./human.js?v=12292600">
+<link rel="modulepreload" href="./kits.js?v=12292600">
+<link rel="modulepreload" href="./mesh.js?v=12302200">
+<link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
+<link rel="modulepreload" href="./wardrobe.js?v=12292600">
+<link rel="modulepreload" href="./world.js?v=12302200">
+<link rel="modulepreload" href="./post.js?v=12290900">
+<link rel="modulepreload" href="./trees.js?v=12290900">
+<link rel="modulepreload" href="./shop.js?v=12292400">
+<link rel="modulepreload" href="./garage.js?v=12302200">
+<link rel="modulepreload" href="./audio.js?v=12290900">
+<link rel="modulepreload" href="./fx.js?v=12301900">
+<link rel="modulepreload" href="./tape.js?v=12301900">
+<link rel="modulepreload" href="./replay.js?v=12290900">
+<link rel="modulepreload" href="./trainer.js?v=12301900">
+<link rel="modulepreload" href="./ride.js?v=12310630">
+<link rel="modulepreload" href="./progress.js?v=12310630">
+<link rel="modulepreload" href="./coach.js?v=12310630">
+<link rel="modulepreload" href="./plan.js?v=12310630">
+<link rel="modulepreload" href="./net.js?v=12301900">
+<link rel="modulepreload" href="./tilt.js?v=12292200">
+<script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="腳踏車賽道遊戲畫面"></canvas>

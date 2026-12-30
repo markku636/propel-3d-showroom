@@ -1,12 +1,13 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces,BIKE} from './riders.js?v=12292600';
+import {Bike,standing,surfaces,BIKE} from './riders.js?v=12302200';
+import {read} from './finish.js?v=12292400';
 import {pose,still} from './human.js?v=12292600';
-const D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
+const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
 const V=(...a)=>new THREE.Vector3(...a),MAN=[V(.33,1.60,0),V(-.55,1.30,0),V(.30,1.40,.30),V(.30,1.40,-.30)],HEAD=V(.32,1.38,0);
 const FULL='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
 export class Garage{
- constructor(renderer,canvas,models,logos,small){this.r=renderer;this.models=models;this.logos=logos;this.small=small;this.exposure=1.12;this.light=1;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;const s=this.scene=new THREE.Scene();
+ constructor(renderer,canvas,light,logos,small){this.r=renderer;this.models=light;this.logos=logos;this.small=small;this.exposure=1.12;this.light=1;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;const s=this.scene=new THREE.Scene();
   // what the paint and metal see: a dark room with one large soft box overhead, two strips behind the bike for the rim light, and a wide dim fill in front
   const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.BoxGeometry(16,9,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.030,.031,.034),side:THREE.BackSide})));
   const box=(w,h,p,i,to=[0,.4,0],tone=[1,1,1])=>{const g=new THREE.PlaneGeometry(w,h,1,1),m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{i:{value:i},t:{value:V(...tone)}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vU;uniform float i;uniform vec3 t;void main(){vec2 d=smoothstep(vec2(0.),vec2(.16),min(vU,1.-vU));gl_FragColor=vec4(t*i*(.25+.75*d.x*d.y),1.);}'}));m.position.set(...p);m.lookAt(...to);e.add(m)};
@@ -30,13 +31,13 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));this.floor.renderOrder=-5;s.add(this.floor);
-  this.P=standing({},.0,.35);this.bike=this.proxy=new Bike(s,models.bike.hi,models.bike.logo,logos,true);this.bike.place(this.P);this.points();
+  this.P=standing({},.0,.35);this.bike=this.proxy=new Bike(s,light,light,logos,true);this.bike.place(this.P);this.points();
   this.az=52*D;this.el=5*D;this.k=1.02;this.to={az:26*D,el:5*D,k:1};this.rate=1.6;this.spin=true;this.active=false;this.ptr=new Map();
   canvas.addEventListener('pointerdown',e=>{if(!this.active)return;this.ptr.set(e.pointerId,[e.clientX,e.clientY]);this.spin=false;this.rate=9;this.onhand?.();try{canvas.setPointerCapture(e.pointerId)}catch{}});
   canvas.addEventListener('pointermove',e=>{const a=this.ptr.get(e.pointerId);if(!a||!this.active)return;const b=[e.clientX,e.clientY];if(this.ptr.size===1){this.to.az-=(b[0]-a[0])*.006;this.to.el=Math.min(84*D,Math.max(0,this.to.el+(b[1]-a[1])*.005))}else if(this.ptr.size===2){const o=[...this.ptr].find(q=>q[0]!==e.pointerId)[1],d=(p)=>Math.hypot(p[0]-o[0],p[1]-o[1]);this.zoom(d(a)/Math.max(20,d(b)))}this.ptr.set(e.pointerId,b)});
   for(const t of['pointerup','pointercancel'])canvas.addEventListener(t,e=>this.ptr.delete(e.pointerId));canvas.addEventListener('wheel',e=>{if(!this.active)return;e.preventDefault();this.spin=false;this.rate=7;this.zoom(Math.exp(Math.sign(e.deltaY)*Math.min(60,Math.abs(e.deltaY))*.0022))},{passive:false})}
  // a few hundred points of the bike, so that the camera distance always shows all of it
- points(){const l=[],v=V();for(const m of this.bike.all){if(m.userData.grade&&m.userData.grade!=='sl')continue;const p=m.geometry.attributes.position,n=Math.max(1,Math.floor(p.count/160));for(let i=0;i<p.count;i+=n)l.push(v.fromBufferAttribute(p,i).applyMatrix4(m.matrix).clone())}this.pts=l}
+ points(){const l=[],v=V(),own=this.models.has('sl')?'sl':['pro','tcr'].find(g=>this.models.has(g));for(const m of this.proxy.all){if(m.userData.grade&&m.userData.grade!==own)continue;const p=m.geometry.attributes.position,n=Math.max(1,Math.floor(p.count/160));for(let i=0;i<p.count;i+=n)l.push(v.fromBufferAttribute(p,i).applyMatrix4(m.matrix).clone())}this.pts=l}
  // the rider sits on the bike while their clothes are being chosen: the player's own figure, lent by the race
  rider(on){if(!this.crew||on===!!this.man)return;const l=Object.values(this.crew.me.mesh);if(on){this.man=still();for(const m of l)this.scene.add(m);this.crew.firstPerson(false)}else{this.man=null;for(const m of l)this.crew.scene.add(m);this.near=false;for(const b of new Set([this.bike,this.proxy]))b.place(this.P);this.points()}}
  // a slow turn of the pedals; near = the camera goes to the head
@@ -45,9 +46,15 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  look(near){this.spin=false;this.rate=3.1;let d=(near?66:52)*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:(near?4:6)*D,k:1}}
  view(n){const[a,e,k]=VIEWS[n];this.spin=false;this.near=false;this.rate=3.1;let d=a*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:e*D,k}}
  // live = a colour tried out in the paint shop, which shows at once without dimming the light
- async paint(prod){const first=!this.prod;this.prod=prod;if(!first&&this.active&&!this.live){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}await this.bike.paint(prod);if(this.proxy!==this.bike){await this.proxy.paint(prod);this.proxy.vis(false)}if(!this.live)this.shade();this.down=false}
- // the finer model and the surface pictures arrive in the background; the light model then only serves the reflection
- async finer(json,surf){if(surf)await surfaces(surf,this.r);if(!json){this.fine=true;return}const b=new Bike(this.scene,json,this.models.bike.logo,this.logos,true);b.vis(false);await b.paint(this.prod);if(b.prod!==this.prod)await b.paint(this.prod);this.bike.vis(false);b.vis(true);b.place(this.P);this.bike=b;for(const m of b.all)m.updateMatrixWorld();this.fine=true}
+ async paint(prod){const first=!this.prod;this.prod=prod;if(!first&&this.active&&!this.live){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}
+  const grade=gradeOf(prod),fine=this.close?.models.has(grade)?this.close:null;try{if(fine)await fine.paint(prod);await this.proxy.paint(prod);if(this.prod!==prod)return;this.show(fine??this.proxy);if(!this.live)this.shade()}finally{if(this.prod===prod)this.down=false}
+  if(!fine&&this.models2)this.finer(grade).catch(e=>console.warn('finer model',e))}
+ // which of the two bikes is seen: the finer one, or the light one, which otherwise only serves the reflection
+ show(b){if(b!==this.proxy)this.proxy.vis(false);else this.close?.vis(false);this.bike=b;b.place(this.man?this.man.parts:this.P);b.vis(true)}
+ // the finer model of the chosen bike and the surface pictures arrive in the background. models = where finer models come from, surf = the surface pictures on their way
+ upgrade(models,surf){this.models2=models;this.surf=surf.then(j=>surfaces(j,this.r));return this.finer(gradeOf(this.prod))}
+ async finer(grade){await Promise.all([this.models2.get(grade),this.surf]);if(gradeOf(this.prod)!==grade)return;const b=this.close??=new Bike(this.scene,this.models2,this.models,this.logos,true);if(this.bike!==b)b.vis(false);do{await b.paint(this.prod);if(gradeOf(this.prod)!==grade)return}while(b.prod!==this.prod);
+  if(this.bike!==b){this.show(b);if(!this.fine)this.onfine?.()}this.fine=true}
  // soft contact shadow: the bike seen from below, darker the closer it is to the floor, then blurred; red = touching, green = overall
  shade(){const r=this.r,s=this.scene,o=new THREE.OrthographicCamera(-1.2,1.2,.6,-.6,.0,2);o.position.set(0,-.001,0);o.up.set(0,0,1);o.lookAt(0,1,0);o.updateMatrixWorld();const both=this.bike!==this.proxy,man=this.man?Object.values(this.crew.me.mesh):[];for(const m of man)m.visible=false;this.bike.vis(false);this.proxy.vis(true);this.bg.visible=this.floor.visible=false;
   this.dm??=new THREE.ShaderMaterial({side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,vertexShader:'varying float h;void main(){vec4 w=modelMatrix*vec4(position,1.);h=w.y;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying float h;void main(){gl_FragColor=vec4(clamp(1.-h/.045,0.,1.),clamp(1.-h/.62,0.,1.)*.9,0.,1.);}'});

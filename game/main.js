@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12301900';
-import {Peloton} from './riders.js?v=12292600';
+import {Peloton,Models,rivals} from './riders.js?v=12302200';
 import {NIGHT} from './human.js?v=12292600';
 import {Wardrobe} from './wardrobe.js?v=12292600';
-import {buildWorld} from './world.js?v=12301900';
+import {buildWorld} from './world.js?v=12302200';
 import {BIKES} from './paint.js?v=12292400';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12292600';
+import {Garage} from './garage.js?v=12302200';
 import {Sound} from './audio.js?v=12290900';
 import {Extras} from './fx.js?v=12301900';
 import {Post} from './post.js?v=12290900';
@@ -45,8 +45,8 @@ addEventListener('resize',size);const setPixels=()=>{quality=top_=pixels();size(
 // the part of the screen the choosing screen leaves for the bike
 function garageFree(){const H=innerHeight,W=innerWidth,p=$(shop.on?'shop':wardrobe.on?'suits':'g-panel').getBoundingClientRect(),side=(shop.on||wardrobe.on)&&p.left>1,v=$('g-views').getBoundingClientRect(),t=W<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=W<=560?v.top:side?H-t:p.top;return{top:t,h:Math.max(80,b-t),x:0,w:side?p.left:W,H,W}}
 async function getJSON(url,onto){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!onto)return r.json();const rd=r.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onto(n)}return JSON.parse(await new Blob(parts).text())}
-let wanting=0,folk=null;
-async function setTrack(k){const my=++wanting;$('r-light').hidden=place(k)==='city'||tour();$('go').disabled=true;$('go').textContent='正在鋪路';await new Promise(r=>setTimeout(r,30));const w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${place(k)}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',people:await folk});if(my!==wanting){w.dispose();return}
+let wanting=0,folk=null,riders=null;
+async function setTrack(k){const my=++wanting;$('r-light').hidden=place(k)==='city'||tour();$('go').disabled=true;$('go').textContent='正在鋪路';await new Promise(r=>setTimeout(r,30));const w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${place(k)}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',people:await folk});await riders;if(my!==wanting){w.dispose();return}
  world?.dispose();world=w;cam.near=.12;cam.far=2500;scene.add(w.group);scene.environment=w.env;scene.environmentIntensity=w.envI;scene.fog=w.fog;NIGHT.value=w.night?1:0;mapBase=null;newRace();$('go').disabled=false;goText();built=worldKey()}
 let built='';const worldKey=()=>[pick.track,pick.dir,pick.light,tier].join(),goText=()=>$('go').textContent=room.in?'回房間':!planned()?'開始比賽':trainer.on?'開始訓練':'連接功率'
 // time trial: alone on the road, against a tape of the own best run on this circuit and number of laps
@@ -72,7 +72,7 @@ seg('o-track',Object.entries(TRACKS).map(([k,t])=>{const T=new Track(k);return[k
  el.onclick=e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='L')===far())return;const was=pick.laps;pick.track=place(pick.track)+b.dataset.v;pick.laps=[1,2,3].includes(pick.other)?pick.other:b.dataset.v?1:2;pick.other=was;store.set('pick',pick);for(const m of marks)m();best();room.change(pick);setTrack(pick.track).catch(fail)}}
 const BAR=['極速','加速','過彎','體力恢復'];
 function bikeInfo(){const b=BIKES[pick.bike];$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${b.bars[i]}%"></i></dd>`).join('');shop.show()}
-const repaint=(live=false)=>{peloton?.paint(pick.prod);if(garage){garage.live=live;garage.paint(pick.prod)}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on);room.tellMe({kit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod);
+const repaint=(live=false)=>{peloton?.paint(pick.prod).catch(()=>{});if(garage){garage.live=live;garage.paint(pick.prod).catch(e=>console.warn('model',e))}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on);room.tellMe({kit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod);
 let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
 {const el=$('o-tier');el.innerHTML=['低','中','高'].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
@@ -87,7 +87,7 @@ function best(){if(planned()){$('best').innerHTML=coach.about;return}if(tour()){
 if(pick.mode!=='plan')best();   // the workouts are not there yet; opening the menu writes it again
 function fail(e){console.error(e);$('load').hidden=false;$('load').classList.remove('gone');$('lt').textContent='沒有載入成功，請重新整理頁面。'}
 // close to the camera and not in a hurry (menu, pause, replay): the choosing screen lends its finely made bike
-let lent=false;function lend(on){on=on&&tier>0&&!plain&&!!garage?.fine&&garage.bike!==garage.proxy;if(on===lent)return;lent=on;const to=on?scene:garage.scene;for(const m of garage.bike.all)to.add(m);garage.bike.vis(true);peloton.bike.vis(!on)}
+let lent=false;function lend(on){on=on&&tier>0&&!plain&&!!garage?.fine&&garage.bike!==garage.proxy;if(on===lent)return;lent=on;const to=on?scene:garage.scene;for(const m of garage.bike.all)to.add(m);if(!on)garage.bike.place(garage.P);garage.bike.vis(true);peloton.bike.vis(!on)}
 function open(m){if(m==='garage')lend(false);if(m!=='pause')cutOff=false;mode=m;$('menu').hidden=m!=='menu';$('garage').hidden=m!=='garage';if(garage)garage.active=m==='garage';$('hud').hidden=['menu','load','garage','result','pause'].includes(m);$('pad').hidden=!(touch&&m==='race');$('pause').hidden=m!=='pause';$('res').hidden=m!=='result';peek=0;for(const k in key)key[k]=0;for(const b of $('pad').children)b.classList.remove('on');size();if(m!=='garage'){cam.near=.12;cam.far=2500}cam.updateProjectionMatrix();if(m==='menu')best();awake(m==='race'&&pedals());if(m!=='race')trainer.flat();tilt.hold(m)}
 // a short dip to the ground colour between screens
 let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:reduce)').matches){f();return}clearTimeout(veilT);$('veil').classList.add('on');veilT=setTimeout(()=>{f();requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').classList.remove('on')))},290)}
@@ -339,7 +339,13 @@ let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=f
 
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
-async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();folk=getJSON('./people.json?v=12290643');const logos=getJSON('./logos.json?v=12290643'),people=getJSON('./rider.json?v=12292600'),models=await getJSON('./models.json?v=12292300',n=>{$('bar').style.width=Math.min(80,n/1.0e6*80)+'%'});models.rider=await people;$('lt').textContent='正在鋪路';peloton=new Peloton(scene,models,6,await logos,renderer);await Promise.race([document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join('')),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);peloton.suit(wardrobe.code);await peloton.paint(pick.prod);garage=new Garage(renderer,$('view'),models,await logos,touch||tier<1);garage.onhand=()=>markView();garage.crew=peloton;await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');invited();if(Trainer.supported)trainer.check();setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}}).catch(fail);Promise.all([getJSON('./garage.json?v=12290643'),getJSON('./surface.json?v=12290643')]).then(([j,k])=>garage.finer(j,k)).then(()=>{if(tier>0&&world)return renderer.compileAsync?.(garage.bike.all.reduce((g,m)=>(g.children.push(m),g),new THREE.Group()),cam,scene)}).catch(e=>console.warn('finer model',e));last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}catch(e){fail(e)}}
+// the chosen bike opens the choosing screen as soon as it is here; its finer model, the riders and the road follow while the player looks at it, and the light models of the other bikes come last
+async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();const light=new Models('light'),logos=getJSON('./logos.json?v=12290643');let n=0;await light.get(pick.bike,k=>{n+=k;$('bar').style.width=Math.min(90,10+n/3.4e5*80)+'%'});const people=getJSON('./rider.json?v=12292600'),others=rivals();for(const p of[people,others])p.catch(()=>{});
+ garage=new Garage(renderer,$('view'),light,await logos,touch||tier<1);garage.onhand=()=>markView();await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');if(Trainer.supported)trainer.check();last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800);
+ garage.onfine=()=>riders.then(()=>{if(tier>0&&world)return renderer.compileAsync?.(garage.bike.all.reduce((g,m)=>(g.children.push(m),g),new THREE.Group()),cam,scene)}).catch(()=>{});garage.upgrade(new Models('fine'),getJSON('./surface.json?v=12290643')).catch(e=>console.warn('finer model',e));
+ folk=getJSON('./people.json?v=12290643');riders=(async()=>{const l=await logos,p=new Peloton(scene,{light,rivals:await others,rider:await people},6,l);p.suit(wardrobe.code);await p.paint(pick.prod);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);p.suit(wardrobe.code);peloton=garage.crew=p;garage.rider(wardrobe.on);
+  const css=$('fonts');await Promise.race([Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track)})();
+ invited();setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}catch(e){fail(e)}}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
 window.__ride={scene,set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,set auto(f){auto=f},set view(v){view=v},pick,key};
