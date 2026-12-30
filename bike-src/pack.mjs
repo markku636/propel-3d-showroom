@@ -1,0 +1,17 @@
+// node bike-src/pack.mjs : packs the bikes in light.json and fine.json into game/bikes/*.bin, one file per part that is needed on its own. Needs nothing but node.
+// light = what the race draws and what shows first on the choosing screen, fine = the closer look. Every point, normal and mark comes out of game/mesh.js exactly as it went in; the script checks that before it writes.
+import fs from 'node:fs';import {model,Reader,SPACE} from '../game/mesh.js';import {MeshoptDecoder as MD} from '../game/vendor/libs/meshopt_decoder.js';
+await MD.ready;const here=new URL('.',import.meta.url),out=new URL('../game/bikes/',here),read=f=>JSON.parse(fs.readFileSync(new URL(f,here))),raw=s=>new Uint8Array(Buffer.from(s,'base64'));
+// the old form of a model: text around what meshoptimizer made
+export function old(o){const n=o.n,v=(b,s)=>{const t=new Uint8Array(n*s);MD.decodeVertexBuffer(t,n,s,raw(b));return t.buffer},x=new Uint8Array(o.m*4);MD.decodeIndexBuffer(x,o.m,4,raw(o.i));return{n,m:o.m,p:new Int16Array(v(o.p,8)),o:new Int8Array(v(o.o,4)),i:new Uint32Array(x.buffer),a:o.a?new Uint8Array(v(o.a,8)):null,u:o.u?new Uint16Array(v(o.u,4)):null,s:o.s}}
+// the writing half of the arithmetic coder in mesh.js: both must change their guesses in the same way
+class Writer{constructor(){this.o=[];this.low=0;this.r=0x7fffffff;this.c=-1;this.k=0;this.p=new Uint16Array(SPACE).fill(2048);this.q=new Uint16Array(SPACE).fill(2048)}
+ bit(c,x){const p=this.p[c],q=this.q[c],s=(this.r>>>12)*((p+q)>>>1);if(!x){this.r=s;this.p[c]=p+((4096-p)>>4);this.q[c]=q+((4096-q)>>7)}else{this.low+=s;this.r-=s;this.p[c]=p-(p>>4);this.q[c]=q-(q>>7)}while(this.r<0x800000){this.shift();this.r*=256}return x}
+ shift(){if(this.low<0xff000000||this.low>=2**32){const y=this.low>=2**32?1:0;if(this.c>=0)this.o.push(this.c+y&255);for(;this.k;this.k--)this.o.push(255+y&255);this.c=Math.floor(this.low/2**24)&255}else this.k++;this.low=(this.low%2**24)*256}
+ end(){for(let i=0;i<5;i++)this.shift();return Uint8Array.from(this.o)}}
+export function pack(o){const w=new Writer();model(w,o.n,o.m,o,o);const b=w.end(),r=model(new Reader(b),o.n,o.m,o);for(const k of['p','o','i','a','u'])if(o[k]&&Buffer.compare(Buffer.from(o[k].buffer),Buffer.from(r[k].buffer)))throw new Error('not the same: '+k);return b}
+export function file(parts){const l=Object.entries(parts).map(([k,o])=>{const m=old(o),b=pack(m);return[[k,m.n,m.m,(m.a?'a':'')+(m.u?'u':''),b.length,...(m.s?[m.s]:[])],b]}),h=Buffer.from(JSON.stringify(l.map(x=>x[0]))),n=Buffer.alloc(4);n.writeUInt32LE(h.length);return Buffer.concat([n,h,...l.map(x=>x[1])])}
+export function contents(){const light=read('light.json').bike,fine=read('fine.json'),flat=(o,pre)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[pre+k,v])),{sl,...lo}=light.lo,out={'light-all':{steer:light.hi.steer,...flat(light.logo,'logo/')},rivals:{...lo,...sl}};
+ // the frame and fork that both Propels share are a file of their own
+ for(const[q,o]of[['light',light.hi],['fine',fine]]){out[q+'-propel']={coat:o.coat,coatf:o.coatf};for(const g of['sl','pro','tcr'])out[`${q}-${g}`]=flat(o[g],g+'/')}out['fine-all']={steer:fine.steer};return out}
+if(process.argv[1]===new URL(import.meta.url).pathname){fs.mkdirSync(out,{recursive:true});let sum=0;for(const[k,v]of Object.entries(contents())){const b=file(v);fs.writeFileSync(new URL(k+'.bin',out),b);sum+=b.length;console.log(k.padEnd(14),(b.length/1e3).toFixed(0).padStart(5)+' kB')}console.log('together      ',(sum/1e3).toFixed(0).padStart(5)+' kB')}
