@@ -163,7 +163,7 @@
 - `hd-a.json`、`hd-b.json`、`hd-c.json`（電腦）和 `hd-s-*.json`（手機）：高精細版的貼圖，由 `hd-src/` 的程式算出來，沒有用照片或別人的素材
 - `game/track.js`：六條賽道的路線、坡度和爬坡路段。`game/world.js` 把路和周圍畫出來，長途只畫看得到的範圍，遠處用比較粗的地形
 - `game/net.js`：多人房間、連線和資料檢查。`game/vendor/peerjs.min.js` 是 PeerJS 1.5.5，MIT 授權，見 `game/vendor/LICENSE.txt`
-- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
+- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、訓練課表、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
 - `vendor/`：three.js 和 meshoptimizer 的解碼器，MIT 授權，見 `vendor/LICENSE.txt`
 
 要更新網站，把改好的檔案推到 `main`，GitHub Pages 會自動更新。
