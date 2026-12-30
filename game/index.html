@@ -88,6 +88,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 /* rides */
 #l-list details{border-top:1px solid var(--line);padding:12px 0}#l-list summary{cursor:pointer;color:var(--ink)}#l-list summary small{display:block;font-size:13px;color:var(--dim)}#l-list .acts{margin:8px 0 0}#l-list .lab b,#r-ride .lab b{font-weight:500;color:var(--ink)}.ridechart{display:grid;gap:4px;margin:12px 0;font-size:14px;color:var(--ink)}.ridechart p{display:flex;justify-content:space-between;gap:12px;min-height:22px}.ridechart small{font-size:13px;color:var(--dim)}.ridechart output{color:var(--dim);white-space:nowrap}
 .strip{position:relative;height:64px;margin-bottom:8px;touch-action:pan-y;cursor:crosshair}.strip svg{display:block;width:100%;height:100%;overflow:visible}.strip i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.6;pointer-events:none}#r-get{color:var(--mark);text-align:left}#r-get:hover{color:var(--ink)}
+/* progress, week by week */
+#l-prog{display:grid;gap:18px}#log h3{margin:0;font-size:19px;font-weight:500}#l-full{display:grid;gap:8px;margin-top:6px}#l-prog .week{display:grid;gap:10px}#l-prog .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;font-size:14px;color:var(--dim)}#l-prog .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin:6px 0 4px;white-space:nowrap}#l-prog .sum em{font:400 14px/1 "Hanken Grotesk","Noto Sans TC",sans-serif;margin:0 5px 0 4px}#l-prog small{display:block;font-size:13px;color:var(--dim)}#l-prog .turn{display:flex;flex-wrap:wrap;gap:0 40px;margin-bottom:-6px}#l-prog .turn .pick{gap:20px}
+.weeks{position:relative;padding-top:20px}.weeks>span{position:absolute;left:0;font-size:12px;line-height:16px;color:var(--dim)}.weeks .hi{top:0}.weeks .lo{top:146px}.plot{position:relative;height:150px;display:flex;border-top:1px solid var(--line);border-bottom:1px solid rgba(238,237,234,.34)}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.plot polyline{fill:none;stroke:#6f97a8;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.plot button{flex:1;position:relative;height:100%}.plot button:hover{background:rgba(238,237,234,.05)}.plot button:focus-visible{outline-offset:-2px}
+.plot i{position:absolute;left:50%;bottom:0;width:min(24px,64%);transform:translateX(-50%);min-height:2px;border-radius:4px 4px 0 0;background:#6f97a8;transition:background .2s}.plot button[aria-pressed=true] i{background:#cfe6ef}.line .plot i{width:10px;height:10px;min-height:0;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--ground)}.plot b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:500 13px/16px "Hanken Grotesk","Noto Sans TC",sans-serif;color:var(--ink);white-space:nowrap;background:var(--ground);padding:0 3px}.plot b.l{left:0;transform:none}.plot b.r{left:auto;right:0;transform:none}.days{display:flex;font-size:12px;color:var(--dim);margin-top:5px}.days span{flex:1;display:flex;justify-content:center;white-space:nowrap}
+.vs{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}.vs table{border-collapse:collapse;width:100%;font-size:14px}.vs th{font-weight:400;color:var(--dim);text-align:left}.vs td,.vs thead th{text-align:right;padding:6px 0 6px 10px;vertical-align:top}.vs tbody tr{border-top:1px solid var(--line)}.vs tbody th{padding:6px 0;vertical-align:top;white-space:nowrap}.plays>div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding:8px 0}.plays .lab{margin-bottom:8px}.plays button{flex:none}
 /* the road ahead, for riders on a trainer */
 #route{right:calc(20px + var(--sr));top:calc(196px + var(--st));width:236px;text-align:right;background:rgba(10,14,20,.34);padding:6px 8px 5px}#route canvas{display:block;width:100%;aspect-ratio:440/120}#route span{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
 .touch #route{top:calc(160px + var(--st));right:calc(14px + var(--sr));width:168px}.touch #meter.full #mkg{display:none}.sensors #speed:has(.full){width:460px}.touch.sensors #speed:has(.full){width:250px}
@@ -187,7 +192,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
   <dl class="keys kbd"><dt>方向鍵</dt><dd>踩踏、煞車、左右轉，WASD 也可以</dd><dt>空白鍵</dt><dd>衝刺，會用體力，路上的水壺能補回來</dd><dt>C、B</dt><dd>換視角、按住回頭看</dd><dt>R、P</dt><dd>重新開始、暫停</dd></dl>
-  <dl class="keys" id="pads" hidden><dt>手把</dt><dd>左搖桿轉彎、右扳機踩踏、左扳機煞車、B 衝刺、Y 換視角</dd></dl>
+  <dl class="keys" id="pads"><dt>手把</dt><dd>左搖桿轉彎、右扳機踩踏、左扳機煞車、B 衝刺、Y 換視角</dd></dl>
   <p class="proto">設計討論用的雛形，不是捷安特官方產品。車架造型和 GIANT 字樣來自官網，賽道和人物是虛構的。</p>
 </section>
 
@@ -212,7 +217,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </div>
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
-<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台和感測器</h2>
   <p id="t-state" class="lab" role="status"></p>
   <div class="live" id="t-live" hidden><div><b class="n" id="t-w">–</b> W<small id="t-wf"></small></div><div><b class="n" id="t-rpm">–</b> 轉／分<small id="t-rf"></small></div><div id="t-hr" hidden><b class="n" id="t-h">–</b> bpm<small id="t-hf"></small></div></div>
@@ -233,7 +238,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="text" id="k-use" hidden></button>
   <div id="k-list" role="group" aria-label="課表"></div>
   <button type="button" class="main" id="k-close">完成</button></dialog>
-<dialog id="log" aria-labelledby="l-title"><h2 id="l-title">騎乘紀錄</h2><p class="lab">用真實功率騎滿一分鐘就會記下來，留最近 30 次。紀錄只存在這個瀏覽器，清除瀏覽資料時會一起消失。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div><button type="button" class="text" id="l-close">關閉</button></dialog>
+<dialog id="log" aria-labelledby="l-title"><h2 id="l-title">進步紀錄</h2><div id="l-prog"></div><div id="l-full" hidden><h3>每次騎乘</h3><p class="lab">最近 30 次的完整曲線。更早的只留下里程、時間和最佳功率。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div></div><p class="lab">紀錄只存在這台裝置的這個瀏覽器，不會跟著你換手機或電腦。清除瀏覽資料時會一起消失。iPhone 和 iPad 的 Safari 超過 7 天沒有打開這個遊戲，也可能自動清掉。</p><button type="button" class="text" id="l-close">關閉</button></dialog>
 <dialog id="room" aria-labelledby="m-title"><h2 id="m-title" tabindex="-1" autofocus>和朋友一起騎</h2>
   <p id="m-state" class="lab" role="status"></p><p id="m-err" role="alert" hidden></p>
   <label class="set" id="m-you"><span>你的名字<small>最多八個字</small></span><input id="m-name" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
@@ -253,6 +258,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12302230"></script>
+<script type="module" src="./main.js?v=12310630"></script>
 </body>
 </html>
