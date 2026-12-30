@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {FakePeer,net} from './fake-peer.mjs';
 globalThis.Peer=FakePeer;
 const {Room,TIME,clean,cleanName,cleanCode,cleanSet,cleanState}=await import('../game/net.js');
-Object.assign(TIME,{beat:40,silent:200,hold:500,broker:400,dial:150,redial:120,second:20,turn:150,search:3000,load:600});
+Object.assign(TIME,{beat:40,silent:200,hold:500,broker:400,dial:150,redial:120,second:20,turn:150,search:3000,load:600,find:300,again:20});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,what,ms=2500)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)assert.fail('timed out: '+what);await wait(5)}};
 // a player who does what the game does: gets the road ready, then rides
@@ -62,3 +62,20 @@ test('someone who went back to the room is not put on the bike again when the ho
 test('outfits: everyone in the room and in the race gets them, also after a change; a page that sends none has none',async()=>{const P=[player('甲'),player('乙'),player('丙')];P[0].who.kit='r1220310100';P[1].who.kit='r1310210200';await P[0].open(P[0].who,{track:'coast'});for(const p of P.slice(1))await p.join(P[0].code,p.who);
  const kits=p=>p.players.map(q=>q.kit).join();await until(()=>P.every(p=>kits(p)==='r1220310100,r1310210200,'),'outfits');P[1].tellMe({kit:'r1410340000'});await until(()=>P.every(p=>kits(p)==='r1220310100,r1410340000,'),'the new one');P[2].tellMe({kit:'<b>'});await wait(40);assert.equal(P[0].players[2].kit,'');
  await ride(P);assert.deepEqual(P[2].race.field.map(p=>p.kit),['r1220310100','r1410340000','']);shut(P)});
+
+test('the host has just switched to another app: whoever opens the link keeps looking and gets in',async()=>{const P=await room(1),q=player('乙'),h=P[0].peer;net.names.delete(h.id);const code=P[0].code,p=q.join(code,q.who);await until(()=>q.note,'a word about it');assert.equal(q.state,'wait');assert.equal(q.error,'');net.names.set(h.id,h);await p;assert.equal(q.state,'on');assert.equal(q.note,'');
+ const r=player('丙');net.names.delete(h.id);const w=r.join(code,r.who);await until(()=>r.note,'looking');r.leave();await w;assert.equal(r.state,'off');assert.equal(r.error,'');shut([...P,q])});
+
+test('a hub whose page was put away opens its line to the server again',async()=>{const P=await room(2);let off=0,again=0;const h=P[0].peer;h.disconnect=()=>{off++;h.disconnected=true;h.emit('disconnected')};h.reconnect=()=>{again++;h.disconnected=false};P[0].wake();assert.equal(off,1);await until(()=>again===1,'the line',1800);P[1].wake();assert.equal(off,1);assert.equal(P[1].state,'on');shut(P)});
+
+test('everyone sees who is still getting the road ready',async()=>{const P=await room(3);const slow=P[2].loaded;P[2].loaded=()=>{};P[0].begin();const ok=p=>p.players.map(q=>+q.ok).join('');await until(()=>P.every(p=>ok(p)==='110'),'two are ready');assert.equal(P[1].got('go'),0);slow.call(P[2],1);await until(()=>P.every(p=>p.got('go')&&ok(p)==='000'),'off they go');shut(P)});
+
+test('a new name in the room',async()=>{const P=await room(3);const names=p=>p.players.map(q=>q.name).join();P[1].tellMe({name:'小美'});await until(()=>P.every(p=>names(p)==='車友0,小美,車友2'),'renamed');P[2].tellMe({name:'小美'});await until(()=>P.every(p=>names(p)==='車友0,小美,小美2'),'told apart');P[0].tellMe({name:'<b>阿明'});await until(()=>P.every(p=>names(p).startsWith('b阿明,')),'cleaned');shut(P)});
+
+test('wins: one for each race, also when the hub changes or someone leaves',async()=>{const P=await room(3);const wins=p=>p.players.map(q=>q.wins|0).join('');await ride(P);P[1].say('fin',1,{time:90,tally:[]});P[0].say('fin',1,{time:95,tally:[]});await wait(40);assert.equal(wins(P[0]),'000');P[2].back(1);await until(()=>P.every(p=>wins(p)==='010'),'first win');
+ P[0].begin();await until(()=>P.every(p=>p.got('go',2)),'second race');for(const[i,t]of[[0,91],[1,92],[2,90]])P[i].say('fin',2,{time:t,tally:[]});await until(()=>P.every(p=>wins(p)==='011'),'second win');P[0].leave();await until(()=>P[1].host&&P[2].state==='on'&&P[2].players.length===2,'new hub',4000);await wait(100);assert.equal(wins(P[1]),'11');assert.equal(wins(P[2]),'11');shut(P.slice(1))});
+
+test('the two kinds of room never mix: the kind stays, whoever is host, and nobody without real power rides in a trainer room',async()=>{for(const kind of['play','watt']){const other=kind==='play'?'watt':'play',P=await room(3,{kind,ride:'group'});P[0].change({...P[0].set,kind:other,laps:3});assert.equal(P[0].set.kind,kind);assert.equal(P[0].set.laps,3);
+  for(const p of P.slice(0,2))p.tellMe({watt:true});await until(()=>P[0].players.filter(p=>p.watt).length===2,'power');P[0].begin();await until(()=>P[1].got('go'),'off');assert.equal(P[1].race.set.kind,kind);assert.equal(P[2].got('load'),kind==='play'?1:0);
+  const late=player('晚到');await late.join(P[0].code,late.who);assert.equal(late.set.kind,kind);late.hop();await wait(60);assert.equal(late.got('load'),kind==='play'?1:0);
+  P[0].leave();await until(()=>P[1].host,'new hub',4000);P[1].change({...P[1].set,kind:other});assert.equal(P[1].set.kind,kind);assert.equal(P[1].race.set.kind,kind);shut([...P.slice(1),late])}});

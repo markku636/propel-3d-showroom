@@ -86,8 +86,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #gear summary{cursor:pointer;color:var(--dim)}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#t-close{align-self:flex-start}
 /* room */
 #room{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop{background:rgba(8,9,10,.5)}
-#room h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:0;background:var(--ground);padding:8px 0;box-shadow:0 40px 0 var(--ground)}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
+#room h2{font-size:32px;font-weight:300}#room .acts{margin:0 0 -20px;gap:8px 24px;position:sticky;bottom:calc(-24px - var(--sb));background:var(--ground);padding:8px 0 calc(24px + var(--sb))}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
 #m-out{display:grid;gap:16px}#m-no{font-size:44px;font-weight:300;letter-spacing:.12em;text-transform:uppercase;line-height:1.1;user-select:text;-webkit-user-select:text}#m-list{list-style:none}#m-list li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:11px 0}#m-list li:last-child{border-bottom:1px solid var(--line)}#m-list span:last-child{color:var(--dim);font-size:14px}#m-list .me{color:var(--mark)}#m-list small{display:block;font-size:13px;color:var(--dim)}#m-close{align-self:flex-start}
+#m-kind{font-size:15px;color:var(--ink);padding-left:10px;border-left:3px solid var(--mark)}.wattroom #m-kind{border-color:#e0a458}#m-title{outline:0}#m-inv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;border-top:1px solid var(--line);padding-top:16px}.inroom #m-you{order:1;border-top:0;padding-top:0;margin-top:-6px;border-bottom:1px solid var(--line);padding-bottom:14px}.inroom #m-set{order:2}.inroom #m-acts{order:3}.inroom #m-pri{order:4}.inroom #m-close{order:5}#m-list .n{color:var(--mark)}#crew .cap{border-left:3px solid var(--mark);padding-left:6px}.wattroom #crew .cap{border-color:#e0a458}#r-wait{margin:0}
 #crew{left:calc(27px + var(--sl));top:calc(74px + var(--st));margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6;display:grid;grid-template-columns:auto auto auto;justify-content:start;white-space:nowrap;gap:0 14px}#crew li{display:contents}#crew .me{font-weight:600}#crew .me span:first-child{box-shadow:-9px 0 0 -6px var(--mark)}#crew .off{opacity:.6}#crew{background:rgba(10,14,20,.34);padding:5px 10px 6px!important;margin:-5px 0 0 -10px!important}#crew .cap{grid-column:1/-1;font-size:13px;opacity:.85}#crew span+span{text-align:right}
 #sig{left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));display:flex;gap:4px;pointer-events:auto}#sig button{min-height:44px;padding:0 10px;font-size:14px;text-shadow:inherit;white-space:nowrap}#sig small{opacity:.7;margin-right:4px}.touch #sig small{display:none}
 .touch #crew{top:calc(212px + var(--st));left:calc(22px + var(--sl))}.touch #sig{bottom:calc(120px + var(--sb))}#r-list small{display:block;font-size:13px;color:var(--mark)}
@@ -185,7 +186,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </div>
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
-<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台和感測器</h2>
   <p id="t-state" class="lab" role="status"></p>
   <div class="live" id="t-live" hidden><div><b class="n" id="t-w">–</b> W<small id="t-wf"></small></div><div><b class="n" id="t-rpm">–</b> 轉／分<small id="t-rf"></small></div></div>
@@ -199,11 +200,14 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
   <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details>
   <button type="button" class="text" id="t-close">關閉</button></dialog>
-<dialog id="room" aria-labelledby="m-title"><h2 id="m-title">和朋友一起騎</h2>
+<dialog id="room" aria-labelledby="m-title"><h2 id="m-title" tabindex="-1" autofocus>和朋友一起騎</h2>
   <p id="m-state" class="lab" role="status"></p><p id="m-err" role="alert" hidden></p>
-  <div id="m-out"><label class="set"><span>你的名字<small>最多八個字</small></span><input id="m-name" maxlength="8" autocomplete="off"></label>
-   <div class="set"><span>開手遊版房間<small>用觸控、鍵盤或手把騎，有體力和衝刺</small></span><button type="button" class="main" id="m-play" aria-label="開手遊版房間">開房間</button></div>
-   <div class="set"><span>開訓練台版房間<small>用真的踩踏功率騎，每個人都要連訓練台或功率計</small></span><button type="button" class="main" id="m-real" aria-label="開訓練台版房間">開房間</button></div>
+  <label class="set" id="m-you"><span>你的名字<small>最多八個字</small></span><input id="m-name" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
+  <div id="m-inv" hidden><button type="button" class="main" id="m-yes">加入房間</button><button type="button" class="text" id="m-else">自己開房間</button></div>
+  <div id="m-out">
+   <div class="set"><span>手遊版房間<small>用觸控、鍵盤或手把騎，有體力和衝刺</small></span><button type="button" class="main" id="m-play" aria-label="開手遊版房間">開手遊版</button></div>
+   <div class="set"><span>訓練台版房間<small>只能用真的踩踏功率騎，每個人都要連訓練台或功率計</small></span><button type="button" class="main" id="m-real" aria-label="開訓練台版房間">開訓練台版</button></div>
+   <p class="lab">兩種房間是分開的，不會混在一起騎。</p>
    <div class="set"><span>加入房間<small>輸入朋友給的房號</small></span><span><input id="m-code" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="房號"> <button type="button" class="text" id="m-join">加入</button></span></div></div>
   <div id="m-in" hidden><p class="lab" id="m-kind"></p><p id="m-no"></p><button type="button" class="text" id="m-copy">複製邀請連結</button></div>
   <div class="set" id="m-how" hidden><span>玩法<small id="m-hint"></small></span><div class="pick" id="m-ride" role="group" aria-label="多人玩法"></div></div>
@@ -211,10 +215,10 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="set" id="m-watt" hidden><span>給同房的人看<small>兩種不會一起送出，因為合起來能算出體重</small></span><div class="pick" id="m-share" role="group" aria-label="給同房的人看的功率"></div></div>
   <ol id="m-list"></ol><p id="m-set" class="lab"></p>
   <div class="acts" id="m-acts" hidden><button type="button" class="main" id="m-hop" hidden>加入這場團騎</button><button type="button" class="main" id="m-go">開始</button><button type="button" class="text" id="m-edit">改賽道</button><button type="button" class="text" id="m-leave">離開房間</button></div>
-  <p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。</p>
+  <p class="lab" id="m-pri">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。</p>
   <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12301800"></script>
+<script type="module" src="./main.js?v=12301900"></script>
 </body>
 </html>
