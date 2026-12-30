@@ -26,11 +26,12 @@ export class Coach{
   // the mark shows the average of the last few seconds; the number asked for is in the middle
   $('n-bar').style.visibility=free?'hidden':'';if(!free){const lim=Math.max(40,w*.35);$('n-mark').style.left=`${50+50*Math.min(1,Math.max(-1,(s.avg-w)/lim))}%`;const k=({work:1,ride:1}[q.kind]?Math.max(10,w*.06):Math.max(20,w*.2))/lim*50;$('n-ok').style.left=50-k+'%';$('n-ok').style.width=2*k+'%'}
   put('n-next',coming(s));put('n-pct',s.pct+'%');trace($('n-pic'),s)}
+ get time(){const s=this.now;return`${short(Math.floor(s.t))} / ${short(s.total)}`}
  get share(){const v=this.now.score;return v===null?'–':v+'%'}
  // the result: how it went as a whole, then the hard parts one by one
  result(work){const s=this.now,part=Math.round(s.t/s.total*100),found=s.found;$('r-title').textContent=s.done?'課表完成':`騎了 ${part}%`;
-  $('r-sum').innerHTML=`<div>${s.plan.name}<span class="n">${short(s.t)}</span></div><div>踩在目標上的時間<span class="n">${this.share}</span></div>`+(work.t>5?`<div>平均功率，最高 ${Math.round(work.top)}<span class="n">${Math.round(work.w/work.t)} W</span></div>`:'')+(work.ht>5?`<div>平均心率，最高 ${work.htop}<span class="n">${Math.round(work.h/work.ht)}</span></div>`:'');
+  $('r-sum').innerHTML=`<div>${s.plan.name}<span class="n">${short(s.t)}</span></div><div>達標的時間<span class="n">${this.share}</span></div>`+(work.t>5?`<div>平均功率，最高 ${Math.round(work.top)}<span class="n">${Math.round(work.w/work.t)} W</span></div>`:'')+(work.ht>5?`<div>平均心率，最高 ${work.htop}<span class="n">${Math.round(work.h/work.ht)}</span></div>`:'');
   $('r-plan').hidden=false;$('r-pic').innerHTML=picture(s.plan,72,s);trace($('r-pic'),s,72,true);
   $('r-ftp').hidden=!found||found===this.gear.ftp;$('r-ftp').disabled=false;$('r-ftp').dataset.w=found;put('r-found',found?`二十分鐘平均的 95% 是 ${found} W，可以當作你能維持一小時的功率。`:s.pct!==100?`最後的強度是 ${s.pct}%。`:'');$('r-found').hidden=!$('r-found').textContent;if(found)$('r-ftp').textContent=`改用 ${found} W 安排課表`;
-  $('r-list').innerHTML=s.rows.map((r,i)=>`<li><span class="n">${i+1}</span><span>${r.name}<small>${span(r.secs)}${r.want===null?'':`，目標 ${r.want} W`}</small></span><span class="n">${r.watts} W</span></li>`).join('')}
+  $('r-list').innerHTML=s.rows.map(r=>`<li><span>${r.name}<small>${span(r.secs)}${r.want===null?'':`，目標 ${r.want} W`}</small></span><span class="n">${r.watts} W</span></li>`).join('')}
 }
