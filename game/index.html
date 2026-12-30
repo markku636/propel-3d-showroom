@@ -93,6 +93,18 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .touch #route{top:calc(160px + var(--st));right:calc(14px + var(--sr));width:168px}.touch #meter.full #mkg{display:none}.sensors #speed:has(.full){width:460px}.touch.sensors #speed:has(.full){width:250px}
 @media(max-width:700px) and (orientation:portrait){.touch #route{top:auto;bottom:calc(222px + var(--sb));right:auto;left:calc(10px + var(--sl));width:172px;text-align:left}.touch #route span{font-size:12px}}
 @media(max-height:520px) and (orientation:landscape){.touch #meter.full{gap:9px}.touch #speed #meter.full .n{font-size:26px}}
+/* workouts: the list, the panel while riding, the result */
+#plans{width:min(520px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#plans[open]{display:flex;flex-direction:column;gap:16px}#plans::backdrop{background:rgba(8,9,10,.5)}#plans h2{font-size:32px;font-weight:300}#k-use{color:var(--mark);text-align:left}#k-close{align-self:flex-start;flex:none}
+#k-list{display:grid}#k-list button{display:grid;grid-template-columns:1fr auto;gap:8px 16px;text-align:left;padding:12px 0 14px;border-top:1px solid var(--line);color:var(--dim)}#k-list button:last-child{border-bottom:1px solid var(--line)}#k-list b{display:block;font-size:17px;font-weight:400}#k-list small{display:block;font-size:13px;color:var(--dim)}#k-list span+span{text-align:right}#k-list svg{grid-column:1/-1;width:100%;height:36px;opacity:.55;transition:opacity .2s}#k-list button:hover,#k-list button[aria-pressed=true]{color:var(--ink)}#k-list button:hover svg,#k-list button[aria-pressed=true] svg{opacity:1}#k-list button[aria-pressed=true]{box-shadow:-12px 0 0 var(--ground),-15px 0 0 var(--mark)}
+.noplan{display:none!important}.planned #route{display:none}.gone{fill:rgba(10,14,20,.45)}.rode{stroke:#e0a458;stroke-width:2;stroke-linejoin:round}.here{stroke:#eeedea;stroke-width:2}
+#plan{left:calc(26px + var(--sl));bottom:calc(24px + var(--sb));width:min(44vw,500px);background:rgba(10,14,20,.62);padding:12px 16px 8px;display:grid;gap:8px;--now:var(--ink)}#plan[data-dir="0"]{--now:#9fd8a4}#plan[data-dir="1"]{--now:#f0b765}#plan[data-dir="-1"]{--now:#f09a8a}
+#plan p{display:flex;justify-content:space-between;align-items:baseline;gap:14px;white-space:nowrap}#n-name{font-size:15px}#n-left{font-size:24px}#n-goal{align-items:baseline}#n-w{font-size:52px;font-weight:400}#n-goal em{font:400 16px "Hanken Grotesk",sans-serif;margin-left:6px}#n-say{font-size:20px;color:var(--now)}
+#n-bar{position:relative;height:6px;background:rgba(238,237,234,.18)}#n-ok{position:absolute;top:0;bottom:0;background:rgba(159,216,164,.55)}#n-mark{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:var(--now);transition:left .25s linear;box-shadow:0 0 0 1px rgba(8,10,14,.6)}
+#n-pic svg{display:block;width:100%;height:46px}#n-next{font-size:13px}#n-acts{display:flex;align-items:center;pointer-events:auto}#n-acts button{min-width:44px;min-height:44px;padding:0 8px;font-size:14px}#n-acts #n-less,#n-acts #n-more{font-size:22px;font-weight:400}#n-pct{font-size:14px;min-width:40px;text-align:center}#n-foot{align-items:center!important}
+.planned #ahead{bottom:calc(290px + var(--sb))}#r-plan{display:grid;gap:10px}#r-pic svg{display:block;width:100%;height:84px}#r-plan small{font-size:13px;color:var(--dim)}#r-plan i{display:inline-block;width:14px;height:2px;background:#e0a458;vertical-align:middle;margin-right:6px}#r-ftp{color:var(--mark);text-align:left}#r-ftp:disabled{color:var(--dim)}.planned #res li small{display:block;font-size:13px;color:var(--dim)}.planned #res li{color:var(--ink)}.planned #r-ride .ridechart>p:first-child,.planned #r-ride .strip[data-k="4"]{display:none}
+@media(max-width:1000px){.planned:not(.touch) #plan{width:min(50vw,420px)}}
+@media(max-width:700px) and (orientation:portrait){#o-mode{gap:18px}.planned.touch #plan{left:calc(10px + var(--sl));right:calc(10px + var(--sr));width:auto;bottom:calc(214px + var(--sb));padding:8px 12px 2px;gap:6px}#n-w{font-size:44px}#n-pic svg{height:34px}}
+@media(orientation:landscape){.planned.touch #plan{left:calc(204px + var(--sl));right:calc(204px + var(--sr));width:auto;max-width:460px;margin:0 auto;bottom:calc(8px + var(--sb));padding:6px 12px 0;gap:4px}.touch #n-w{font-size:36px}.touch #n-pic svg{height:24px}.touch #n-say{font-size:17px}.touch #n-left{font-size:20px}}
 /* room */
 #room{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop{background:rgba(8,9,10,.5)}
 #room h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:calc(-24px - var(--sb));background:var(--ground);padding:8px 0 calc(24px + var(--sb))}#m-err{color:#e08374}#room input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name{width:150px}#m-code{width:120px;text-transform:uppercase}
@@ -163,10 +175,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="o-track" role="group" aria-label="賽道"></div>
   <div class="duo tilt" id="o-tilt"></div>
   <div class="duo"><div class="row" id="r-mode"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
+  <div class="row" id="r-plans" hidden><span class="lab">課表</span><button type="button" class="text" id="b-plan"></button></div>
   <div class="row r-set" id="r-level"><span class="lab">難度</span><div class="pick" id="o-level" role="group" aria-label="難度"></div></div>
   <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
   <div class="row r-set" id="r-light"><span class="lab">光線</span><div class="pick" id="o-light" role="group" aria-label="光線"></div></div>
-  <div class="row r-set"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
+  <div class="row r-set" id="r-laps"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
   <div class="duo row"><span class="lab">感測器</span><button type="button" class="text" id="b-gear">未連接，點這裡連接</button></div>
   <div class="duo row" id="r-log" hidden><span class="lab">紀錄</span><button type="button" class="text" id="b-log"></button></div>
@@ -186,6 +199,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <canvas id="map" width="300" height="300"></canvas>
   <div id="route" hidden aria-hidden="true"><canvas id="route-c" width="440" height="120"></canvas><span id="route-t"></span></div>
   <div id="speed"><div id="meter" hidden><div id="mwt"><b class="n" id="mw">–</b><em>W</em></div><div id="mrt"><b class="n" id="mr">–</b><em>轉</em></div><div id="mht" hidden><b class="n" id="mh">–</b><em>bpm</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
+  <div id="plan" hidden><p><span id="n-name"></span><b class="n" id="n-left"></b></p><p id="n-goal"><span><b class="n" id="n-w"></b><em id="n-unit">W</em></span><span id="n-say"></span></p><div id="n-bar"><i id="n-ok"></i><i id="n-mark"></i></div><div id="n-pic"></div><p id="n-foot"><span id="n-next"></span><span id="n-acts"><button type="button" id="n-less" aria-label="強度減 5%">−</button><span id="n-pct"></span><button type="button" id="n-more" aria-label="強度加 5%">＋</button><button type="button" id="n-skip">下一段</button></span></p></div>
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
@@ -198,7 +212,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </div>
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
-<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台和感測器</h2>
   <p id="t-state" class="lab" role="status"></p>
   <div class="live" id="t-live" hidden><div><b class="n" id="t-w">–</b> W<small id="t-wf"></small></div><div><b class="n" id="t-rpm">–</b> 轉／分<small id="t-rf"></small></div><div id="t-hr" hidden><b class="n" id="t-h">–</b> bpm<small id="t-hf"></small></div></div>
@@ -214,6 +228,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
   <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details>
   <button type="button" class="text" id="t-close">關閉</button></dialog>
+<dialog id="plans" aria-labelledby="k-title"><h2 id="k-title">訓練課表</h2>
+  <label class="set"><span>能維持一小時的功率<small>課表的瓦數照這個算。不知道的話，先做一次「功率測試」</small></span><span><input id="k-ftp" type="number" inputmode="numeric" min="50" max="500"> W</span></label>
+  <button type="button" class="text" id="k-use" hidden></button>
+  <div id="k-list" role="group" aria-label="課表"></div>
+  <button type="button" class="main" id="k-close">完成</button></dialog>
 <dialog id="log" aria-labelledby="l-title"><h2 id="l-title">騎乘紀錄</h2><p class="lab">用真實功率騎滿一分鐘就會記下來，留最近 30 次。紀錄只存在這個瀏覽器，清除瀏覽資料時會一起消失。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div><button type="button" class="text" id="l-close">關閉</button></dialog>
 <dialog id="room" aria-labelledby="m-title"><h2 id="m-title" tabindex="-1" autofocus>和朋友一起騎</h2>
   <p id="m-state" class="lab" role="status"></p><p id="m-err" role="alert" hidden></p>
@@ -234,6 +253,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12301900"></script>
+<script type="module" src="./main.js?v=12302230"></script>
 </body>
 </html>
