@@ -1,5 +1,5 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
-import {Track,wrap} from './track.js?v=12290900';
+import {Track,wrap} from './track.js?v=12301900';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62,effort:.78},mid:{name:'一般',pace:.94,assist:.38,effort:.92},hard:{name:'挑戰',pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
@@ -34,9 +34,10 @@ export class Race{
  // this rider enters a race that began `since` seconds ago (3 of them countdown): at the saved place, or behind the last of the others
  enter(since,from){const p=this.me,L=this.track.L;this.start();this.t=Math.max(0,since);if(since<3)return;this.beep=0;this.phase='race';this.clock=since-3;let prog=from?.prog;
   if(prog===undefined){const o=this.riders.filter(r=>r!==p&&!r.out&&!r.done&&r.net.at>=0).sort((a,b)=>a.prog-b.prog)[0];prog=(o?o.prog+o.v*(this.now-o.net.at):0)-7;p.d=o?.d>0?-1.2:1.2;p.v=o?o.v*.8:0}else{p.d=clamp(from.d,-this.track.half,this.track.half);p.v=4}
-  p.prog=Math.max(prog,-20);p.s=wrap(p.prog,L);const k=Math.max(0,Math.floor(p.prog/L));p.part=from?.laps?.length!==k;p.laps=p.part?Array(k).fill(Infinity):[...from.laps];p.lapStart=p.part?this.clock:from.lapStart;p.nextSprint=Math.max(0,Math.floor(p.prog/L+.5));p.power=from?.power??1;if(from?.tally)this.tally=[...from.tally];if(from?.together)this.together=[...from.together];this.place(p)}
+  p.prog=Math.max(prog,-20);p.s=wrap(p.prog,L);const k=Math.max(0,Math.floor(p.prog/L));p.part=from?.laps?.length!==k;p.laps=p.part?Array(k).fill(Infinity):[...from.laps];p.lapStart=p.part?this.clock:from.lapStart;p.nextSprint=Math.max(0,Math.floor(p.prog/L*this.track.gates+.5));p.power=from?.power??1;if(from?.tally)this.tally=[...from.tally];if(from?.together)this.together=[...from.together];this.place(p)}
  place(r,extra=0){const o=this.track.at(r.s,r.d);r.x=o.x;r.y=o.y;r.z=o.z;r.h=Math.atan2(o.tz,o.tx)+extra;r.i=Math.round(r.s/this.track.ds)%this.track.n}
- // sprint points, half way round each lap: the first three across get 3, 2 and 1
+ // sprint points, half way round each lap, or several in each lap of a long route: the first three across get 3, 2 and 1. gate(k): how far from the start point k lies, in laps
+ gate(k){return(k+.5)/this.track.gates}
  cross(r,k,time){const l=this.sprints[k]??=[];if(l.some(o=>o.r===r))return 0;l.push({r,time});l.sort((a,b)=>a.time-b.time);return l.findIndex(o=>o.r===r)+1}
  score(r){return this.sprints?.reduce((s,l)=>{const i=l.findIndex(o=>o.r===r);return s+(i>=0&&i<3?3-i:0)},0)||0}
  get now(){return this.clock+(this.after||0)}
@@ -109,7 +110,7 @@ export class Race{
     for(const[r,m]of[[a,sg],[b,-sg]]){const mv=push*m*.5*(r.player?1:1.2);if(r.player){const o=this.track.at(r.s,0);r.x-=o.tz*mv;r.z+=o.tx*mv;this.locate(r)}else if(!r.net)r.d=clamp(r.d+mv,-this.track.half,this.track.half)}
     if(Math.abs(rs)>.9&&rear.v>front.v){const e=rear.v-front.v;rear.v-=e*.8;front.v+=e*.15;if((a.player||b.player)&&e>.8)this.emit('bump',{power:Math.min(1,e/5)})}}}}
  progress(r,dt){const adv=r.v*dt;r.wheel+=adv/.339;const ratio=r.v<5?2.6:r.v<9?3.4:4.25;const cad=r.pedal?(r.player&&this.human&&r.rpm?r.rpm/60*2*Math.PI*dt:adv/(.339*ratio)):0;r.cad=cad/dt;r.crank+=cad;
-  if(r.done||r.net)return;if(this.shared){const k=Math.floor(r.prog/this.track.L-.5);if(k>=0&&k<this.laps&&k>=(r.nextSprint||0)){r.nextSprint=k+1;const time=this.clock-(r.prog-(k+.5)*this.track.L)/Math.max(.5,r.v);this.emit('sprint',{k,time,place:this.cross(r,k,time)})}}const clock=this.clock+(this.after||0);const lap=Math.floor(r.prog/this.track.L);if(lap>r.laps.length&&r.prog>0){const over=(r.prog-lap*this.track.L)/Math.max(.5,r.v),at=clock-over;r.laps.push(r.part?Infinity:at-r.lapStart);r.part=false;r.lapStart=at;
+  if(r.done||r.net)return;if(this.shared){const L=this.track.L,N=this.track.gates,k=Math.floor(r.prog/L*N-.5);if(k>=0&&k<this.laps*N&&k>=(r.nextSprint||0)){r.nextSprint=k+1;const time=this.clock-(r.prog-this.gate(k)*L)/Math.max(.5,r.v);this.emit('sprint',{k,time,place:this.cross(r,k,time)})}}const clock=this.clock+(this.after||0);const lap=Math.floor(r.prog/this.track.L);if(lap>r.laps.length&&r.prog>0){const over=(r.prog-lap*this.track.L)/Math.max(.5,r.v),at=clock-over;r.laps.push(r.part?Infinity:at-r.lapStart);r.part=false;r.lapStart=at;
    if(r.laps.length>=this.laps){r.done=at;if(r.player){this.phase='done';this.emit('finish',{time:at,rank:this.rank(r)})}}else if(r.player)this.emit('lap',{n:r.laps.length,time:r.laps.at(-1)})}}
  // seconds to the rider in front and behind; null when there is none
  gap(k){const o=this.order(),i=o.indexOf(this.me),r=o[i+k];return r&&!r.out?{r,t:Math.abs(r.prog-this.me.prog)/Math.max(4,(r.v+this.me.v)/2)}:null}

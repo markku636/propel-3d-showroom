@@ -45,7 +45,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #o-track button{display:grid;grid-template-columns:58px 1fr auto;gap:16px;align-items:center;width:100%;min-height:76px;text-align:left;border-top:1px solid var(--line);color:var(--dim);transition:color .2s}#o-track button:last-child{border-bottom:1px solid var(--line)}#o-track button:hover,#o-track button[aria-pressed=true]{color:var(--ink)}
 #o-track b{font-size:20px;font-weight:400}#o-track small{font-size:14px}#o-track svg{width:58px;height:46px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}#o-track button[aria-pressed=true] svg{stroke-width:2.2;stroke:var(--mark)}
 .row{display:flex;align-items:center;gap:24px}.row>.lab{width:58px;flex:none}.pick{display:flex;gap:26px}.pick button{min-height:44px;color:var(--dim)}.pick button[aria-pressed=true]{color:var(--ink)}
-.duo{margin-top:-14px}
+#r-len{margin-bottom:-14px}.duo{margin-top:-14px}
 .two-btn{display:flex;gap:26px;align-items:center;position:sticky;bottom:0;background:var(--ground);box-shadow:0 0 0 8px var(--ground)}.two-btn .main{flex:1}
 #best{font-size:14px;color:var(--dim)}#best b{font-weight:500;color:var(--ink)}
 .keys{display:grid;grid-template-columns:58px 1fr;gap:3px 16px;font-size:13px;color:var(--dim)}.keys dt{color:var(--ink)}
@@ -93,7 +93,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .touch #crew{top:calc(212px + var(--st));left:calc(22px + var(--sl))}.touch #sig{bottom:calc(120px + var(--sb))}#r-list small{display:block;font-size:13px;color:var(--mark)}
 @media(max-width:700px){#sig{flex-direction:column;left:auto;right:calc(8px + var(--sr));transform:none;bottom:calc(230px + var(--sb))!important;align-items:flex-end}#sig button{min-height:40px}}
 @media(max-height:520px) and (orientation:landscape){.touch #crew{top:calc(62px + var(--st));left:calc(140px + var(--sl))}.sensors.touch #crew{left:calc(270px + var(--sl))}.touch #sig{bottom:calc(8px + var(--sb))}}
-.inroom #r-mode,.guest #o-track,.guest .duo .r-set{display:none}
+.inroom #r-mode,.guest #o-track,.guest #r-len,.guest .duo .r-set{display:none}
 /* pause and result */
 .sheet{position:fixed;inset:0;display:grid;justify-items:end;background:rgba(8,9,10,.34)}
 .sheet>div{width:min(440px,100%);height:100%;overflow:auto;background:var(--ground);padding:calc(44px + var(--st)) calc(var(--gut) + var(--sr)) calc(30px + var(--sb)) var(--gut);display:flex;flex-direction:column;gap:30px;touch-action:pan-y}
@@ -149,6 +149,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </section>
 <section id="menu" hidden>
   <h1>選賽道</h1>
+  <div class="row" id="r-len"><span class="lab">長度</span><div class="pick" id="o-len" role="group" aria-label="賽道長度"></div></div>
   <div id="o-track" role="group" aria-label="賽道"></div>
   <div class="duo tilt" id="o-tilt"></div>
   <div class="duo"><div class="row" id="r-mode"><span class="lab">玩法</span><div class="pick" id="o-mode" role="group" aria-label="玩法"></div></div>
@@ -215,6 +216,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="text" id="m-close">關閉</button></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12301800"></script>
+<script type="module" src="./main.js?v=12301900"></script>
 </body>
 </html>
