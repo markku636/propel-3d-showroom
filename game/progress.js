@@ -34,15 +34,15 @@ const km=m=>(m/1000).toFixed(1),date=t=>{const d=new Date(t);return`${d.getMonth
 export const span=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`};
 // what the last 28 days say, in one sentence
 export function verdict(a,kind,now=Date.now()){const[x,y]=spans(a,kind,now);if(!x.n)return'最近 28 天還沒有騎。';if(!y.n)return'再往前的 28 天沒有紀錄。多騎幾週，這裡就會告訴你差多少。';const d=Math.round((x.dist-y.dist)/100)/10,out=[d?`${d>0?'多':'少'}騎 ${Math.abs(d)} 公里`:'騎得一樣遠'];
- if(kind==='w'){const n=[300,60,1200,5].find(n=>x.best[n]&&y.best[n]);if(n){const w=x.best[n]-y.best[n];out.push(`${NAMES[n]}最佳功率${w?`${w>0?'高':'低'} ${Math.abs(w)} W`:'一樣'}`)}}return`最近 28 天比再前 28 天${out.join('，')}。`}
+ if(kind==='w'){const n=[300,60,1200,5].find(n=>x.best[n]&&y.best[n]);if(n){const w=x.best[n]-y.best[n];out.push(`${NAMES[n]}最佳功率${w?`${w>0?'高':'低'} ${Math.abs(w)}\u00a0W`:'一樣'}`)}}return`最近 28 天比再前 28 天${out.join('，')}。`}
 // for the result page, once the line is in: the week so far, and any stretch that was never ridden harder
 export function after(e,now=Date.now()){const all=diary().filter(o=>o.kind===e.kind),w=total(all.filter(o=>o.at>=monday(now))),old=all.filter(o=>o.at<e.at),best=SECS.filter(n=>e.best[n]).map(n=>[n,top(old,n)?.best[n]||0]).filter(([n,b])=>b&&e.best[n]>b).reverse().slice(0,2);
  return`本週${KIND[e.kind]} ${w.n} 次，共 ${km(w.dist)} 公里，${span(w.secs)}。`+best.map(([n,b])=>`${NAMES[n]}功率新高 ${e.best[n]} W，之前是 ${b} W。`).join('')}
-export function menuText(now=Date.now()){const a=diary();if(!a.length)return'還沒有，騎滿一分鐘就會留下來';const w=a.filter(e=>e.at>=monday(now));return w.length?`本週 ${w.length} 次，${km(sum(w,e=>e.dist))} 公里`:`上次 ${date(a[0].at)}，${km(a[0].dist)} 公里`}
+export function menuText(now=Date.now()){const a=diary();if(!a.length)return'還沒有，騎滿一分鐘就會留下來';const k=a[0].kind,w=a.filter(e=>e.kind===k&&e.at>=monday(now));return w.length?`本週${KIND[k]} ${w.length} 次，${km(sum(w,e=>e.dist))} 公里`:`上次 ${date(a[0].at)}，${km(a[0].dist)} 公里`}
 
 // ---- the screen
 const WHAT={dist:'里程',secs:'時間',best:'最佳功率'};
-const nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=v*.999)};
+const nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,1.5,2,3,4,5,6,8,10].map(k=>k*p).find(k=>k>=v*.999)};
 export class Panel{
  // el: where to draw; onkind: told which version is on show
  constructor(el,onkind){Object.assign(this,{el,onkind,kind:null,what:'dist',secs:null,at:null});el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -53,7 +53,7 @@ export class Panel{
  show(now=Date.now()){const a=diary(),k=this.kind??='p',mine=a.filter(e=>e.kind===k),W=weeks(a,k,now),watts=k==='w',what=watts?this.what:this.what==='best'?'dist':this.what,pick=(key,list,on)=>`<div class="pick" role="group" aria-label="${{kind:'版本',what:'看哪一項',secs:'多長的功率'}[key]}">${list.map(([v,t])=>`<button type="button" data-${key}="${v}" aria-pressed="${String(v)===String(on)}">${t}</button>`).join('')}</div>`;
   const n=this.secs??=[300,60].find(n=>mine.some(e=>e.best[n]))||60,i=Math.max(0,W.findIndex(w=>w.from===(this.at??W.at(-1).from))),w=W[i],p=i?W[i-1]:weeks(a,k,now,13)[0],head=pick('kind',Object.entries(KIND),k);
   if(!mine.length){this.el.innerHTML=head+`<p class="lab">${watts?'還沒有紀錄。用真實功率騎滿一分鐘就會留下來。':'還沒有紀錄。騎滿一分鐘就會留下來，沒騎完也算。'}</p>`;return}
-  const last=i===W.length-1,fig=(t,v,u,o)=>`<div>${t}<span class="n">${v}${u?`<em>${u}</em>`:''}</span><small>${last?'上週':'前一週'} ${o}</small></div>`,big=s=>span(s).replace(/[^\d ]+/g,m=>`<em>${m}</em>`);
+  const last=i===W.length-1,fig=(t,v,u,o)=>`<div>${t}<span class="n">${v}${u?`<em>${u}</em>`:''}</span><small>${last?'上週':'前一週'} ${o}</small></div>`,big=s=>span(s).replace(/ ?(\D+?) ?(?=\d|$)/g,'<em>$1</em>');
   const best=watts?fig(NAMES[n]+'最佳',w.best[n]||'–',w.best[n]?'W':'',p.best[n]?p.best[n]+' W':'沒有'):'';
   this.el.innerHTML=head+`<div class="week"><p class="lab">${date(w.from)} 到 ${date(w.to-DAY/2)}${last?'，本週到目前為止':''}</p><div class="sum">${fig('里程',km(w.dist),'公里',km(p.dist))}${fig('時間',big(w.secs),'',span(p.secs))}${fig('次數',w.n,'次',p.n)}${best}</div></div>`
    +`<div class="turn">${pick('what',Object.entries(WHAT).filter(([v])=>watts||v!=='best'),what)}${what==='best'?pick('secs',SECS.map(s=>[s,NAMES[s]]),n):''}</div>`+this.chart(W,what,n,i)

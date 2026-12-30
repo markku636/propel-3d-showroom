@@ -161,7 +161,7 @@ function endRide(done=false){const r=rec.end(done);if(!r){if(!race?.rec)played()
 // a ride without watts leaves one line: how far and how long, counted from where this rider came in
 function played(){if(!race||race.human||!['race','done'].includes(race.phase))return;const m=race.me,o=race.since||{clock:0,prog:0},secs=(m.done||race.clock)-o.clock;race.at??=Date.now()-Math.round(secs*1000);diarize({at:race.at,kind:'p',secs,dist:Math.max(0,m.prog-o.prog),name:`${TRACKS[race.key].name} ${race.laps} 圈${race.group?'，團騎':duel?'，和朋友比賽':trial()?'，計時':''}`,done:!!m.done,best:{}})}
 function diarize(e){if(e.secs<Progress.MIN)return;race.week=Progress.note(e)?Progress.after(e):'瀏覽器沒有空間了，這次沒有存進進步紀錄。';logRow()}
-const logRow=()=>put('b-log',Progress.menuText());logRow();
+const logRow=()=>{$('b-log').textContent=Progress.menuText()};logRow();
 const growth=new Progress.Panel($('l-prog'),k=>{$('l-full').hidden=k!=='w'||!Ride.rides().length;logShow();logRow()});
 const rideText=r=>`${(r.sum.dist/1000).toFixed(2)} 公里　${Ride.clock(r.secs)}　${r.sum.w} W${r.sum.bpm?`　${r.sum.bpm} bpm`:''}`,more=r=>[Ride.bests(r),r.sum.np?`標準化功率 <b>${r.sum.np} W</b>`:'',`作功 <b>${r.sum.kj} kJ</b>`,r.up>2?`爬升 <b>${r.up} 公尺</b>`:'',r.sum.rpm?`平均踏頻 <b>${r.sum.rpm}</b>`:''].filter(Boolean).join('　');
 function logShow(){const a=Ride.rides();$('l-list').innerHTML=a.map(r=>`<details data-at="${r.at}"><summary>${Ride.day(r)}　${r.name}${r.done?'':'（沒騎完）'}<small>${rideText(r)}</small></summary>${Ride.chart(r)}<p class="lab">${more(r)}</p><div class="acts"><button type="button" class="text" data-do="get">下載紀錄</button><button type="button" class="text" data-do="del">刪除</button></div></details>`).join('')||'<p class="lab">還沒有紀錄。用真實功率騎滿一分鐘就會留下來。</p>'}
