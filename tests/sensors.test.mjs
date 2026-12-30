@@ -1,11 +1,11 @@
 // Sensors that exist only here: the data formats, the three places, and what happens when one of them fails. Run with node --test tests/*.test.mjs
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readTurns,readPower,readBike,slopeBytes,Link,Trainer} from '../game/trainer.js';
+import {readTurns,readPower,readBike,readPulse,readFeatures,slopeBytes,why,Link,Trainer} from '../game/trainer.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),bytes=(...f)=>{const v=new DataView(new ArrayBuffer(f.reduce((s,[k])=>s+{u8:1,u16:2,i16:2,u24:3,u32:4}[k],0)));let i=0;for(const[k,x]of f){if(k==='u8')v.setUint8(i++,x);else if(k==='u24'){v.setUint16(i,x&65535,true);v.setUint8(i+2,x>>16);i+=3}else if(k==='u32'){v.setUint32(i,x,true);i+=4}else{v[k==='i16'?'setInt16':'setUint16'](i,x,true);i+=2}}return v};
 let ids=0;
 // services: {0x1818: {0x2a63: characteristic}}; every characteristic can be told to send something
-class Char extends EventTarget{constructor(read){super();this.read=read;this.wrote=[]}async startNotifications(){this.live=true}async readValue(){return this.read}async writeValueWithResponse(b){const v=new Uint8Array(b.buffer??b);this.wrote.push([...v]);setTimeout(()=>this.send(bytes(['u8',0x80],['u8',v[0]],['u8',1])),1)}send(v){this.value=v;this.dispatchEvent(new Event('characteristicvaluechanged'))}}
-class Device extends EventTarget{constructor(name,services){super();this.id='d'+ids++;this.name=name;this.services=services;this.gatt={connect:async()=>{if(this.gone)throw new Error('gone');this.open=true;return this.gatt},disconnect:()=>{this.open=false},getPrimaryService:async id=>{const s=services[id];if(!s)throw new Error('none');return{getCharacteristic:async c=>{if(!s[c])throw new Error('none');return s[c]}}}}}
+class Char extends EventTarget{constructor(read){super();this.read=read;this.wrote=[]}async startNotifications(){this.live=true}async readValue(){return this.read}async writeValueWithResponse(b){const v=new Uint8Array(b.buffer??b);this.wrote.push([...v]);setTimeout(()=>this.send(bytes(['u8',0x80],['u8',v[0]],['u8',this.says?.(v[0])??1])),1)}send(v){this.value=v;this.dispatchEvent(new Event('characteristicvaluechanged'))}}
+class Device extends EventTarget{constructor(name,services){super();this.id='d'+ids++;this.name=name;this.services=services;this.gatt={connect:async()=>{this.asked=(this.asked||0)+1;if(this.gone||this.shy-->0)throw new Error('gone');this.gatt.connected=this.open=true;return this.gatt},disconnect:()=>{this.gatt.connected=this.open=false},getPrimaryService:async id=>{if(this.cut-->0)this.gatt.connected=false;const s=services[id];if(!s)throw new Error('none');return{getCharacteristic:async c=>{if(!s[c])throw new Error('none');return s[c]}}}}}
  lose(){this.gone=true;this.dispatchEvent(new Event('gattserverdisconnected'))}}
 let next=null;Object.defineProperty(globalThis.navigator,'bluetooth',{value:{requestDevice:async o=>{Device.asked=o;if(!next)throw Object.assign(new Error('x'),{name:'NotFoundError'});return next}},configurable:true});
 const pair=(t,slot,d)=>{next=d;return t.pick(slot)};
@@ -29,3 +29,28 @@ test('three devices: who gives what, the own choice, and stepping in',async()=>{
 test('a sleeping sensor keeps its place until another one measures something',async()=>{const t=new Trainer(),h=trainer(),p=meter();await pair(t,'trainer',h);await pair(t,'power',p);turn(h,0,0);watts(p,0);t.slots.power.seen-=9000;assert.equal(t.source('watts'),'power');turn(h,150,70);assert.equal(t.source('watts'),'trainer');assert.equal(t.watts,150);watts(p,155);assert.equal(t.source('watts'),'power')});
 
 test('one device in two places: one connection, let go only when both are empty',async()=>{const t=new Trainer(),p=meter();await pair(t,'trainer',p);await pair(t,'cadence',p);assert.equal(t.links.length,1);watts(p,100,[1,0]);watts(p,100,[2,1024]);assert.ok(Math.abs(t.cadence-60)<.1);await t.stop('trainer');assert.equal(p.open,true);assert.equal(t.watts,0);assert.ok(t.cadence>0);await t.stop('cadence');assert.equal(p.open,false)});
+
+const strap=(bpm=0x2a37)=>new Device('fenix 7',{0x180d:{0x2a37:new Char()},0x180f:{0x2a19:new Char(bytes(['u8',12]))}}),beat=(d,...f)=>d.services[0x180d][0x2a37].send(bytes(...f));
+
+test('heart rate: both formats, no contact reads nothing, it is no source of watts, and it goes quiet when the watch does',async()=>{assert.equal(readPulse(bytes(['u8',0],['u8',142])),142);assert.equal(readPulse(bytes(['u8',1|16],['u16',256],['u16',900])),256);
+ const t=new Trainer(),d=strap();assert.equal(await pair(t,'heart',d),true);assert.deepEqual(Device.asked.filters,[{services:[0x180d]}]);assert.equal(t.on,false);assert.equal(t.any,true);assert.equal(t.heart,0);beat(d,['u8',6],['u8',131]);assert.equal(t.heart,131);beat(d,['u8',4],['u8',0]);assert.equal(t.heart,131);assert.equal(t.source('watts'),null);assert.equal(t.source('rpm'),null);assert.equal(t.slots.heart.battery,12);
+ t.slots.heart.beat-=6100;assert.equal(t.heart,0);await pair(t,'heart',meter());assert.match(t.errors.heart,/廣播心率/);assert.equal(t.slots.heart,null)});
+
+test('a trainer that passes the heart rate on is used until the strap is there',async()=>{const t=new Trainer(),d=trainer();d.services[0x180d]={0x2a37:new Char()};await pair(t,'trainer',d);beat(d,['u8',0],['u8',120]);assert.equal(t.heart,120);const s=strap();await pair(t,'heart',s);beat(s,['u8',0],['u8',125]);assert.equal(t.heart,125);assert.equal(t.source('bpm'),'heart')});
+
+test('a device that is still waking up gets three tries, and a line that breaks is not called a device without watts',async()=>{const t=new Trainer(),seen=[];const u=new Trainer(x=>seen.push(x.slots.power?.tries));const d=meter();d.shy=2;assert.equal(await pair(u,'power',d),true);assert.equal(d.asked,3);assert.ok(seen.includes(3));
+ const e=meter();e.cut=99;assert.equal(await pair(t,'power',e),false);assert.match(t.errors.power,/馬上又斷了/);const g=pedals();assert.equal(await pair(t,'power',g),false);assert.equal(g.asked,1);assert.match(t.errors.power,/沒有提供功率/);
+ assert.match(why(new Error('timeout'),'trainer'),/沒有回應.*Zwift/);assert.match(why(Object.assign(new Error('GATT Server: not authorized'),{}),'heart','fenix'),/fenix要先同意配對/)});
+
+test('the list closed without a choice says what to look for; Bluetooth switched off says that',async()=>{const t=new Trainer();await pair(t,'heart',null);assert.equal(t.errors.heart,'');assert.match(t.hints.heart,/廣播心率/);const b=navigator.bluetooth,f=b.requestDevice;b.requestDevice=async()=>{throw Object.assign(new Error('Bluetooth adapter not available.'),{name:'NotFoundError'})};await t.pick('power');assert.match(t.errors.power,/沒有打開/);b.requestDevice=f});
+
+test('last time: remembered by name, connected again without the list, and the list when that fails',async()=>{let kept;const t=new Trainer(),d=meter();t.onkeep=k=>kept=structuredClone(k);await pair(t,'power',d);assert.deepEqual(kept.power,{id:d.id,name:'Meter'});await t.stop('power');assert.deepEqual(t.waiting,['power']);Device.asked=null;assert.equal(await t.all(),true);assert.equal(Device.asked,null);watts(d,180);assert.equal(t.watts,180);await t.stop();
+ // after a reload the browser's list is asked for just this name
+ const u=new Trainer(()=>{},()=>{},kept);assert.deepEqual(u.waiting,[]);next=d;assert.equal(await u.again('power'),true);assert.deepEqual(Device.asked.filters,[{name:'Meter'}]);await u.stop();
+ // unless the browser itself remembers its permissions
+ const v=new Trainer(()=>{},()=>{},kept);navigator.bluetooth.getDevices=async()=>[d];await v.check();delete navigator.bluetooth.getDevices;assert.deepEqual(v.waiting,['power']);d.gone=true;assert.equal(await v.again('power'),false);assert.deepEqual(v.waiting,[]);assert.match(v.errors.power,/沒有連上/)});
+
+test('the resistance test: says yes or why not, and hands the resistance back; another app may take it over',async()=>{const t=new Trainer(),d=trainer(),c=d.services[0x1826][0x2ad9];d.services[0x1826][0x2ada]=new Char();d.services[0x1826][0x2acc]=new Char(bytes(['u32',0],['u32',1<<13]));assert.deepEqual(readFeatures(bytes(['u32',0],['u32',1<<13])),{slope:true,watts:false});await pair(t,'trainer',d);const l=t.slots.trainer;
+ assert.equal(await l.trial(5),true);assert.deepEqual(c.wrote.map(b=>b[0]),[0,7,0x11,0x11,1]);assert.match(l.tested,/^接受/);assert.ok(t.notes.some(n=>n[0]==='自稱能模擬坡度'&&n[1]==='能'));
+ c.says=op=>op===0x11?2:1;assert.equal(await l.trial(5),false);assert.match(l.tested,/坡度指令（不支援）/);c.says=()=>5;assert.equal(await l.trial(5),false);assert.match(l.tested,/阻力控制（沒有權限）/);
+ c.says=null;t.slope(2);await wait(30);assert.equal(l.ready,true);d.services[0x1826][0x2ada].send(bytes(['u8',255]));assert.equal(l.ready,false);await t.stop()});
