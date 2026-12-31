@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12312211';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01010045';
-import {NIGHT} from './human.js?v=12312211';
-import {older,read as readKit} from './kits.js?v=12312211';
-import {Wardrobe} from './wardrobe.js?v=12312211';
-import {buildWorld} from './world.js?v=01010045';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01010900';
+import {NIGHT} from './human.js?v=01010900';
+import {older,read as readKit} from './kits.js?v=01010900';
+import {Wardrobe} from './wardrobe.js?v=01010900';
+import {buildWorld} from './world.js?v=01010900';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=01010045';
+import {Garage} from './garage.js?v=01010900';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -32,7 +32,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01010045';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01010900';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -58,7 +58,12 @@ function size(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(quality)
  if(mode==='garage'){const g=garageFree();cam.setViewOffset(w,h,0,Math.round(h/2-(g.top+g.h/2)),w,h)}else if(mode==='menu'&&r.width){const tall=r.top>10;tall?cam.setViewOffset(w,h,0,Math.round((h-r.top)/2),w,h):cam.setViewOffset(w,h,-Math.round(r.right/2),0,w,h)}else if(mode==='result'||mode==='pause'){const b=$(mode==='pause'?'pause':'res').firstElementChild.getBoundingClientRect(),tall=b.width>w*.8;resFree=tall?Math.max(.2,b.top/h):1;resWide=tall?1:Math.max(.3,Math.max(b.left,w-b.right)/w);tall?cam.setViewOffset(w,h,0,Math.round((h-b.top)/2),w,h):cam.setViewOffset(w,h,b.left<w-b.right?-Math.round(b.right/2):Math.round((w-b.left)/2),0,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
 addEventListener('resize',size);const setPixels=()=>{quality=top_=pixels();size()};
 // the part of the screen the choosing screen leaves for the bike
-function garageFree(){const H=innerHeight,W=innerWidth,p=$(shop.on?'shop':wardrobe.on?'suits':fitting?.shown?'fits':'g-panel').getBoundingClientRect(),side=(shop.on||wardrobe.on||fitting?.shown)&&p.left>1,v=$('g-views').getBoundingClientRect(),t=W<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=W<=560?v.top:side?H-t:p.top;return{top:t,h:Math.max(80,b-t),x:0,w:side?p.left:W,H,W}}
+// after the rider and the hat are chosen, the rider gets on the bike and rides for a few seconds. Waits for the seal if it is still on its way; one press goes on at once
+let riding=false,overRide=()=>{};
+async function ridden(){if(riding||matchMedia('(prefers-reduced-motion:reduce)').matches)return;riding=true;const box=$('w-show'),say=box.firstElementChild,seal=!!readKit(wardrobe.code)?.seal,end=()=>{if(!riding)return;riding=false;removeEventListener('keydown',key,true);box.hidden=true;$('garage').classList.remove('riding');garage.stop();garage.rider(wardrobe.on);if(mode==='garage'&&!wardrobe.on)$('next').focus({preventScroll:true})},key=e=>{if(['Enter','Space','Escape'].includes(e.code)){e.preventDefault();e.stopPropagation();end()}};overRide=end;
+ addEventListener('keydown',key,true);$('w-skip').onclick=end;$('garage').classList.add('riding');say.textContent='';box.hidden=false;garage.rider(true);const t0=performance.now();while(riding&&(!garage.crew||sealed())&&performance.now()-t0<9000)await rest_(80);if(!riding)return;if(!garage.crew||sealed()){end();return}
+ garage.rider(true);say.textContent=seal?'海豹上車了':'準備出發';garage.show_(end)}
+function garageFree(){const H=innerHeight,W=innerWidth;if(riding){const b=$('w-show').getBoundingClientRect().top;return{top:H*.04,h:Math.max(80,b-H*.04-18),x:0,w:W,H,W}}const p=$(shop.on?'shop':wardrobe.on?'suits':fitting?.shown?'fits':'g-panel').getBoundingClientRect(),side=(shop.on||wardrobe.on||fitting?.shown)&&p.left>1,v=$('g-views').getBoundingClientRect(),t=W<=560?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=W<=560?v.top:side?H-t:p.top;return{top:t,h:Math.max(80,b-t),x:0,w:side?p.left:W,H,W}}
 const getJSON=pullJSON;
 let wanting=0,folk=null,riders=null,fitting=null;
 // the free middle of the screen, for the panel that says what is being prepared
@@ -120,7 +125,7 @@ async function drawRoads(){for(const b of [...$('o-track').children].sort((a,b)=
 const BAR=['極速','加速','過彎','體力恢復'],MOVES=[['top',9],['push',4],['grip',4],['rest',1.5]];
 function bikeInfo(){const b=BIKES[pick.bike],e=fitting.effect,n=changed(fitting.now);put('g-parts',n?`換了 ${n} 樣零件`:'原廠零件');$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${clamp(b.bars[i]+(e[MOVES[i][0]]-1)*100*MOVES[i][1],30,100)}%"></i></dd>`).join('');shop.show()}
 let dressing=null;const repaint=(live=false)=>{const g=read(pick.prod)?.bike;if(garage&&g&&!light.has(g)){const j=wait.begin(`正在下載 ${BIKES[g].name}`);let n=0;light.get(g,k=>j.say('',(n+=k)/bytes('light',g))).then(()=>j.end(),async()=>{await j.fail('這台車沒有下載成功，看一下網路');j.end();repaint()})}
- peloton?.paint(pick.prod).catch(()=>{});if(garage){garage.live=live;garage.paint(pick.prod).catch(e=>console.warn('model',e))}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{if(wardrobe.on&&garage&&!garage.crew&&!dressing){dressing=wait.begin('正在準備騎士');const done=()=>{dressing?.end();dressing=null};(riders??=ridersIn()).then(done,done)}peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on);room.tellMe({kit:older(wardrobe.code),suit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod);
+ peloton?.paint(pick.prod).catch(()=>{});if(garage){garage.live=live;garage.paint(pick.prod).catch(e=>console.warn('model',e))}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{if(wardrobe.on&&garage&&!garage.crew&&!dressing){dressing=wait.begin('正在準備騎士');const done=()=>{dressing?.end();dressing=null};(riders??=ridersIn()).then(done,done)}peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on||riding);room.tellMe({kit:older(wardrobe.code),suit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod,()=>ridden());
 fitting=new Fitting(pick,store,{rider:()=>({kg:gear.kg,watts:gear.ftp}),moved:()=>bikeInfo(),changed:()=>{bikeInfo();rims();if(world)newRace()}});
 let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
@@ -148,7 +153,7 @@ const sorry=t=>new Promise(r=>{$('load').hidden=false;$('load').classList.remove
 function fail(e){console.error(e);sorry('這裡出了問題，沒有準備好').then(()=>location.reload())}
 // close to the camera and not in a hurry (menu, pause, replay): the choosing screen lends its finely made bike
 let lent=false;function lend(on){on=on&&tier>0&&!plain&&!!garage?.fine&&garage.bike!==garage.proxy;if(on===lent)return;lent=on;const to=on?scene:garage.scene;for(const m of garage.bike.all)to.add(m);if(!on)garage.bike.place(garage.P);garage.bike.vis(true);peloton.bike.vis(!on)}
-function open(m){if(m==='garage')lend(false);if(m!=='pause')cutOff=false;mode=m;$('menu').hidden=m!=='menu';$('garage').hidden=m!=='garage';if(garage)garage.active=m==='garage';rims();$('hud').hidden=['menu','load','garage','result','pause'].includes(m);$('pad').hidden=!(touch&&m==='race');$('pause').hidden=m!=='pause';$('res').hidden=m!=='result';peek=0;for(const k in key)key[k]=0;for(const b of $('pad').children)b.classList.remove('on');size();if(m!=='garage'){cam.near=.12;cam.far=2500}cam.updateProjectionMatrix();if(m==='menu')best();awake(m==='race'&&pedals());if(m!=='race')trainer.flat();tilt.hold(m)}
+function open(m){if(m!=='garage')overRide();if(m==='garage')lend(false);if(m!=='pause')cutOff=false;mode=m;$('menu').hidden=m!=='menu';$('garage').hidden=m!=='garage';if(garage)garage.active=m==='garage';rims();$('hud').hidden=['menu','load','garage','result','pause'].includes(m);$('pad').hidden=!(touch&&m==='race');$('pause').hidden=m!=='pause';$('res').hidden=m!=='result';peek=0;for(const k in key)key[k]=0;for(const b of $('pad').children)b.classList.remove('on');size();if(m!=='garage'){cam.near=.12;cam.far=2500}cam.updateProjectionMatrix();if(m==='menu')best();awake(m==='race'&&pedals());if(m!=='race')trainer.flat();tilt.hold(m)}
 function teachText(){$('b-teach').textContent=lesson.over?'下一場再教一次怎麼騎':'下一場會邊騎邊教'}$('b-teach').onclick=()=>{lesson.done.clear();lesson.onlearn();teachText()};
 // a short dip to the ground colour between screens
 let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:reduce)').matches){f();return}clearTimeout(veilT);$('veil').classList.add('on');veilT=setTimeout(()=>{f();requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').classList.remove('on')))},290)}
@@ -485,14 +490,14 @@ function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(
   // the names above the riders are drawn now and once more when their letters have arrived
   const names=()=>named.length?named.slice(1):NAMES.slice(1),css=$('fonts');fx=new Extras(scene,names());fx.sprint(duel&&race?.track);Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))).then(()=>{fx.said='';fx.names(names())}).catch(()=>{});
   // what the player has chosen in the meantime counts, not what was chosen when this began
-  peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
+  peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on||riding)})().catch(e=>{riders=null;throw e})}
 // the seal, for whoever chose it: fetched the first time somebody in the group is one, or quietly beforehand while a new player is still choosing. Until it can be drawn, its rider looks like everyone else; a ride does not begin before it is here (sealed)
-let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01010045',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
+let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01010900',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
 let flock=null,asked_=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來',{seen:()=>asked_});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
    // in the garage it comes out as soon as it can stand there; the road is made ready for it behind the scenes
    if(mode==='garage')await studio(Object.values(p.me.seal),undefined,q=>j.say('',.7+.15*q,false));else if(world)await road();p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);if(mode==='garage'&&world)await road();j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
 const sealed=()=>!!readKit(wardrobe.code)?.seal&&!peloton?.flying;
-let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{const d=await getJSON('./helmets.json?v=12312211',k=>j.say('',(n+=k)/SIZE.helmets));await unfold(d,turns());p.helmets(d);j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
+let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{const d=await getJSON('./helmets.json?v=01010900',k=>j.say('',(n+=k)/SIZE.helmets));await unfold(d,turns());p.helmets(d);j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
 // makes things ready to be drawn in the choosing screen
 const studio=(list,to=[garage.rt,null],onto)=>warm(renderer,cam,list,{env:garage.scene.environment,fog:null,lights:lightsOf(garage.scene)},to,{onto});
 // the finer model of the bike: said in the line under the title, because nobody has to wait for it
@@ -503,7 +508,7 @@ async function boot(data){if(data?.pick)Object.assign(pick,data.pick);if(tour())
  for(;;)try{let n=0;const all=bytes('light',pick.bike);bar('正在下載車子',.1);await Promise.all([light.get(pick.bike,k=>bar('正在下載車子',.1+.5*(n+=k)/all)),logosIn()]);
   bar('正在準備車子',.6);await rest_();garage??=new Garage(renderer,$('view'),light,await logosIn(),touch||tier<1);garage.onhand=()=>markView();count(renderer,cam,garage.scene);await garage.paint(pick.prod);await studio([garage.scene],[garage.rt,null],p=>bar('正在準備車子',.65+.35*p));break}
  catch(e){console.error(e);await sorry('沒有載入成功，看一下網路')}
- $('bar').style.transform='none';open('garage');if(Trainer.supported)trainer.check();last=performance.now();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}));if(wardrobe.fresh&&!/[?&](room|dare)=/.test(location.search))wardrobe.open(true);
+ $('bar').style.transform='none';open('garage');if(Trainer.supported)trainer.check();last=performance.now();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}));if(wardrobe.fresh&&!/[?&](room|dare)=/.test(location.search))wardrobe.open('who',true);
  folk=folkIn();folk.catch(()=>{});riders??=ridersIn();riders.catch(()=>{});if(wardrobe.fresh)riders.then(()=>sealIn(peloton)).catch(()=>{});invited();daring();
  setTrack(pick.track).then(()=>{drawRoads().catch(()=>{}).then(finer).catch(e=>console.warn('finer model',e));if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);

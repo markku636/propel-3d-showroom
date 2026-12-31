@@ -1,9 +1,9 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=01010045';
-import {turns,lit} from './wait.js?v=01010045';
+import {Bike,standing,surfaces} from './riders.js?v=01010900';
+import {turns,lit} from './wait.js?v=01010900';
 import {read} from './finish.js?v=12292400';
-import {still} from './human.js?v=12312211';
+import {still} from './human.js?v=01010900';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
 const V=(...a)=>new THREE.Vector3(...a),MAN=[V(.33,1.60,0),V(-.55,1.30,0),V(.30,1.40,.30),V(.30,1.40,-.30)],HEAD=V(.32,1.38,0),SEAL=[V(.30,2.0,0),V(-.5,1.35,0),V(.45,1.56,.32),V(.45,1.56,-.32)],FACE=V(.32,1.60,0);
 const FULL='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
@@ -40,9 +40,23 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  // a few hundred points of the bike, so that the camera distance always shows all of it
  points(){const l=[],v=V(),own=this.models.has('sl')?'sl':['pro','tcr'].find(g=>this.models.has(g));for(const m of this.proxy.all){if(m.userData.grade&&m.userData.grade!==own)continue;const p=m.geometry.attributes.position,n=Math.max(1,Math.floor(p.count/160));for(let i=0;i<p.count;i+=n)l.push(v.fromBufferAttribute(p,i).applyMatrix4(m.matrix).clone())}this.pts=l}
  // the rider sits on the bike while their clothes are being chosen: the player's own figure, lent by the race
- rider(on){if(!this.crew||on===!!this.man)return;const l=this.crew.mine;if(on){this.man=still();for(const m of l)this.scene.add(m);this.crew.firstPerson(false)}else{this.man=null;for(const m of l)this.crew.scene.add(m);this.near=false;for(const b of new Set([this.bike,this.proxy]))b.place(this.P);this.points()}}
+ rider(on){if(!this.crew||on===!!this.man)return;const l=this.crew.mine;if(on){this.man=still();for(const m of l)this.scene.add(m);this.crew.firstPerson(false)}else{this.man=null;if(this.act)this.stop();for(const m of l)this.crew.scene.add(m);for(const m of Object.values(this.crew.me.mesh))m.visible=true;this.near=false;for(const b of new Set([this.bike,this.proxy]))b.place(this.P);this.points()}}
  // a slow turn of the pedals; near = the camera goes to the head
- ride(dt){const p=this.man,t=this.clock=(this.clock||0)+dt;this.crew.move(0,p,{x:0,y:0,z:0,h:0,lean:0,crank:t*1.5,wheel:t*4,v:9,sprint:0,pedal:1,seat:1,look:.10*Math.sin(t*.5)},dt,t);this.crew.settle(this.crew.me,[p]);for(const b of new Set([this.bike,this.proxy]))b.place(p.parts)}
+ ride(dt){if(this.act){this.stage(dt);return}const p=this.man,t=this.clock=(this.clock||0)+dt;this.crew.move(0,p,{x:0,y:0,z:0,h:0,lean:0,crank:t*1.5,wheel:t*4,v:9,sprint:0,pedal:1,seat:1,look:.10*Math.sin(t*.5)},dt,t);this.crew.settle(this.crew.me,[p]);for(const b of new Set([this.bike,this.proxy]))b.place(p.parts)}
+ // the player's rider shown on the bike after the choice: waves beside it, hops on, pedals off, sprints and cheers. gone() is called at the end; stop() ends it early
+ show_(gone){this.near=false;this.spin=false;const n=this.room&&this.room.w<this.room.h;this.act={t:0,c:.35,w:0,s:0,gone,x:n?.62:.12,z:n?.34:.66,tall:1};this.rate=3}
+ stop(){const a=this.act;if(!a)return;this.act=null;if(this.lane)this.lane.visible=false;this.clock=a.c/1.5;a.gone()}
+ stage(dt){const a=this.act,p=this.man,t=a.t+=dt,ss=(x,y)=>{const u=Math.min(1,Math.max(0,(t-x)/(y-x)));return u*u*(3-2*u)},on=t>1.7,go=on?ss(1.9,3.6):0,sprint=t>4.1&&t<5.7?1:0,cheer=t>5.9?1:0;
+  this.to={az:(60-88*ss(1.8,4.0)+84*ss(4.4,6.2))*D,el:(5-2*go)*D,k:1-.02*go};a.tall=1-ss(1.3,2.4);
+  a.c+=dt*go*(6.5+4*sprint)*(cheer?.25:1);const v=go*(9+4*sprint);a.w+=dt*v*3;a.s+=dt*v*.55;
+  const still_={x:0,y:0,z:0,h:0,lean:0,barAngle:0};let r;
+  if(!on){const u=Math.max(0,(t-1.2)/.5),k=60*D;r={...still_,feet:2,since:t+.6,x:a.x*(1-u),z:a.z*(1-.7*u),y:.42*u*(2-u),h:Math.PI/2-k}}
+  else r={...still_,y:Math.max(0,.24*(1-((t-1.7)/.2)**2)),crank:a.c,wheel:a.w,v:9*go+.4,sprint,cheer,pedal:go>.02&&!cheer?1:0,seat:1,look:.25*(1-go)};
+  if(on&&!a.on){a.on=true;Object.assign(p,{stand:0,cheer:0,rest:0,drop:0,low:0,turn:0,way:0})}
+  this.crew.move(0,p,r,dt,t);this.crew.settle(this.crew.me,[p]);const P=on&&r.y<=0?p.parts:this.P;for(const b of new Set([this.bike,this.proxy]))b.place(P);
+  // white dashes on the floor run past below the wheels
+  this.lane??=(()=>{const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(.46,.03).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{o:{value:0}},vertexShader:'varying vec3 w;void main(){vec4 q=instanceMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'varying vec3 w;uniform float o;void main(){gl_FragColor=vec4(vec3(.62),o*smoothstep(2.1,.9,abs(w.x)));}'}),10);m.frustumCulled=false;m.renderOrder=-4;this.scene.add(m);return m})();this.lane.visible=true;this.lane.material.uniforms.o.value=.55*go;const m=new THREE.Matrix4();for(let i=0;i<10;i++)this.lane.setMatrixAt(i,m.makeTranslation(((i%5)*.92-a.s%4.6+9.2)%4.6-2.3,.004,i<5?.52:-.52));this.lane.instanceMatrix.needsUpdate=true;
+  if(t>7.4)this.stop()}
  zoom(f){this.to.k=Math.min(1.35,Math.max(.22,this.to.k*f))}
  look(near){this.spin=false;this.rate=3.1;let d=(near?66:52)*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:(near?4:6)*D,k:1}}
  view(n){const[a,e,k]=VIEWS[n];this.spin=false;this.near=false;this.rate=3.1;let d=a*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:e*D,k}}
@@ -69,10 +83,11 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
   // the picture seen by the mirrored camera is upside down, so its lookup is turned over again
   this.tm.value.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
   const both=this.bike!==this.proxy;if(both){this.bike.vis(false);this.proxy.vis(true)}this.bg.visible=this.floor.visible=false;const au=r.shadowMap.autoUpdate,c=r.getClearColor(new THREE.Color()).clone(),ca=r.getClearAlpha();r.shadowMap.autoUpdate=false;r.setClearColor(0x000000,1);r.setRenderTarget(this.rt);r.clear();r.render(this.scene,v);r.setRenderTarget(null);r.setClearColor(c,ca);r.shadowMap.autoUpdate=au;this.bg.visible=this.floor.visible=true;if(both){this.proxy.vis(false);this.bike.vis(true)}}
- render(cam){if(this.man)for(const m of Object.values(this.crew.me.mesh))m.visible=true;this.r.toneMappingExposure=this.exposure*this.light;if(this.el>.004)this.mirror(cam);this.r.render(this.scene,cam)}
+ render(cam){if(this.man){const late=this.crew.fits[0]?.seal&&!this.crew.flying;for(const m of Object.values(this.crew.me.mesh))m.visible=!late}   // nobody sits there until the seal has come, rather than somebody else
+  this.r.toneMappingExposure=this.exposure*this.light;if(this.el>.004)this.mirror(cam);this.r.render(this.scene,cam)}
  // free = the part of the screen that the words leave for the bike; the bike glides over when that part changes
  frame(cam,dt,to){if(this.man)this.ride(this.still?dt*.25:dt);const free=this.room??={...to},q=this.still||free.W!==to.W||free.H!==to.H?1:1-Math.exp(-dt*8);for(const k of['top','h','x','w'])free[k]+=(to[k]-free[k])*q;free.W=to.W;free.H=to.H;cam.setViewOffset(to.W,to.H,to.W/2-free.x-free.w/2,to.H/2-free.top-free.h/2,to.W,to.H);if(this.spin)this.to.az-=dt*.10;const e=1-Math.exp(-dt*this.rate),t=this.to;this.az+=(t.az-this.az)*e;this.el+=(t.el-this.el)*e;this.k+=(t.k-this.k)*e;if(!this.spin&&this.rate<4)this.rate+=(4-this.rate)*Math.min(1,dt*1.2);this.light+=((this.down?.0:1)-this.light)*(1-Math.exp(-dt*(this.down?16:5)));
-  const T=Math.tan(FOV*D/2),ty=T*free.h/free.H*.95,tx=T*free.w/free.H*.88,ce=Math.cos(this.el),f=V(Math.sin(this.az)*ce,Math.sin(this.el),Math.cos(this.az)*ce),r=V(Math.cos(this.az),0,-Math.sin(this.az)),u=V().crossVectors(f,r);const pts=this.man?[...this.pts,...this.crew.isSeal(0)?SEAL:MAN]:this.pts;let y0=1e9,y1=-1e9;for(const p of pts){const y=p.dot(u);if(y<y0)y0=y;if(y>y1)y1=y}
+  const T=Math.tan(FOV*D/2),ty=T*free.h/free.H*.95,tx=T*free.w/free.H*.88,ce=Math.cos(this.el),f=V(Math.sin(this.az)*ce,Math.sin(this.el),Math.cos(this.az)*ce),r=V(Math.cos(this.az),0,-Math.sin(this.az)),u=V().crossVectors(f,r);const pts=this.man?[...this.pts,...this.crew.isSeal(0)?SEAL:MAN]:this.pts,A=this.act;if(A?.tall>0)for(const[h,q]of[[2.08,.3],[2.08,-.3],[1.3,.5],[0,.35]])pts.push(V((A.x+q*.5)*A.tall,h*A.tall,(A.z+q)*A.tall));let y0=1e9,y1=-1e9;for(const p of pts){const y=p.dot(u);if(y<y0)y0=y;if(y>y1)y1=y}
   const mid=(y0+y1)/2;let d=0;for(const p of pts){const z=p.dot(f);d=Math.max(d,Math.abs(p.dot(r))/tx+z,Math.abs(p.dot(u)-mid)/ty+z)}d*=this.k;const at=u.multiplyScalar(mid);this.hf=(this.hf||0)+((this.near?1:0)-(this.hf||0))*e;if(this.hf>.001){const seal=this.crew?.isSeal(0);at.lerp(seal?FACE:HEAD,this.hf);d*=1-(seal?.46:.60)*this.hf}cam.position.copy(at).addScaledVector(f,d);if(cam.position.y<.03)cam.position.y=.03;cam.up.set(0,1,0);cam.near=Math.max(.05,d-3);cam.far=d+12;cam.fov=FOV;cam.lookAt(at);cam.updateProjectionMatrix();
   this.scene.environmentRotation.y=this.az;this.key.position.set(Math.sin(this.az-.42)*1.7,3,Math.cos(this.az-.42)*1.7);
   this.mid.value.set((free.x+free.w/2)/free.W,1-(free.top+free.h*.46)/free.H);this.asp.value=free.W/free.H}

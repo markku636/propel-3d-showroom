@@ -40,7 +40,12 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .goals{display:block;margin-top:8px;color:var(--dim)}.goals i,.seven i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;margin-right:6px;border:1px solid var(--line);color:var(--dim)}.goals .on{color:#17181a;border-color:transparent}.goals .m0.on{background:#e2bd55}.goals .m1.on{background:#c6cbd1}.goals .m2.on{background:#c98d5e}.seven{display:flex;gap:6px;margin-bottom:8px}.seven i{margin:0;width:26px;height:26px}.seven .on{background:#a9cbd8;border-color:transparent;color:#17181a}.seven .day{outline:1.5px solid var(--ink);outline-offset:2px}#r-goal p{margin-top:8px}#r-goal .seven{margin:16px 0 0}
 .do{display:flex;gap:18px;flex:none}#f-t:focus{outline:0}#f-sum{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;line-height:1.5;position:sticky;top:-1px;z-index:1;background:var(--ground);padding:6px 0 12px;border-bottom:1px solid var(--line)}#f-sum span{color:var(--dim);white-space:nowrap}#f-sum b{font-weight:500}#f-list{display:grid;gap:18px}#f-list h3{font-size:15px;font-weight:500;margin:6px 0 2px}#f-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;padding:9px 12px;min-height:44px;align-items:baseline;border:1px solid transparent;border-bottom-color:var(--line);color:var(--dim)}#f-list button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}#f-list b{font-weight:400;font-size:15px}#f-list small{font-size:13px;line-height:1.45;color:var(--dim)}#f-list small:last-child{grid-column:1/-1}#f-list small:empty{display:none}#f-old:disabled{opacity:.35}#hold{left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(10,14,20,.62);padding:2px 8px;font-size:18px;white-space:nowrap}#hold[hidden]{display:none}#hold button{pointer-events:auto}@media(orientation:portrait){.touch #hold{left:calc(18px + var(--sl));transform:none;bottom:calc(128px + var(--sb))}.touch #hold:not([hidden])~#tip{bottom:calc(190px + var(--sb))}}
 /* the rider's clothes */
-#b-suit{color:var(--mark);text-align:left}#b-suit:hover{color:var(--ink)}#w-list>div{display:grid;gap:4px}#w-list>div[hidden]{display:none}.caps i,#w-who i{display:block;aspect-ratio:4/3;background:url(./brand/heads.webp) 0 0/1100% 100%;width:100%}#w-t{outline:0}#w-who{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}#w-who button{display:grid;border:1px solid var(--line);text-align:center;padding-bottom:9px;color:var(--dim)}#w-who i{max-width:150px;margin:auto}#w-who b{font-size:16px;font-weight:500}#w-who [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}.caps button{display:grid;border:1px solid transparent;font-size:13px;line-height:1.3;color:var(--dim);text-align:center;padding-bottom:7px;min-width:0}.caps button[hidden]{display:none}.caps [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}.who{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}@media(max-width:900px){.caps{grid-template-columns:repeat(3,1fr)}}#w-tabs[hidden]{display:none}#w-tabs{gap:26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--ground);flex:none}#w-tabs button{min-height:46px;font-size:16px}#w-tabs button::after{bottom:-1px}#w-list .row{gap:0}#w-list .row>.lab{width:64px}#w-list .pick{flex-wrap:wrap;gap:0 20px}#w-list button:disabled{opacity:.35;cursor:default}
+.who .do{display:flex;gap:18px}.who .do button{color:var(--mark)}.who .do button:hover{color:var(--ink)}#w-now{font-weight:500}#w-list>div{display:grid;gap:4px}#w-list>div[hidden],#w-who[hidden]{display:none}#w-t{outline:0}#w-say{margin-top:-6px}
+#w-who,.caps{--card:#2b333c;flex:none;display:grid;gap:12px;grid-template-columns:1fr 1fr}#w-who button,.caps button{position:relative;display:grid;justify-items:center;background:var(--card);border:2px solid transparent;text-align:center;color:#c3c9cf;min-width:0}#w-who img{display:block;width:100%;aspect-ratio:320/440;max-height:44vh;object-fit:contain}#w-who b{font-size:19px;font-weight:500;padding:10px 0 13px;width:100%;background:rgba(0,0,0,.22)}#w-who button:hover,.caps button:hover{background-color:#343e49}#w-who [aria-pressed=true],.caps [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}#w-who [aria-pressed=true]::after,.caps [aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--ground);font:600 16px/26px system-ui}.caps [aria-pressed=true]::after{right:5px;top:5px;width:20px;height:20px;font-size:12px;line-height:20px}
+.caps{grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}.caps i{display:block;aspect-ratio:4/3;background:url(./brand/heads.webp?v=2) 0 0/900% 100%;width:100%}.caps button{font-size:15px;line-height:1.3;padding-bottom:8px}#w-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--mark);list-style:none}#w-more summary::-webkit-details-marker{display:none}#w-more summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .2s}#w-more[open] summary::before{transform:rotate(45deg)}
+#w-tabs i{display:none}.steps #w-tabs i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:14px;line-height:1;margin-right:8px}.steps #w-tabs [aria-pressed=true] i{background:var(--ink);color:var(--ground)}
+#w-show{position:absolute;left:0;right:0;bottom:calc(34px + var(--sb));display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}#w-show[hidden]{display:none}#w-show p{font-size:24px;font-weight:500;text-shadow:0 1px 10px #000}#w-show button{pointer-events:auto;min-height:46px;padding:0 26px;border:1px solid var(--line);background:rgba(19,20,21,.6)}#garage.riding>header,#garage.riding>#g-views,#garage.riding>#g-panel{visibility:hidden}
+.who{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}#w-tabs[hidden]{display:none}#w-tabs{gap:26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--ground);flex:none}#w-tabs button{min-height:46px;font-size:16px}#w-tabs button::after{bottom:-1px}#w-list .row{gap:0}#w-list .row>.lab{width:64px}#w-list .pick{flex-wrap:wrap;gap:0 20px}#w-list button:disabled{opacity:.35;cursor:default}
 .outfits{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:6px}.outfits button{display:flex;align-items:center;gap:12px;min-height:58px;text-align:left;color:var(--dim);border-bottom:1px solid var(--line)}.outfits button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.outfits i{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.outfits small{display:block;font-size:13px;line-height:1.3;color:var(--dim)}
 /* own colours */
 #shop,#suits,#fits{position:absolute;right:0;top:0;bottom:0;width:min(440px,44vw);padding:calc(26px + var(--st)) calc(var(--gut) + var(--sr)) 0 var(--gut);background:var(--ground);overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;animation:in .5s cubic-bezier(.2,.7,.2,1)}.shopping #g-views{right:calc(min(440px,44vw) + 24px)}
@@ -164,34 +169,34 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(max-width:700px) and (orientation:portrait){#big{top:max(31%,calc(272px + var(--st)))}.team #place,.planned #place{flex-direction:column;gap:4px;top:calc(14px + var(--st))}#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}#crew:not([hidden])~#say{top:calc(322px + var(--st))}#crew:not([hidden])~#big{top:calc(350px + var(--st))}#crew:has(li:nth-child(5))~#say{top:calc(398px + var(--st))}#crew:has(li:nth-child(5))~#big{top:calc(424px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
 @media(max-height:520px) and (orientation:landscape){#big{top:calc(128px + var(--st))}#garage header p,#g-stats,#g-spec{display:none}#g-panel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;padding-bottom:calc(14px + var(--sb))}#g-go{grid-column:auto;flex-direction:column}#o-bike button{font-size:19px;min-height:40px}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
 @media(max-width:560px) and (max-height:720px){#g-spec,#bars+p{display:none}#g-panel{row-gap:6px}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}}
-@media(orientation:portrait) and (max-width:1000px){#shop,#suits,#fits{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#suits h2,#fits h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
-@media(max-height:520px) and (orientation:landscape){#room{padding-top:calc(14px + var(--st))}#room[open]{gap:8px}#room h2{font-size:22px}#shop,#suits,#fits{padding-top:6px;gap:4px}#suits{padding-top:0}#w-list>div{gap:0}#w-list .pick button{min-height:38px}#shop h2,#suits h2,#fits h2,#shop .proto,#suits .proto,#s-how .lab,#g-fin>.lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}#g-panel{grid-template-columns:auto minmax(0,1fr) auto}}
+@media(orientation:portrait) and (max-width:1000px){#suits{height:58%}#w-say{margin:0}#w-who img{max-height:max(110px,calc(58vh - 278px))}#shop,#suits,#fits{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#suits h2,#fits h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
+@media(max-height:520px) and (orientation:landscape){#room{padding-top:calc(14px + var(--st))}#room[open]{gap:8px}#room h2{font-size:22px}#shop,#suits,#fits{padding-top:6px;gap:4px}#suits{padding-top:0}#w-say{display:none}#w-who img{max-height:calc(100vh - 204px)}#suits .two-btn{gap:12px}#suits .main{white-space:nowrap;padding:0 14px}.caps{grid-template-columns:repeat(4,1fr)}#w-list>div{gap:0}#w-list .pick button{min-height:38px}#shop h2,#suits h2,#fits h2,#shop .proto,#suits .proto,#s-how .lab,#g-fin>.lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}#g-panel{grid-template-columns:auto minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01010045">
+<link rel="modulepreload" href="./main.js?v=01010900">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01010045">
+<link rel="modulepreload" href="./wait.js?v=01010900">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12312211">
-<link rel="modulepreload" href="./riders.js?v=01010045">
+<link rel="modulepreload" href="./riders.js?v=01010900">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
 <link rel="modulepreload" href="./finish.js?v=12292400">
-<link rel="modulepreload" href="./human.js?v=12312211">
-<link rel="modulepreload" href="./seal.js?v=01010045">
-<link rel="modulepreload" href="./kits.js?v=12312211">
+<link rel="modulepreload" href="./human.js?v=01010900">
+<link rel="modulepreload" href="./seal.js?v=01010900">
+<link rel="modulepreload" href="./kits.js?v=01010900">
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
-<link rel="modulepreload" href="./wardrobe.js?v=12312211">
-<link rel="modulepreload" href="./world.js?v=01010045">
+<link rel="modulepreload" href="./wardrobe.js?v=01010900">
+<link rel="modulepreload" href="./world.js?v=01010900">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=01010045">
+<link rel="modulepreload" href="./garage.js?v=01010900">
 <link rel="modulepreload" href="./audio.js?v=12311421">
 <link rel="modulepreload" href="./fx.js?v=12311101">
 <link rel="modulepreload" href="./dare.js?v=12311158">
@@ -219,7 +224,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <header><img src="./brand/seal.webp" alt="" width="352" height="364"><div><h1>海豹騎行</h1><p class="lab" id="g-hint">拖曳轉動，滾輪或兩指放大</p></div><button type="button" class="text" id="b-about">關於我</button></header>
   <div id="g-views" role="group" aria-label="看車的角度"><button type="button" class="text" data-view="front">正面</button><button type="button" class="text" data-view="side">側面</button><button type="button" class="text" data-view="rear">後面</button><button type="button" class="text" data-view="top">上面</button></div>
   <div id="g-panel">
-    <div><div class="who"><span class="lab">角色</span><div class="pick" id="o-who" role="group" aria-label="角色"></div><button type="button" class="text" id="b-suit"><span id="w-now"></span></button></div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p></div>
+    <div><div class="who"><span class="lab">車手</span><b id="w-now"></b><span class="do"><button type="button" class="text" id="b-suit">換車手</button><button type="button" class="text" id="b-hat">換帽子</button></span></div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p></div>
     <div id="g-fin"><p class="lab">車架塗裝</p><div class="now"><p id="g-paint"></p><span class="do"><button type="button" class="text" id="b-shop">自己配色</button><button type="button" class="text" id="b-parts">換零件</button></span></div><div class="fin"><span class="lab">官網車色</span><div class="dots" id="o-prod" role="group" aria-label="捷安特官網的車色"></div></div></div>
     <div id="g-stats"><dl id="bars"></dl><p><span id="g-parts"></span>。性能是遊戲設定，不是官方數據。</p></div>
     <div id="g-go"><button type="button" id="b-pals"><span id="b-palt">和朋友一起騎</span><small id="b-paln">開房間，傳連結邀請</small></button><button type="button" class="main" id="next">選賽道</button></div>
@@ -241,14 +246,16 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
     <p class="proto">名稱、尺寸和重量來自捷安特和 CADEX 官網。官網沒有公布單一零件差多少速度，所以快慢是遊戲設定，差距刻意很小。換坐墊的體力恢復和換齒比只影響手遊版，訓練台版看你自己的車。和朋友同房、每日挑戰和挑戰連結都用原廠零件，大家一樣。</p>
     <div class="two-btn"><button type="button" class="text" id="f-old">全部換回原廠</button><button type="button" class="main" id="f-ok">完成</button></div>
   </div>
-  <div id="suits" role="region" aria-label="角色和造型" hidden>
-    <h2 id="w-t" tabindex="-1">角色和造型</h2>
-    <div id="w-who" role="group" aria-label="角色"></div>
-    <div id="w-tabs" class="pick" role="group" aria-label="要改哪個部分"></div>
+  <div id="suits" role="region" aria-labelledby="w-t" hidden>
+    <div id="w-tabs" class="pick" role="group" aria-label="步驟"></div>
+    <h2 id="w-t" tabindex="-1">選擇車手</h2>
+    <p id="w-say" class="lab"></p>
+    <div id="w-who" role="group" aria-label="車手"></div>
     <div id="w-list"></div>
     <p class="proto">車衣和安全帽都是這個遊戲自己設計的，不是任何車隊或品牌的產品，也不影響速度。</p>
-    <div class="two-btn"><button type="button" class="text" id="w-no">取消</button><button type="button" class="text" id="w-mix">隨機</button><button type="button" class="main" id="w-ok">完成</button></div>
+    <div class="two-btn"><button type="button" class="text" id="w-no">取消</button><button type="button" class="text" id="w-mix">隨機搭配</button><button type="button" class="main" id="w-ok">完成</button></div>
   </div>
+  <div id="w-show" hidden><p role="status"></p><button type="button" id="w-skip">跳過</button></div>
 </section>
 <section id="menu" hidden>
   <h1>選賽道</h1>
@@ -369,6 +376,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01010045"></script>
+<script type="module" src="./main.js?v=01010900"></script>
 </body>
 </html>
