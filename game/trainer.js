@@ -87,7 +87,7 @@ export class Link{
  async dropped(){const d=this.dev;if(!d||this.state==='connecting'||this.state==='off'||this.state==='lost')return;const my=this.run=this.run+1;this.set('lost');
   this.tries=0;
   // about ten minutes in all: long enough to change a battery or to pull out the wrong plug
-  for(const s of[1,2,4,8,15,...Array(19).fill(30)]){this.next=performance.now()+s*1000;await Promise.race([wait(s*1000),new Promise(r=>this.wake=r)]);this.wake=null;if(my!==this.run)return;this.next=0;this.tries++;this.onchange(this);if(my!==this.run)return;try{await this.link(my);return}catch(e){if(my!==this.run)return;try{d.gatt.disconnect()}catch{}}}
+  for(const s of[1,2,3,5,5,8,8,10,10,15,15,...Array(17).fill(30)]){this.next=performance.now()+s*1000;await Promise.race([wait(s*1000),new Promise(r=>this.wake=r)]);this.wake=null;if(my!==this.run)return;this.next=0;this.tries++;this.onchange(this);if(my!==this.run)return;try{await this.link(my);return}catch(e){if(my!==this.run)return;try{d.gatt.disconnect()}catch{}}}
   this.leave();this.set('off',`${this.name} 斷線了，試了十分鐘都沒有連上。請喚醒它，再按「重新連接」。`)}
  // do not wait for the next try
  hurry(){this.wake?.()}
