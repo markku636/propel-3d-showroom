@@ -162,5 +162,13 @@ function lines(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let d=ell(u
 const lineSlits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z),a=atan2(v+20,u),o=hypot(u/147,v/104)-1;let q=1e9;
  for(const[f,b,w]of[[.42,.86,13],[1.06,1.46,12],[1.72,2.10,12],[2.32,2.66,12]]){const wd=w*ss(f-.10,f+.12,a)*ss(b+.10,b-.10,a);q=min(q,max(Z-wd,(-o-.20)*100,1-wd))}
  const E=[147,104,99];q=min(q,thru(u,v,Z,E,[96,42,64],[62,66,62],9.5,4.5),thru(u,v,Z,E,[30,54,82],[-14,72,70],9.5,4.5),thru(u,v,Z,E,[-44,48,81],[-84,56,60],9.5,4.5));return q};
+// the seal's top hat in a size for people: an oval crown over the whole hair, the brim just above the brows and the ears. v runs up from the brim
+const TOP=[446,1322],topIn=(x,y,z)=>{const[u,v]=rot(x-TOP[0],y-TOP[1],.09),[w,q]=rot(z,v,.05);return[u,q,w]};const oval=(u,w)=>hypot(u/1.20,w),flare=v=>mix(94,106,clamp((v+10)/150))-4*G(v-58,40);
+const crown=(x,y,z)=>{const[u,v,w]=topIn(x,y,z);return I(oval(u,w)-flare(v),max(v-138,-12-v),8)},brimUp=(x,y,z)=>{const[u,v,w]=topIn(x,y,z),r=oval(u,w),k=ss(92,142,r),h=15*(w/140)**2*k-9*(u/160)**2*k;return I(r-142,abs(v-h)-4.6,4.5)},topHat=(x,y,z)=>U(crown(x,y,z),brimUp(x,y,z),11);
+const ribbon=(x,y,z)=>{const[u,v,w]=topIn(x,y,z),r=oval(u,w);return I(I(r-flare(v)-2.6,flare(v)-8-r,1),abs(v-29)-18,2)};
+const seg=(p,q,a,b)=>{const X=b[0]-a[0],Y=b[1]-a[1],t=clamp(((p-a[0])*X+(q-a[1])*Y)/(X*X+Y*Y));return hypot(p-a[0]-X*t,q-a[1]-Y*t)};
+const letters=s=>(x,y,z)=>{const d=crown(x,y,z);if(abs(d)>12)return abs(d);const[u,v,w]=topIn(x,y,z),p=-s*atan2(w*s,u*s)*108,q=v-86;if(u*s<=0)return 20;const m=min(seg(p,q,[-30,24],[-54,0]),seg(p,q,[-54,0],[-30,-24]),seg(p,q,[30,24],[54,0]),seg(p,q,[54,0],[30,-24]),seg(p,q,[11,32],[-11,-32]));return I(m-5.2,abs(d)-2.2,1.6)};
+export function tallHat(grade){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7),B=[255,1255,-190,665,1500,190],one=(f,q,s,t,o)=>build(f,skin(f,B,h*s),{tris:t,e:1,err:n(.012,.03),code:11,mark:()=>[23,q,0],...o});
+ return join([one(topHat,0,3.2,n(1500,320),{ao:30,err:n(.014,.03)}),one(ribbon,120,n(2.2,3.2),n(560,150),{ao:10,sky:topHat}),one(letters(1),255,n(1.6,2.4),n(520,110),{e:.6,ao:255}),one(letters(-1),255,n(1.6,2.4),n(520,110),{e:.6,ao:255})])}
 export function caps(grade){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7),B=[255,1195,-110,625,1430,110],one=(f,q,k,t)=>{const R=(x,y,z)=>S(rim(f(x,y,z),x,y,z),max(q(x,y,z),-(f(x,y,z)+11)),3);return build(R,skin(R,B,h*1.7),{tris:n(t,820),e:1,err:n(.008,.2),code:3,mark:dark(q,k),ao:20})};
- return join([one(round,roundSlits,20,6200),one(sleek,sleekSlits,21,5200),one(lines,lineSlits,22,6400)])}
+ return join([one(round,roundSlits,20,6200),one(sleek,sleekSlits,21,5200),one(lines,lineSlits,22,6400),tallHat(grade)])}
