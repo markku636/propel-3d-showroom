@@ -36,8 +36,13 @@
 - `game/card.js`：成績圖的版面、尺寸和分享
 - `game/qr.js`：把邀請連結畫成 QR 碼
 - `game/tilt.js`：傾斜轉向的計算、授權和開關
-- `game/kits.js`：騎士造型的清單和代碼，例如 `r1220310100`（整套）或 `r29e7104730110100`（自己搭配），每個字代表一項選擇
-- `game/wardrobe.js`：選車畫面的「騎士造型」面板
+- `game/kits.js`：角色和造型的清單和代碼，例如 `r1220310100`（整套）、`r29e7104730110100`（自己搭配）或 `r300000000010000001`（海豹、新的安全帽和表面），每個字代表一項選擇。舊版頁面看不懂 `r3`，所以房間裡會同時送最接近的舊代碼（`kit`）和新代碼（`suit`）
+- `game/wardrobe.js`：選車畫面的「角色和造型」面板，也是第一次打開時的選角色畫面
+- `game/seal.js`、`game/seal.json`：海豹的動作和模型。模型由 `rider-src/seal.mjs` 用公式算出來，`npm i meshoptimizer` 後執行 `node rider-src/seal.mjs`。有人選海豹時才下載
+- `game/helmets.json`：後來加的三款安全帽，由 `rider-src/helmets.mjs` 算出來，選到或要看清單時才下載。重做這兩個檔案後，要改 `game/wait.js` 的 `SIZE`
+- `rider-src/preview/seal.html`：只看海豹和安全帽的預覽頁
+- `game/parts.js`：零件清單、每個零件的遊戲數值、換算成比賽用的數字，還有「換零件」面板。零件的差別都是和那台車的原廠零件比，所以全部用原廠時等於沒有這個檔案
+- `game/goals.js`：金銀銅的目標時間、每日挑戰選哪條賽道、每週達標，還有陪騎的速度
 - `game/human.js`：騎士的車衣圖案、配件和動作
 - `game/rider.json`：騎士和裝備的 3D 模型，由 `rider-src/` 的程式算出來，沒有用掃描或別人的素材。重新產生：`npm i meshoptimizer` 後執行 `node rider-src/pack.mjs`
 - `game/bikes/*.bin`：遊戲用的三台車模型。每台車一個檔，選到才下載。`light-*` 是一進來先看到的輕量版，也是比賽用的，`fine-*` 是選車畫面近看用的細緻版。三台共用的零件在 `*-all.bin`，兩台 Propel 共用的車架在 `*-propel.bin`，`rivals.bin` 是對手的車
@@ -62,7 +67,7 @@
 - `game/net.js`：多人房間、連線和資料檢查。`game/vendor/peerjs.min.js` 是 PeerJS 1.5.5，MIT 授權，見 `game/vendor/LICENSE.txt`
 - `game/lobby.js`：公開房間清單的前端。清單服務沒有設定或沒有回應時，畫面上不會出現清單，其他功能照常
 - `rooms/`：公開房間清單的後端，見 `rooms/README.md`
-- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、訓練課表、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
+- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、零件、目標和每日挑戰、訓練課表、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
 - `vendor/`：three.js 和 meshoptimizer 的解碼器，MIT 授權，見 `vendor/LICENSE.txt`
 
 要更新網站，把改好的檔案推到 `main`，GitHub Pages 會自動更新。
