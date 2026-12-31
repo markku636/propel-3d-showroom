@@ -1,6 +1,6 @@
 // The list of open rooms, for people who have no friend online right now. The list is a small service of its own (rooms/ in this repository); riding never needs it.
 // A room is on it only while its host has the box ticked. When the service is not set up, or does not answer, the game looks and works as if there were no list.
-import {cleanName,cleanCode,cleanSet} from './net.js?v=12312100';
+import {cleanName,cleanCode,cleanSet} from './net.js?v=12312151';
 export const BASE='';                                                  // address of the service, without a slash at the end; empty = there is none
 export const PACE={report:30000,wait:5000,look:10000};
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
