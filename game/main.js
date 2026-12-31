@@ -25,7 +25,7 @@ import {Room,cleanName,cleanCode} from './net.js?v=12311143';
 import {Lobby} from './lobby.js?v=12311143';
 import {qr,qrPath} from './qr.js?v=12311112';
 import {Tilt} from './tilt.js?v=12292200';
-import {Card} from './card.js?v=12311300';
+import {Card} from './card.js?v=12311308';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 const NAMES=['','阿嵐','小石','橘子','青山','晚風'];
 // the shape of a circuit as a small line drawing

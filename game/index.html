@@ -45,7 +45,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #menu{position:fixed;inset:0 auto 0 0;width:min(440px,44vw);padding:calc(26px + var(--st)) var(--gut) calc(26px + var(--sb)) calc(var(--gut) + var(--sl));background:var(--ground);display:flex;flex-direction:column;gap:26px;overflow-y:auto;touch-action:pan-y}
 #o-track button{display:grid;grid-template-columns:58px 1fr auto;gap:16px;align-items:center;width:100%;min-height:76px;text-align:left;border-top:1px solid var(--line);color:var(--dim);transition:color .2s}#o-track button:last-child{border-bottom:1px solid var(--line)}#o-track button:hover,#o-track button[aria-pressed=true]{color:var(--ink)}
 #o-track b{font-size:20px;font-weight:400}#o-track small{font-size:14px}#o-track svg{width:58px;height:46px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}#o-track button[aria-pressed=true] svg{stroke-width:2.2;stroke:var(--mark)}
-.row{display:flex;align-items:center;gap:24px}.row>.lab{width:58px;flex:none}.pick{display:flex;gap:26px}.pick button{min-height:44px;color:var(--dim)}.pick button[aria-pressed=true]{color:var(--ink)}
+.row{display:flex;align-items:center;gap:24px}.row>.lab{width:58px;flex:none}.pick{display:flex;gap:26px}.pick{flex-wrap:wrap;row-gap:0}.pick button{min-height:44px;color:var(--dim);white-space:nowrap}.pick button[aria-pressed=true]{color:var(--ink)}
 #r-len{margin-bottom:-14px}.duo{margin-top:-14px}
 .two-btn{display:flex;gap:26px;align-items:center;position:sticky;bottom:0;background:var(--ground);box-shadow:0 0 0 8px var(--ground)}.two-btn .main{flex:1}
 #more{border-top:1px solid var(--line);margin-top:-8px}#more summary{display:flex;align-items:center;gap:24px;min-height:44px;cursor:pointer;list-style:none;font-size:15px;color:var(--dim)}#more summary::-webkit-details-marker{display:none}#more summary .lab{width:58px;flex:none}#more summary::after{content:"";margin-left:auto;width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s}#more[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}#more summary:hover{color:var(--ink)}#more .duo{margin-top:0}#more .tilt{padding:8px 0 4px}
@@ -154,7 +154,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311300">
+<link rel="modulepreload" href="./main.js?v=12311308">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12301900">
@@ -187,7 +187,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./qr.js?v=12311112">
 <link rel="modulepreload" href="./lobby.js?v=12311143">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
-<link rel="modulepreload" href="./card.js?v=12311300">
+<link rel="modulepreload" href="./card.js?v=12311308">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -292,7 +292,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="main" id="k-close">完成</button></dialog>
 <dialog id="card" aria-labelledby="s-title"><div class="m-top"><h2 id="s-title" tabindex="-1" autofocus>分享成績</h2><button type="button" class="text" id="s-close">關閉</button></div>
   <div id="s-in"><div id="s-frame"><img id="s-pic" alt="" width="1080" height="1350"></div><div id="s-side">
-   <div class="acts"><button type="button" class="main" id="s-go">分享圖片</button><button type="button" class="text" id="s-copy">複製圖片</button><button type="button" class="text" id="s-shot">換個角度</button></div><p id="s-how" class="lab" role="status"></p>
+   <div class="acts"><button type="button" class="main" id="s-go">分享圖片</button><button type="button" class="text" id="s-copy">複製圖片</button><button type="button" class="text" id="s-shot">換個角度</button></div><p id="s-tip" class="lab" role="status"></p>
    <div class="set"><span>尺寸</span><div class="pick" id="s-size" role="group" aria-label="圖片尺寸"></div></div>
    <label class="set"><span>名字<small>不填就不會出現在圖上</small></span><input id="s-name" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
    <label class="set" id="s-wr"><span>放上平均功率</span><input id="s-watts" type="checkbox"></label><label class="set" id="s-pr"><span>放上平均心率</span><input id="s-pulse" type="checkbox"></label>
@@ -326,6 +326,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <details id="m-pri"><summary>朋友和其他人看得到什麼？</summary><p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。<span id="m-prit" hidden>房主把房間放上公開清單時，清單會顯示房主的名字、賽道、玩法和人數，不認識的人也能加入。清單不會存檔，房間關掉就消失。</span></p></details></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12311300"></script>
+<script type="module" src="./main.js?v=12311308"></script>
 </body>
 </html>

@@ -44,9 +44,9 @@ export class Card{
   // a data address, so that pressing on the picture can save it in browsers inside other apps too
   const url=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(blob)});if(run!==this.run)return;const i=$('s-pic');i.width=s.w;i.height=s.h;i.src=url;i.alt=`成績圖：${f.title}，${f.where}，${f.time}`;$('s-go').disabled=$('s-copy').disabled=false}
  words(t){put('s-go',this.can?'分享圖片':this.apple||matchMedia('(pointer:coarse)').matches?'儲存圖片':'下載圖片');$('s-copy').hidden=this.can||!(navigator.clipboard?.write&&window.ClipboardItem);put('s-copy','複製圖片');
-  put('s-how',t||(this.can?this.apple?'按「分享圖片」後選 LINE 或 Instagram。要存到照片，選「儲存影像」。':'按「分享圖片」後選 LINE、Instagram 或相簿。':matchMedia('(pointer:coarse)').matches?'這個瀏覽器不能直接傳圖片。長按上面的圖就能儲存，再到 LINE 或 Instagram 貼上。':'下載後就能傳到 LINE 或 Instagram，也可以直接複製再貼上。'))}
+  put('s-tip',t||(this.can?this.apple?'按「分享圖片」後選 LINE 或 Instagram。要存到照片，選「儲存影像」。':'按「分享圖片」後選 LINE、Instagram 或相簿。':matchMedia('(pointer:coarse)').matches?'這個瀏覽器不能直接傳圖片。長按上面的圖就能儲存，再到 LINE 或 Instagram 貼上。':'下載後就能傳到 LINE 或 Instagram，也可以直接複製再貼上。'))}
  // the file is ready before the press: a browser only lets a page share while the press is still fresh
  async send(){const f=this.file;if(!f)return;if(this.can)try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;this.can=false;this.words('傳不出去。長按上面的圖就能儲存，再到 LINE 或 Instagram 貼上。');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);put('s-how',this.apple||matchMedia('(pointer:coarse)').matches?'沒有看到檔案的話，長按上面的圖也能儲存。':'已下載。')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);put('s-tip',this.apple||matchMedia('(pointer:coarse)').matches?'沒有看到檔案的話，長按上面的圖也能儲存。':'已下載。')}
  async copy(){try{const c=document.createElement('canvas');c.width=this.cv.width;c.height=this.cv.height;c.getContext('2d').drawImage(this.cv,0,0);await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>c.toBlob(r,'image/png'))})]);put('s-copy','已複製')}catch{put('s-copy','複製不了，請用下載')}setTimeout(()=>put('s-copy','複製圖片'),2200)}
 }
