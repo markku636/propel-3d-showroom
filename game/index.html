@@ -115,6 +115,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(orientation:landscape){.planned.touch #plan{left:calc(14px + var(--sl));width:min(43vw,460px);bottom:calc(8px + var(--sb));padding:6px 12px 0;gap:4px}.touch #n-w{font-size:36px}.touch #n-pic svg{height:24px}.planned.touch #ahead{bottom:calc(8px + var(--sb))}.touch #n-say{font-size:17px}.touch #n-left{font-size:20px}}
 /* room */
 #room,#dare{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open],#dare[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop,#dare::backdrop{background:rgba(8,9,10,.5)}
+#card{width:min(900px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#card::backdrop{background:rgba(8,9,10,.6)}#card h2{font-size:32px;font-weight:300;outline:0}#s-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}#s-frame{display:grid;place-items:center;background:#0c0d0e}#s-pic{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 150px);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}#s-side{display:grid;gap:16px}#card .acts{margin:0;align-items:center;flex-wrap:wrap}#s-go:disabled,#s-copy:disabled{opacity:.45}#card input:not([type=checkbox]){width:120px;min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#card .set>button{white-space:nowrap}@media(max-width:700px){#s-in{grid-template-columns:1fr;gap:18px;margin-top:16px}#s-pic{max-height:58dvh}#card h2{font-size:26px}}
 #room h2,#dare h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:calc(-24px - var(--sb));background:var(--ground);padding:8px 0 calc(24px + var(--sb))}#m-err{color:#e08374}#room input,#dare input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name,#d-name{width:150px}#d-text b{display:block;font-size:54px;font-weight:300;margin-top:6px}#d-how{line-height:1.7}#d-in{display:grid;gap:6px;justify-items:center}#d-go{width:100%}#d-out{display:grid;gap:22px}#dare .acts{margin:0;align-items:center}#d-title:focus{outline:none}#m-code{width:120px;text-transform:uppercase}
 .m-top{display:flex;justify-content:space-between;align-items:center;gap:16px}#m-title{outline:0}#m-state{color:var(--mark);font-size:15px}#m-state:empty{display:none}
 #m-out{display:contents}#m-lead{line-height:1.6;color:var(--ink)}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kinds button{text-align:left;padding:14px 14px 16px;border:1px solid var(--line);display:grid;gap:6px;align-content:start;transition:border-color .2s,background .2s}.kinds svg{width:34px;height:34px;fill:none;stroke:var(--dim);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.kinds b{font-size:18px;font-weight:500}.kinds small{font-size:13px;line-height:1.5;color:var(--dim)}.kinds button[aria-pressed=true]{border-color:var(--ink);background:rgba(238,237,234,.07)}.kinds button[aria-pressed=true] svg{stroke:var(--ink)}
@@ -153,7 +154,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311249">
+<link rel="modulepreload" href="./main.js?v=12311300">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12301900">
@@ -186,6 +187,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./qr.js?v=12311112">
 <link rel="modulepreload" href="./lobby.js?v=12311143">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
+<link rel="modulepreload" href="./card.js?v=12311300">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -263,7 +265,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </div>
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
-<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-dare" hidden>傳給朋友挑戰</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-card">分享成績</button><button type="button" class="text" id="r-dare" hidden>傳給朋友挑戰</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><div class="m-top"><h2 id="t-title" tabindex="-1" autofocus>訓練台和感測器</h2><button type="button" class="text" id="t-close">關閉</button></div>
   <div id="t-none" hidden><p id="t-nohead"></p><ul id="t-nolist"></ul><div class="acts"><a class="main" id="t-out" hidden>用外部瀏覽器打開</a><button type="button" class="main" id="t-send">傳這個網址</button></div></div>
   <ol id="t-steps"><li>插上電，踩幾下，讓它醒來</li><li>關掉 Zwift、原廠 App 和車錶<small>訓練台通常一次只能連一個，被占住就不會出現在清單裡</small></li><li>按下面的按鈕，在瀏覽器的清單裡點你的裝置</li></ol>
@@ -288,6 +290,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <button type="button" class="text" id="k-use" hidden></button>
   <div id="k-list" role="group" aria-label="課表"></div>
   <button type="button" class="main" id="k-close">完成</button></dialog>
+<dialog id="card" aria-labelledby="s-title"><div class="m-top"><h2 id="s-title" tabindex="-1" autofocus>分享成績</h2><button type="button" class="text" id="s-close">關閉</button></div>
+  <div id="s-in"><div id="s-frame"><img id="s-pic" alt="" width="1080" height="1350"></div><div id="s-side">
+   <div class="acts"><button type="button" class="main" id="s-go">分享圖片</button><button type="button" class="text" id="s-copy">複製圖片</button><button type="button" class="text" id="s-shot">換個角度</button></div><p id="s-how" class="lab" role="status"></p>
+   <div class="set"><span>尺寸</span><div class="pick" id="s-size" role="group" aria-label="圖片尺寸"></div></div>
+   <label class="set"><span>名字<small>不填就不會出現在圖上</small></span><input id="s-name" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
+   <label class="set" id="s-wr"><span>放上平均功率</span><input id="s-watts" type="checkbox"></label><label class="set" id="s-pr"><span>放上平均心率</span><input id="s-pulse" type="checkbox"></label>
+   <div class="set" id="s-dr"><span>想讓朋友來追你？<small>傳一個連結，朋友點開就能和你的影子比賽</small></span><button type="button" class="text" id="s-dare">傳挑戰連結</button></div></div></div></dialog>
 <dialog id="dare" aria-labelledby="d-title"><div class="m-top"><h2 id="d-title" tabindex="-1" autofocus></h2><button type="button" class="text" id="d-close">關閉</button></div>
   <p id="d-text"></p><p id="d-how" class="lab"></p>
   <div id="d-in"><button type="button" class="main" id="d-go">接受挑戰</button><button type="button" class="text" id="d-no">先看看遊戲</button></div>
@@ -317,6 +326,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <details id="m-pri"><summary>朋友和其他人看得到什麼？</summary><p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。<span id="m-prit" hidden>房主把房間放上公開清單時，清單會顯示房主的名字、賽道、玩法和人數，不認識的人也能加入。清單不會存檔，房間關掉就消失。</span></p></details></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12311249"></script>
+<script type="module" src="./main.js?v=12311300"></script>
 </body>
 </html>
