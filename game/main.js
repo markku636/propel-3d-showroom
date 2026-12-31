@@ -1,17 +1,17 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
-import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12312151';
-import {Peloton,Models,rivals} from './riders.js?v=12312151';
-import {NIGHT} from './human.js?v=12312151';
-import {older,read as readKit} from './kits.js?v=12312151';
-import {Wardrobe} from './wardrobe.js?v=12312151';
-import {buildWorld} from './world.js?v=12312151';
+import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12312152';
+import {Peloton,Models,rivals} from './riders.js?v=12312152';
+import {NIGHT} from './human.js?v=12312152';
+import {older,read as readKit} from './kits.js?v=12312152';
+import {Wardrobe} from './wardrobe.js?v=12312152';
+import {buildWorld} from './world.js?v=12312152';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12312151';
+import {Garage} from './garage.js?v=12312152';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -21,17 +21,17 @@ import {Podium} from './podium.js?v=12311213';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12311232';
 import * as Ride from './ride.js?v=12311413';
-import * as Goals from './goals.js?v=12312151';
+import * as Goals from './goals.js?v=12312152';
 import {Coach} from './coach.js?v=12311225';
 import * as Progress from './progress.js?v=12311413';
-import {Room,cleanName,cleanCode} from './net.js?v=12312151';
-import {Lobby} from './lobby.js?v=12312151';
+import {Room,cleanName,cleanCode} from './net.js?v=12312152';
+import {Lobby} from './lobby.js?v=12312152';
 import {qr,qrPath} from './qr.js?v=12311112';
 import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12312151';
+import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12312152';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const kitOf=o=>o&&(readKit(o.suit)?o.suit:o.kit);
@@ -405,7 +405,7 @@ const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3};
 function photo(w,h,n){const T=race.track,L=T.L,k=SPOT[race.key]??.3,s=back()?L-k*L:k*L,put_=(ds,d,i)=>{const o=T.at((s+ds+L)%L,d);return{x:o.x,y:o.y+T.crown(d),z:o.z,h:Math.atan2(o.tz,o.tx),lean:0,crank:1.15+i*1.9,wheel:.4+i,steer:0,barAngle:0,v:11,sprint:0,pedal:1,grade:o.g||0,tuck:0,cheer:0,look:0,feet:0}};
  const me=put_(0,-.6,0),list=[me,...race.riders.slice(1).map((r,i)=>{const o=put_(n%3===2?7+i*4.5:-6.5-i*5,i%2?1.1:-1.5,i+1);if(trial()||session||r.out||i>2)o.y-=900;return o})],fx_=Math.cos(me.h),fz=Math.sin(me.h),V=[[.25,4.9,.80,.86,29],[4.45,2.15,.92,.86,29],[-4.2,2.35,1.2,.90,29]][n%3],at=(a,b,y)=>[me.x+fx_*a-fz*b,me.y+y,me.z+fz*a+fx_*b];
  const wasOn=lent,podiumOn=podium.group?.visible;if(podium.group)podium.group.visible=false;lend(true);peloton.firstPerson(false);peloton.update(list,4,3);if(lent)garage.bike.place(peloton.poses[0].parts);for(let i=0;i<5;i++)peloton.seen[i]=1;peloton.fade(cam,list,0,0);
- const p=at(V[0],V[1],V[2]);cam.position.set(...p);cam.up.set(0,1,0);cam.aspect=w/h;const f=Math.tan(V[4]*Math.PI/360)*Math.max(1.02,1.42*(h/w)/1.78);cam.fov=2*Math.atan(Math.max(f,1.08/Math.hypot(V[0],V[1])/cam.aspect))*180/Math.PI;cam.lookAt(...at(n%3?0:.02,0,V[3]));cam.setViewOffset(w,h,0,h*(h/w>1.5?.165:.19),w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ const p=at(V[0],V[1],V[2]);cam.position.set(...p);cam.up.set(0,1,0);cam.aspect=w/h;const f=Math.tan(V[4]*Math.PI/360)*Math.max(1.02,1.42*(h/w)/1.78);const big=readKit(wardrobe.code)?.seal;cam.fov=2*Math.atan(Math.max(f,1.08/Math.hypot(V[0],V[1])/cam.aspect)*(big?1.3:1))*180/Math.PI;cam.lookAt(...at(n%3?0:.02,0,V[3]+(big?.1:0)));/* a seal in a hat is taller */cam.setViewOffset(w,h,0,h*(h/w>1.5?.165:.19),w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
  fx.frame(race,list,cam,0,performance.now(),{night:world.night,low:touch||tier<1,tags:false,h});world.tick(cam,tmp.set(me.x,me.y,me.z),performance.now()/1000);renderer.setPixelRatio(1);renderer.setSize(w,h,false);renderer.toneMappingExposure=world.exposure;if(tier&&!plain){post.ao=tier>1;post.render(scene,cam,{exposure:world.exposure*(world.night?1.75:pick.light==='dusk'?2.3:1.95),night:world.night,time:3,w,h,blur:0})}else renderer.render(scene,cam);
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(renderer.domElement,0,0,w,h);
  cam.clearViewOffset();if(podium.group)podium.group.visible=podiumOn;lend(wasOn);size();return c}
@@ -475,8 +475,8 @@ function ridersIn(){return(async()=>{const[l,o,r]=await Promise.all([logosIn(),r
   const css=$('fonts');await Promise.race([Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))),rest_(1500)]).catch(()=>{});await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);
   peloton=garage.crew=p;garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
 // the seal, for whoever chose it: fetched the first time somebody in the group is one. Until it can be drawn, its rider looks like everyone else
-let flock=null;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來');for(;;){let n=0;try{const d=await getJSON('./seal.json?v=12312151',k=>j.say('',.7*(n+=k)/SIZE.seal));p.flock(d);if(mode==='garage')await studio(Object.values(p.me.seal),[null],q=>j.say('',.7+.15*q,false));if(world)await warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
-let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{p.helmets(await getJSON('./helmets.json?v=12312151',k=>j.say('',(n+=k)/SIZE.helmets)));j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
+let flock=null;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來');for(;;){let n=0;try{const d=await getJSON('./seal.json?v=12312152',k=>j.say('',.7*(n+=k)/SIZE.seal));p.flock(d);if(mode==='garage')await studio(Object.values(p.me.seal),[null],q=>j.say('',.7+.15*q,false));if(world)await warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
+let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{p.helmets(await getJSON('./helmets.json?v=12312152',k=>j.say('',(n+=k)/SIZE.helmets)));j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
 // makes things ready to be drawn in the choosing screen
 const studio=(list,to=[null],onto)=>warm(renderer,cam,list,{env:garage.scene.environment,fog:null,lights:lightsOf(garage.scene)},to,{onto});
 // the finer model of the bike: said in the line under the title, because nobody has to wait for it
