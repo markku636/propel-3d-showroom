@@ -1,5 +1,5 @@
 // The workout on the screen: the list to choose from, the panel while riding, and what it came to. The rules are in plan.js.
-import {PLANS,Session,minutes,gist,better,picture,trace,label,coming,told,short,span} from './plan.js?v=12310630';
+import {PLANS,Session,minutes,gist,better,picture,trace,label,coming,told,short,span} from './plan.js?v=12311101';
 const $=id=>document.getElementById(id),put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 export class Coach{
  // gear: {ftp}; save(): keeps it; rides(): earlier rides; on: {change(), say(text, ms), sound(type), blur()}

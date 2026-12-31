@@ -5,7 +5,7 @@ import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=12292400';
 import {table,visible,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12292600';
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12292600';
-import {fetchModels} from './mesh.js?v=12302200';
+import {fetchModels} from './mesh.js?v=12311101';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
