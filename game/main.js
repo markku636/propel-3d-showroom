@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12312211';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=12312343';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01010020';
 import {NIGHT} from './human.js?v=12312211';
 import {older,read as readKit} from './kits.js?v=12312211';
 import {Wardrobe} from './wardrobe.js?v=12312211';
-import {buildWorld} from './world.js?v=12312343';
+import {buildWorld} from './world.js?v=01010020';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12312343';
+import {Garage} from './garage.js?v=01010020';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -32,7 +32,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=12312343';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01010020';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -69,10 +69,10 @@ const crowd=()=>[...scene.children.filter(o=>o!==world?.group&&!o.isLight),...(g
 // a road: fetched, built, and its shaders made ready while the old picture stays on the screen. Without a line it waits here until the player asks for another try
 async function setTrack(k){const my=++wanting,wanted=()=>my===wanting,p_=place(k),name={mountain:'山路',coast:'海邊',city:'夜景'}[p_];$('r-light').hidden=p_==='city'||tour();$('r-sky').hidden=p_!=='city'&&!tour();$('go').disabled=true;goPart(0);laying?.end();const job=laying=wait.begin(`正在下載${name}`,{seen:()=>mode!=='garage'||$('room').open});
  const part=(t,p,net)=>{if(!wanted())return;job.say(t,p,net);goPart(p)};let w,got=0;
- for(;;)try{got=0;await rest_(30);w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${p_}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',rain:pick.sky==='rain',people:await (folk??=folkIn()),onto:n=>part(`正在下載${name}`,.35*(got+=n)/SIZE['scene-'+p_],true),step:async p=>{roadIn();part('正在鋪路',.35+.2*p,false);await rest_()}});if(!wanted()){w.dispose();return}part('正在準備騎士',.55,true);await (riders??=ridersIn());
+ for(;;)try{got=0;await rest_(30);w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${p_}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',rain:pick.sky==='rain',people:await (folk??=folkIn()),onto:n=>part(`正在下載${name}`,.35*(got+=n)/SIZE['scene-'+p_],true),step:async p=>{part('正在鋪路',.35+.2*p,false);await rest_()}});if(!wanted()){w.dispose();return}part('正在準備騎士',.55,true);await (riders??=ridersIn());
   // the things of the new road first, then the riders and bikes in its light
   if(tier&&!plain)post.warm();await warm(renderer,cam,[w.group,...crowd()],{env:w.env,fog:w.fog,lights:lightsOf(w.group)},targets(),{onto:p=>part('正在準備畫面',.6+.4*p,false),go:wanted});if(!wanted()){w.dispose();return}break}
- catch(e){console.error(e);roadIn();w?.dispose();w=null;if(!wanted())return;$('go').textContent='賽道還沒準備好';await job.fail('賽道沒有載入成功，看一下網路');if(!wanted())return;$('go').disabled=true}
+ catch(e){console.error(e);w?.dispose();w=null;if(!wanted())return;$('go').textContent='賽道還沒準備好';await job.fail('賽道沒有載入成功，看一下網路');if(!wanted())return;$('go').disabled=true}
  job.end();laying=null;world?.dispose();world=w;cam.near=.12;cam.far=2500;scene.add(w.group);scene.environment=w.env;scene.environmentIntensity=w.envI;scene.fog=w.fog;count(renderer,cam,scene);NIGHT.value=w.night?1:0;mapBase=null;newRace();$('go').disabled=false;goText();built=worldKey()}
 let built='';const worldKey=()=>[pick.track,pick.dir,pick.light,place(pick.track)==='city'?pick.sky:'',tier].join(),goText=()=>$('go').textContent=room.in?'回房間':!planned()?'開始比賽':trainer.on?'開始訓練':'連接功率'
 // time trial: alone on the road, against a tape of the own best run on this circuit and number of laps
@@ -414,7 +414,7 @@ const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3};
 function photo(w,h,n){const T=race.track,L=T.L,k=SPOT[race.key]??.3,s=back()?L-k*L:k*L,put_=(ds,d,i)=>{const o=T.at((s+ds+L)%L,d);return{x:o.x,y:o.y+T.crown(d),z:o.z,h:Math.atan2(o.tz,o.tx),lean:0,crank:1.15+i*1.9,wheel:.4+i,steer:0,barAngle:0,v:11,sprint:0,pedal:1,grade:o.g||0,tuck:0,cheer:0,look:0,feet:0}};
  const me=put_(0,-.6,0),list=[me,...race.riders.slice(1).map((r,i)=>{const o=put_(n%3===2?7+i*4.5:-6.5-i*5,i%2?1.1:-1.5,i+1);if(trial()||session||r.out||i>2)o.y-=900;return o})],fx_=Math.cos(me.h),fz=Math.sin(me.h),V=[[.25,4.9,.80,.86,29],[4.45,2.15,.92,.86,29],[-4.2,2.35,1.2,.90,29]][n%3],at=(a,b,y)=>[me.x+fx_*a-fz*b,me.y+y,me.z+fz*a+fx_*b];
  const wasOn=lent,podiumOn=podium.group?.visible;if(podium.group)podium.group.visible=false;lend(true);peloton.firstPerson(false);peloton.update(list,4,3);if(lent)garage.bike.place(peloton.poses[0].parts);for(let i=0;i<5;i++)peloton.seen[i]=1;peloton.fade(cam,list,0,0);
- const p=at(V[0],V[1],V[2]);cam.position.set(...p);cam.up.set(0,1,0);cam.aspect=w/h;const f=Math.tan(V[4]*Math.PI/360)*Math.max(1.02,1.42*(h/w)/1.78);const big=readKit(wardrobe.code)?.seal;cam.fov=2*Math.atan(Math.max(f,1.08/Math.hypot(V[0],V[1])/cam.aspect)*(big?1.3:1))*180/Math.PI;cam.lookAt(...at(n%3?0:.02,0,V[3]+(big?.1:0)));/* a seal in a hat is taller */cam.setViewOffset(w,h,0,h*(h/w>1.5?.165:.19),w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ const p=at(V[0],V[1],V[2]);cam.position.set(...p);cam.up.set(0,1,0);cam.aspect=w/h;const f=Math.tan(V[4]*Math.PI/360)*Math.max(1.02,1.42*(h/w)/1.78);const big=readKit(wardrobe.code)?.seal;cam.fov=2*Math.atan(Math.max(f,1.08/Math.hypot(V[0],V[1])/cam.aspect)*(big?1.4:1))*180/Math.PI;cam.lookAt(...at(n%3?0:.02,0,V[3]+(big?.1:0)));/* a seal in a hat is taller */cam.setViewOffset(w,h,0,h*(h/w>1.5?.165:.19),w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
  fx.frame(race,list,cam,0,performance.now(),{night:world.night,low:touch||tier<1,tags:false,h});world.tick(cam,tmp.set(me.x,me.y,me.z),performance.now()/1000);renderer.setPixelRatio(1);renderer.setSize(w,h,false);renderer.toneMappingExposure=world.exposure;if(tier&&!plain){post.ao=tier>1;post.render(scene,cam,{exposure:world.exposure*(world.night?1.75:pick.light==='dusk'?2.3:1.95),night:world.night,time:3,w,h,blur:0})}else renderer.render(scene,cam);
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(renderer.domElement,0,0,w,h);
  cam.clearViewOffset();if(podium.group)podium.group.visible=podiumOn;lend(wasOn);size();return c}
@@ -478,17 +478,17 @@ let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=f
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
 // the chosen bike opens the choosing screen as soon as it is here; the riders and the road follow while the player looks at it, then its finer model, and the light models of the other bikes come last
-const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null,roadIn=()=>{};const logosIn=()=>logos_??=getJSON('./logos.json?v=12290643').catch(e=>{logos_=null;throw e}),roadCame=new Promise(r=>roadIn=r);
+const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null;const logosIn=()=>logos_??=getJSON('./logos.json?v=12290643').catch(e=>{logos_=null;throw e});
 function folkIn(){return getJSON('./people.json?v=12290643').catch(e=>{folk=null;throw e})}
-function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(seal)sealFile();const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]);await unfold(r,turns());const p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>{called=true;sealIn(p)};p.onhelmet=()=>capsIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);
+function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(seal)sealFile();const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]);await unfold(r,turns());const p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>{asked_=true;sealIn(p)};p.onhelmet=()=>capsIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);
   await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);
   // the names above the riders are drawn now and once more when their letters have arrived
   const names=()=>named.length?named.slice(1):NAMES.slice(1),css=$('fonts');fx=new Extras(scene,names());fx.sprint(duel&&race?.track);Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))).then(()=>{fx.said='';fx.names(names())}).catch(()=>{});
   // what the player has chosen in the meantime counts, not what was chosen when this began
   peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
 // the seal, for whoever chose it: fetched the first time somebody in the group is one, or quietly beforehand while a new player is still choosing. Until it can be drawn, its rider looks like everyone else; a ride does not begin before it is here (sealed)
-let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=12312211',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
-let flock=null,called=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來',{seen:()=>called});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
+let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01010020',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
+let flock=null,asked_=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來',{seen:()=>asked_});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
    // in the garage it comes out as soon as it can stand there; the road is made ready for it behind the scenes
    if(mode==='garage')await studio(Object.values(p.me.seal),undefined,q=>j.say('',.7+.15*q,false));else if(world)await road();p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);if(mode==='garage'&&world)await road();j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
 const sealed=()=>!!readKit(wardrobe.code)?.seal&&!peloton?.flying;

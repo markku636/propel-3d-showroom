@@ -1,0 +1,3 @@
+// Every page module must at least parse as a module: a name declared twice stops the whole game and no other test loads main.js
+import test from 'node:test';import assert from 'node:assert/strict';import {readdirSync,readFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
+for(const f of readdirSync(new URL('../game/',import.meta.url)).filter(f=>f.endsWith('.js')&&!f.endsWith('.min.js')))test(`${f} parses`,()=>{const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:readFileSync(new URL('../game/'+f,import.meta.url),'utf8'),encoding:'utf8'});assert.equal(r.status,0,r.stderr.slice(-600))});

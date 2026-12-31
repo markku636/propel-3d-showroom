@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {wrap} from './track.js?v=12301900';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns} from './wait.js?v=12312343';
-import {geom} from './riders.js?v=12312343';
+import {turns} from './wait.js?v=01010020';
+import {geom} from './riders.js?v=01010020';
 import {treeKit} from './trees.js?v=12290900';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
@@ -155,7 +155,7 @@ vec3 rock=mix(vec3(.105,.098,.088),vec3(.30,.283,.255),sst(.25,.8,n1*.6+n2*.4))*
  const TREE=[0,1,2,3].map(i=>card(i/4+.002,1/3+.004,(i+1)/4-.002,.999,1,1)),TUFT=[0,1,2,3].map(i=>card(i/4+.003,.004,(i+1)/4-.003,1/3-.004,2,1));
  const plant=(geo,list,cast=true,o={})=>{const put=l=>{const m=many(geo,plantMat,l,{cast,...o});if(m)m.customDepthMaterial=plantDepth};if(big){const S=Math.round(T.L/(o.far?170:400)),b=Array.from({length:S},()=>[]);for(const q of list)b[Math.min(S-1,Math.floor(beside(q.p.x,q.p.z)/T.L*S))].push(q);b.forEach(put);return}const S=8,b=Array.from({length:S},()=>[]);for(const q of list){const a=Math.atan2(q.p.z-(z0+z1)/2,q.p.x-(x0+x1)/2);b[Math.min(S-1,Math.floor((a/Math.PI+1)/2*S))].push(q)}b.forEach(put)};
  // little villages on the land side of the seaside road: where each house stands, before anything is planted there
- const homes=[];if(key==='coast'){const V=big?Math.round(T.L/420):5;for(let v=12310000;v<V;v++){const c=(v+.32+.36*hash(v,301))/V*T.L,N=6+hash(v,302)*4|0;for(let i=0,k=0;i<60&&k<N;i++){const sv=wrap(c+(hash(v*99+i,303)-.5)*120,T.L),a=9.5+34*hash(v*99+i,304)**1.4,o=T.at(sv,IN*(W+a)),q=T.at(sv,IN*W),x=o.x,z=o.z;if(Math.abs(dist(x,z)-W-a)>2||homes.some(h=>(h.x-x)**2+(h.z-z)**2<196))continue;let lo=1e9,hi=-1e9;for(const[u,w]of[[5,4],[-5,4],[5,-4],[-5,-4],[0,0]]){const y=ground(x+u,z+w);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(hi-lo>3.4||lo<D.sea+1)continue;homes.push({x,z,y:lo+(hi-lo)*.72,at:sv,ry:Math.atan2(q.x-x,q.z-z)+(hash(v*99+i,305)-.5)*.5,k:k%4,v:hash(v*99+i,306)});k++}}}
+ const homes=[];if(key==='coast'){const V=big?Math.round(T.L/420):5;for(let v=0;v<V;v++){const c=(v+.32+.36*hash(v,301))/V*T.L,N=6+hash(v,302)*4|0;for(let i=0,k=0;i<60&&k<N;i++){const sv=wrap(c+(hash(v*99+i,303)-.5)*120,T.L),a=9.5+34*hash(v*99+i,304)**1.4,o=T.at(sv,IN*(W+a)),q=T.at(sv,IN*W),x=o.x,z=o.z;if(Math.abs(dist(x,z)-W-a)>2||homes.some(h=>(h.x-x)**2+(h.z-z)**2<196))continue;let lo=1e9,hi=-1e9;for(const[u,w]of[[5,4],[-5,4],[5,-4],[-5,-4],[0,0]]){const y=ground(x+u,z+w);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(hi-lo>3.4||lo<D.sea+1)continue;homes.push({x,z,y:lo+(hi-lo)*.72,at:sv,ry:Math.atan2(q.x-x,q.z-z)+(hash(v*99+i,305)-.5)*.5,k:k%4,v:hash(v*99+i,306)});k++}}}
  const taken=(x,z)=>homes.some(h=>(h.x-x)**2+(h.z-z)**2<72);
  if(key!=='city'){const trees=[[],[],[],[]],K=low?.55:1,N=(key==='mountain'?2600:950)*K;
   // long routes: as dense as on the short ones up to 110 m from the road, thinner beyond. Broadleaf trees in the valley, firs higher up, low shrubs near the top
@@ -283,7 +283,7 @@ if(vSk>.4&&vPp.y>1.53&&vPp.x>.035){vec2 f=vec2(abs(vPp.z),vPp.y);float aa=fwidth
     float zq=.30+.35*b,tq=zq/max(d.z,1e-3);vec2 s=p+d.xy*tq;if(h.w>zq){for(int k=0;k<2;k++){float x0=fract(a*7.+float(k)*.43),w=.055;float body=step(abs(s.x-x0),w*(s.y<.40?.8:1.))*step(s.y,.50)+step(length((s-vec2(x0,.56))*vec2(1.,.62)),.032);if(body>.5&&hh(vec2(id,float(k)))>.35)c=vec3(.035,.032,.034)+lamp*.02;}}
     return c*lamp*1.15;}
 vec3 lc(float r){return r<.50?vec3(1.,.70,.38):r<.80?vec3(1.,.86,.64):vec3(.66,.84,1.);}
-   void main(){vec4 S=floor(Sv*64.+.5)/64.;vec3 base=mix(vec3(.032,.036,.052),vec3(.085,.070,.066),S.y),c;if(nr.y>.5){c=base*.6;}else{float u=abs(nr.x)>.5?q.z:q.x,sideId=abs(nr.x)>.5?3.+nr.x:nr.z,fh=3.3+floor(S.z*3.)*.3,ww=S.x<.34?1.5:S.x<.67?2.6:5.2,y=q.y-4.2;float fl=floor(y/fh),k=floor(u/ww+50.);float fy=y/fh-fl,fx=u/ww+50.-k;vec2 px=vec2(fwidth(u)/ww,fwidth(y)/fh);float near_=1.-clamp(max(px.x,px.y)*7.-.25,0.,1.),rev=12310000.,revT=0.;vec3 vn=normalize(vd);float gin=max(abs(nr.x)>.5?-vn.x*sign(nr.x):-vn.z*sign(nr.z),.08),gal=abs(nr.x)>.5?vn.z:vn.x;float ofy=step(.15,fy)*step(fy,.85),ofx=S.x>.67?1.:step(.115,fx)*step(fx,.885);
+   void main(){vec4 S=floor(Sv*64.+.5)/64.;vec3 base=mix(vec3(.032,.036,.052),vec3(.085,.070,.066),S.y),c;if(nr.y>.5){c=base*.6;}else{float u=abs(nr.x)>.5?q.z:q.x,sideId=abs(nr.x)>.5?3.+nr.x:nr.z,fh=3.3+floor(S.z*3.)*.3,ww=S.x<.34?1.5:S.x<.67?2.6:5.2,y=q.y-4.2;float fl=floor(y/fh),k=floor(u/ww+50.);float fy=y/fh-fl,fx=u/ww+50.-k;vec2 px=vec2(fwidth(u)/ww,fwidth(y)/fh);float near_=1.-clamp(max(px.x,px.y)*7.-.25,0.,1.),rev=0.,revT=0.;vec3 vn=normalize(vd);float gin=max(abs(nr.x)>.5?-vn.x*sign(nr.x):-vn.z*sign(nr.z),.08),gal=abs(nr.x)>.5?vn.z:vn.x;float ofy=step(.15,fy)*step(fy,.85),ofx=S.x>.67?1.:step(.115,fx)*step(fx,.885);
      // the glass sits a hand's breadth behind the wall: look past the edge of the opening, or at the side of it
      if(near_>.01&&y>0.&&ofx*ofy>.5){float gx=fx+gal/gin*.26/ww,gy=fy+vn.y/gin*.26/fh;float ix=S.x>.67?1.:step(.115,gx)*step(gx,.885),iy=step(.15,gy)*step(gy,.85);rev=(1.-ix*iy)*near_;revT=iy<.5?(gy>.85?.35:1.5):.8;if(ix*iy>.5){fx=mix(fx,gx,near_);fy=mix(fy,gy,near_);}}
      float r=hh(vec2(fl*31.+sideId*7.,k+S.y*91.)),fr=hh(vec2(fl,S.z*77.));float lit=.20+.42*S.z;float on=S.x>.67?step(fr,lit*1.2)*(.55+.45*r):step(r,lit*(fr<.25?1.8:.8))*(.35+.65*hh(vec2(k,fl+S.x*50.)));
