@@ -1,6 +1,6 @@
 // The riders themselves: shapes from rider.json, what they wear (painted by a shader from a table with one row per rider), and how they move.
 import * as THREE from 'three';
-import {look,FIRST,LENS} from './kits.js?v=12311137';
+import {look,FIRST,LENS} from './kits.js?v=12311439';
 const ROW=12,MAX=6;
 export const NIGHT={value:0},TIME={value:0};      // 1 on the city circuit at night: reflective and glowing parts light up
 // ---- one row per rider: 0 body colour, skin tone / 1 second colour, sleeves / 2 third colour, outfit / 3 shorts, beard / 4 socks, hair style / 5 shoes, lens / 6 gloves, number / 7 hair colour, helmet / 8 shoulders, waist, hips, eyes / 9 how visible / 10 helmet colour, own colours or as the jersey / 11 its second colour
@@ -183,7 +183,7 @@ export const still=()=>({stand:0,cheer:0,rest:0,drop:0,low:0,turn:0,parts:{},ben
 // off the bike, standing up: r.feet is the place on the podium. The first throws both arms up, the second waves, the third has a fist in the air
 function onFeet(p,r,time,body){const P=p.parts,t=r.since,n=r.feet,up=Math.min(1,Math.max(0,(t-.5-n*.22)/.7)),u=up*up*(3-2*up),br=Math.sin(time*1.7+n*2.1),shift=Math.sin(time*.8+n)*14;
  for(const q of['body','steer','wf','wr','crank','handR','handL'])(P[q]??=M()).copy(NONE);p.stand=p.cheer=p.rest=p.drop=p.low=p.turn=0;
- const root=R0.makeBasis(X.set(Math.cos(r.h),0,Math.sin(r.h)),Y.set(0,1,0),Z.set(-Math.sin(r.h),0,Math.cos(r.h)));root.setPosition(r.x,r.y,r.z);root.multiply(A.makeScale(.001,.001,.001));
+ const root=R0.makeBasis(X.set(Math.cos(r.h),0,Math.sin(r.h)),Y.set(0,1,0),Z.set(-Math.sin(r.h),0,Math.cos(r.h)));root.setPosition(r.x,r.y,r.z);root.multiply(A.makeScale(.001,.001,.001));(p.root??=M()).copy(root);
  const pitch=1.02+.012*br+u*.05,hy=1035+2*br,tor=T0.makeTranslation(-26,hy,shift).multiply(A.makeRotationX(-shift*.0011)).multiply(A.makeRotationZ(pitch)).multiply(A.makeTranslation(212,-868,0));
  (P.torso??=M()).multiplyMatrices(root,tor);const turn=(n===1?.10:n===2?-.22:.22)*Math.sin(time*.55+n);(P.head??=M()).copy(P.torso).multiply(A.makeTranslation(398,1180,0)).multiply(A.makeRotationZ(-pitch+.08+u*.05)).multiply(A.makeRotationY(-turn)).multiply(A.makeScale(1.05,1.05,1.05)).multiply(A.makeTranslation(-420,-1205,0));
  for(const[side,s]of[[1,'R'],[-1,'L']]){const an=V(-34,112,128*side),hp=V(-205,865,88*side*body.hi).applyMatrix4(tor);
@@ -199,7 +199,7 @@ export function pose(p,r,dt,time,k,body={sh:1,gi:1,hi:1},own=false){if(r.feet)re
  // pedals: level when rolling straight, the outer one down in a bend
  {const to=r.pedal||stopped||r.v<2?0:near(r.crank,r.lean>.2?-Math.PI/2:r.lean<-.2?Math.PI/2:Math.cos(r.crank)>0?0:Math.PI)-r.crank;p.turn+=(to-p.turn)*(1-Math.exp(-dt*(r.pedal?7:4)))}
  const c=r.crank+p.turn,s=p.stand,ch=p.cheer,re=p.rest,beat=Math.sin(c),right=V(170*Math.cos(c),-170*beat,0),sway=s*.17*beat-re*.075;p.sway=sway;
- const root=R0.makeBasis(X.set(Math.cos(r.h),0,Math.sin(r.h)),Y.set(0,1,0),Z.set(-Math.sin(r.h),0,Math.cos(r.h)));root.setPosition(r.x,r.y,r.z);root.multiply(A.makeRotationZ(Math.atan(r.grade||0))).multiply(A.makeRotationX(r.lean)).multiply(A.makeScale(.001,.001,.001)).multiply(A.makeTranslation(-MID,-FLOOR,0));
+ const root=R0.makeBasis(X.set(Math.cos(r.h),0,Math.sin(r.h)),Y.set(0,1,0),Z.set(-Math.sin(r.h),0,Math.cos(r.h)));root.setPosition(r.x,r.y,r.z);root.multiply(A.makeRotationZ(Math.atan(r.grade||0))).multiply(A.makeRotationX(r.lean)).multiply(A.makeScale(.001,.001,.001)).multiply(A.makeTranslation(-MID,-FLOOR,0));(p.root??=M()).copy(root);
  const rock=B0.makeTranslation(0,FLOOR,0).multiply(A.makeRotationX(sway)).multiply(A.makeTranslation(0,-FLOOR,0));
  const frame=(P.body??=M()).multiplyMatrices(root,rock);const turn=-(r.barAngle??0);const st=S0.makeTranslation(HEAD.x,HEAD.y,0).multiply(A.makeRotationAxis(AX,turn)).multiply(A.makeTranslation(-HEAD.x,-HEAD.y,0));
  (P.steer??=M()).multiplyMatrices(frame,st);const spin=-(r.wheel%TAU);(P.wf??=M()).copy(P.steer).multiply(A.makeTranslation(FX,AY,0)).multiply(A.makeRotationZ(spin)).multiply(A.makeTranslation(-FX,-AY,0));

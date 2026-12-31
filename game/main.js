@@ -2,15 +2,15 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12311421';
-import {Peloton,Models,rivals} from './riders.js?v=12311358';
-import {NIGHT} from './human.js?v=12311204';
-import {Wardrobe} from './wardrobe.js?v=12311137';
-import {buildWorld} from './world.js?v=12311358';
+import {Peloton,Models,rivals} from './riders.js?v=12311439';
+import {NIGHT} from './human.js?v=12311439';
+import {Wardrobe} from './wardrobe.js?v=12311439';
+import {buildWorld} from './world.js?v=12311439';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12311358';
+import {Garage} from './garage.js?v=12311439';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -29,7 +29,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12311336';
+import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12311439';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 const NAMES=['','阿嵐','小石','橘子','青山','晚風'];
 // the shape of a circuit as a small line drawing
@@ -449,9 +449,11 @@ window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.ph
 // the chosen bike opens the choosing screen as soon as it is here; the riders and the road follow while the player looks at it, then its finer model, and the light models of the other bikes come last
 const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null,roadIn=()=>{};const logosIn=()=>logos_??=getJSON('./logos.json?v=12290643').catch(e=>{logos_=null;throw e}),roadCame=new Promise(r=>roadIn=r);
 function folkIn(){return getJSON('./people.json?v=12290643').catch(e=>{folk=null;throw e})}
-function ridersIn(){return(async()=>{const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]),p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.suit(wardrobe.code);await p.paint(pick.prod);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);p.suit(wardrobe.code);
-  const css=$('fonts');await Promise.race([Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))),rest_(1500)]).catch(()=>{});await studio(Object.values(p.me.mesh));fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);
+function ridersIn(){return(async()=>{const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]),p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>sealIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);p.suit(wardrobe.code);
+  const css=$('fonts');await Promise.race([Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))),rest_(1500)]).catch(()=>{});await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);
   peloton=garage.crew=p;garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
+// the seal, for whoever chose it: fetched the first time somebody in the group is one. Until it can be drawn, its rider looks like everyone else
+let flock=null;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來');for(;;){let n=0;try{const d=await getJSON('./seal.json?v=12311439',k=>j.say('',.7*(n+=k)/SIZE.seal));p.flock(d);if(mode==='garage')await studio(Object.values(p.me.seal),[null],q=>j.say('',.7+.15*q,false));if(world)await warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
 // makes things ready to be drawn in the choosing screen
 const studio=(list,to=[null],onto)=>warm(renderer,cam,list,{env:garage.scene.environment,fog:null,lights:lightsOf(garage.scene)},to,{onto});
 // the finer model of the bike: said in the line under the title, because nobody has to wait for it

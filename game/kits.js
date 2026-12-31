@@ -1,5 +1,6 @@
 // What a rider looks like, as one short text: r2 and one letter or digit per choice, in the order of FIELDS, for example r2200012003110000.
 // A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
+// r3 and the same fields is the seal in the top hat; it keeps the choices of the rider it stands in for, and of these only the two helmet colours show, on the hat. A page that does not know it yet draws one of its guests.
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
 import {colours} from './finish.js?v=12292400';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
@@ -29,10 +30,10 @@ export const fitted=(k,outfit)=>{const o=OUTFITS[outfit],[helmet,eyes,lens]=o.he
 // the set that jersey and helmet colours still are, or -1 once something about them was changed
 export const setOf=k=>{const o=OUTFITS[k.pattern],c=k.pattern?0:1;return o&&k.c0===c&&k.c1===c&&k.c2===c&&k.sleeve===o.sleeve&&!k.h0&&!k.h1?k.pattern:-1};
 const text=(k,l)=>l.map(([f])=>k[f].toString(36)).join('');
-export const write=k=>{const outfit=setOf(k);return outfit>=0&&k.helmet<3?'r1'+text({...k,outfit},OLD):'r2'+text(k,FIELDS)};
+export const write=k=>{if(k.seal)return'r3'+text(k,FIELDS);const outfit=setOf(k);return outfit>=0&&k.helmet<3?'r1'+text({...k,outfit},OLD):'r2'+text(k,FIELDS)};
 // text to rider, or null when anything about it is not right
-export function read(code){const l=typeof code!=='string'?null:code.startsWith('r1')?OLD:code.startsWith('r2')?FIELDS:null;if(!l||code.length!==2+l.length)return null;const k={};for(let i=0;i<l.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<l[i][1]))return null;k[l[i][0]]=v}
- if(l===FIELDS)return k;const{outfit,helmet,eyes,lens,...rest}=k;return{...fitted(rest,outfit),helmet,eyes,lens}}
+export function read(code){const l=typeof code!=='string'?null:code.startsWith('r1')?OLD:/^r[23]/.test(code)?FIELDS:null;if(!l||code.length!==2+l.length)return null;const k={};for(let i=0;i<l.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<l[i][1]))return null;k[l[i][0]]=v}
+ if(l===FIELDS)return code[1]==='3'?{...k,seal:1}:k;const{outfit,helmet,eyes,lens,...rest}=k;return{...fitted(rest,outfit),helmet,eyes,lens}}
 const kit=(outfit,skin,hair,dye,beard,build)=>write(fitted({skin,hair,dye,beard,build},outfit));
 export const FIRST=kit(0,1,0,1,0,0);
 // the five riders of the game's own bunch, and for people in a room who have not chosen anything
@@ -50,4 +51,4 @@ export function look(code,bike){const k=read(code)||read(FIRST),o=OUTFITS[k.patt
  // in other colours than the pattern's own, shorts and gloves go black, and socks and shoes follow the jersey
  if(k.c0||k.c1||k.c2){const[a,b]=c;c[3]='#101114';gloves='#131417';shoes=light(a)<.12?a:'#ecebe6';socks=light(a)>.5?'#ecebe6':b}
  const h0=k.h0>1?paint(k.h0):k.h0?B[0]:c[0],h1=k.h1>1?paint(k.h1):k.h1?B[1]:h0;
- return{...k,c,socks,shoes,gloves,hat:k.h0||k.h1?1:0,h:[h0,h1],eyes:VISOR.includes(k.helmet)?2:k.eyes>1?3:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}
+ return{...k,c,socks,shoes,gloves,hat:k.h0||k.h1?1:0,h:[h0,h1],cap:[k.h0?h0:'',k.h1?h1:''],eyes:VISOR.includes(k.helmet)?2:k.eyes>1?3:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}

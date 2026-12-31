@@ -96,7 +96,7 @@ function fist(x,y,z){let d=ell(x+14,y-13,z,40,20,40);d=U(d,cap(x,y,z,[-62,6,0],[
  d=U(d,cap(x,y,z,[-22,4,-34],[14,-14,-38],11,9.5),10);return U(d,cap(x,y,z,[14,-14,-38],[24,-24,-18],9.5,8),5)}
 
 // ---- from formula to triangles: only the cubes near the surface are looked at
-function skin(f,box,h){const[x0,y0,z0,x1,y1,z1]=box,nx=Math.ceil((x1-x0)/h)+2,ny=Math.ceil((y1-y0)/h)+2,nz=Math.ceil((z1-z0)/h)+2,V=new Float32Array(nx*ny*nz).fill(1),B=6,at=(i,j,k)=>(k*ny+j)*nx+i,X=i=>x0+(i-.5)*h,Y=j=>y0+(j-.5)*h,Z=k=>z0+(k-.5)*h;
+export function skin(f,box,h){const[x0,y0,z0,x1,y1,z1]=box,nx=Math.ceil((x1-x0)/h)+2,ny=Math.ceil((y1-y0)/h)+2,nz=Math.ceil((z1-z0)/h)+2,V=new Float32Array(nx*ny*nz).fill(1),B=6,at=(i,j,k)=>(k*ny+j)*nx+i,X=i=>x0+(i-.5)*h,Y=j=>y0+(j-.5)*h,Z=k=>z0+(k-.5)*h;
  for(let k=0;k<nz;k+=B)for(let j=0;j<ny;j+=B)for(let i=0;i<nx;i+=B){const d=f(X(i+B/2),Y(j+B/2),Z(k+B/2)),far=abs(d)>B*h*1.8+6;for(let c=k;c<min(nz,k+B);c++)for(let b=j;b<min(ny,j+B);b++)for(let a=i;a<min(nx,i+B);a++)V[at(a,b,c)]=far?d:f(X(a),Y(b),Z(c))}
  const id=new Int32Array(nx*ny*nz).fill(-1),P=[],T=[];
  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let m=0,n=0,sx=0,sy=0,sz=0;const v=[];for(let q=0;q<8;q++){v[q]=V[at(i+(q&1),j+(q>>1&1),k+(q>>2))];if(v[q]<0)m|=1<<q}if(!m||m===255)continue;
@@ -113,6 +113,7 @@ const grad=(f,x,y,z,e)=>{const a=f(x+e,y,z)-f(x-e,y,z),b=f(x,y+e,z)-f(x,y-e,z),c
 // how open a point is to the sky around it, measured in the formula itself
 const open=(f,p,n,r)=>{let o=0,w=0;for(let i=1;i<=5;i++){const s=r*i/5,k=1/2**(i-1);o+=k*max(0,s-f(p[0]+n[0]*s,p[1]+n[1]*s,p[2]+n[2]*s))/s;w+=k}return clamp(1-1.15*o/w,.12,1)};
 await MS.ready;
+export const shapes={U,I,S,ell,cap,rot,mix,ss,clamp,G,rings,limbf:r=>(x,y,z)=>hypot(x,z)-r(y,atan2(z,x)),join:l=>join(l)};
 export function build(f,m,{tris,err=.02,e=1,code,mark=()=>[0,0,0],ao=30,sky=f}){
  // pull the points onto the surface, then keep as many as asked for
  const{P,T}=m;for(let i=0;i<P.length;i+=3)for(let k=0;k<2;k++){const d=f(P[i],P[i+1],P[i+2]);if(abs(d)>6)break;const n=grad(f,P[i],P[i+1],P[i+2],e);for(let q=0;q<3;q++)P[i+q]-=n[q]*d*.8}
