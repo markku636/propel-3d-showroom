@@ -1,3 +1,4 @@
+import {NAME} from './name.js?v=12311405';
 // A ride on real watts: the road ahead, a record of every second, what it adds up to, a file for other training sites, and the list of earlier rides. Everything stays in this browser.
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,most=a=>a.reduce((m,v)=>Math.max(m,v),0),esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 export const clock=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`};
@@ -50,7 +51,7 @@ export function tcx(r){const at=s=>new Date(r.at+s*1000).toISOString(),q=r.sum,n
 ${r.rows.map(([t,d,y,v,w,c,h])=>`<Trackpoint><Time>${at(t)}</Time><AltitudeMeters>${y}</AltitudeMeters><DistanceMeters>${d}</DistanceMeters>${n('HeartRateBpm',h)}${c?`<Cadence>${Math.min(254,c)}</Cadence>`:''}<Extensions><x:TPX><x:Speed>${v}</x:Speed><x:Watts>${w}</x:Watts></x:TPX></Extensions></Trackpoint>`).join('\n')}
 </Track></Lap><Notes>${esc(title(r))}</Notes></Activity></Activities></TrainingCenterDatabase>
 `}
-export const title=r=>`三景公路賽 ${r.name}${r.done?'':'（沒騎完）'}`;
+export const title=r=>`${NAME} ${r.name}${r.done?'':'（沒騎完）'}`;
 export const day=r=>{const d=new Date(r.at),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 export function download(r){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(r)],{type:'application/vnd.garmin.tcx+xml'}));a.download=`ride-${day(r).replace(/[: ]/g,'-')}.tcx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 

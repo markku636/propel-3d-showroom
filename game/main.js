@@ -19,14 +19,15 @@ import * as Dare from './dare.js?v=12311158';
 import {Podium} from './podium.js?v=12311213';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12311232';
-import * as Ride from './ride.js?v=12311101';
+import * as Ride from './ride.js?v=12311413';
 import {Coach} from './coach.js?v=12311225';
-import * as Progress from './progress.js?v=12311101';
+import * as Progress from './progress.js?v=12311413';
 import {Room,cleanName,cleanCode} from './net.js?v=12311143';
 import {Lobby} from './lobby.js?v=12311143';
 import {qr,qrPath} from './qr.js?v=12311112';
 import {Tilt} from './tilt.js?v=12292200';
-import {Card} from './card.js?v=12311358';
+import {Card} from './card.js?v=12311413';
+import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
 import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12311336';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
@@ -140,7 +141,7 @@ $('b-pause').onclick=()=>pause();$('b-view').onclick=nextView;$('b-snd').onclick
 let was=[];function pad(k){const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return k;const b=i=>g.buttons[i]?.value||0,x=g.axes[0]||0,dz=Math.abs(x)<.12?0:(Math.abs(x)-.12)/.88;
  if(k){k.left=Math.max(k.left,x<0?dz:0,b(14)>.5?1:0);k.right=Math.max(k.right,x>0?dz:0,b(15)>.5?1:0);k.gas=Math.max(k.gas,b(7)>.1?1:0,b(0)>.5?1:0);k.brake=Math.max(k.brake,b(6)>.1?b(6):0,b(2)>.5?1:0);k.sprint=Math.max(k.sprint,b(1)>.5||b(5)>.5?1:0)}
  return k}
-const asking=()=>$('gear').open||$('room').open||$('log').open||$('plans').open;function padKeys(){if(asking())return;const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return;const now=g.buttons.map(b=>b.pressed),hit=i=>now[i]&&!was[i];
+const asking=()=>$('gear').open||$('room').open||$('about').open||$('log').open||$('plans').open;function padKeys(){if(asking())return;const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return;const now=g.buttons.map(b=>b.pressed),hit=i=>now[i]&&!was[i];
  if(hit(9)){if(mode==='race')pause();else if(mode==='pause')$('p-on').click()}else if(hit(3)&&mode==='race')nextView();else if(hit(0)){if(mode==='garage')$('next').click();else if(mode==='menu'&&!$('go').disabled)$('go').click();else if(mode==='pause')$('p-on').click();else if(mode==='result')$('r-re').click()}peekPad=now[4]?1:was[4]?-1:0;if(peekPad)peek=peekPad>0?1:0;was=now}let peekPad=0;addEventListener('gamepadconnected',e=>{if(e.gamepad.mapping==='standard')$('pads').hidden=false});
 // ---- tilting the phone, for touch screens
 const tilt=new Tilt(store,touch,()=>!!race&&pedals());tilt.panel($('o-tilt'));tilt.panel($('p-tilt'),true);for(const id of['m-new','m-yes','m-join','m-go','m-hop'])$(id).addEventListener('click',()=>tilt.ready());
@@ -187,7 +188,7 @@ function guide(t){const say2=(text,dim)=>{put('t-state',text);$('t-state').class
 $('t-main').onclick=()=>act.main?.[1]();$('t-more').onclick=()=>act.more?.[1]();
 $('t-each').onclick=()=>{each=!each;gearShow(trainer)};
 $('t-out').hidden=INAPP!=='LINE ';if(INAPP==='LINE ')$('t-out').href=outside();$('t-send').hidden=!!INAPP;$('t-send').textContent=touch&&navigator.share?'把網址傳到別台裝置':'複製網址';
-$('t-send').onclick=async()=>{const b=$('t-send'),was=b.textContent,url=location.href;if(touch&&navigator.share)try{await navigator.share({title:'三景公路賽',url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);b.textContent='已複製'}catch{b.textContent='請從網址列複製'}setTimeout(()=>b.textContent=was,1800)};
+$('t-send').onclick=async()=>{const b=$('t-send'),was=b.textContent,url=location.href;if(touch&&navigator.share)try{await navigator.share({title:NAME,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);b.textContent='已複製'}catch{b.textContent='請從網址列複製'}setTimeout(()=>b.textContent=was,1800)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)trainer.hurry()});
 function gearOpen(){trainer.problem=null;gearShow(trainer);if(Trainer.supported)trainer.check();if(!$('gear').open)$('gear').showModal()}
 // another device has taken over a figure
@@ -231,6 +232,7 @@ const rideText=r=>`${(r.sum.dist/1000).toFixed(2)} 公里　${Ride.clock(r.secs)
 function logShow(){const a=Ride.rides();$('l-list').innerHTML=a.map(r=>`<details data-at="${r.at}"><summary>${Ride.day(r)}　${r.name}${r.done?'':'（沒騎完）'}<small>${rideText(r)}</small></summary>${Ride.chart(r)}<p class="lab">${more(r)}</p><div class="acts"><button type="button" class="text" data-do="get">下載紀錄</button><button type="button" class="text" data-do="del">刪除</button></div></details>`).join('')||'<p class="lab">還沒有紀錄。用真實功率騎滿一分鐘就會留下來。</p>'}
 // the workout: chosen in the menu, followed while riding
 const coach=new Coach(store,gear,gearSave,Ride.rides,{change(){if(mode==='menu'&&world&&planned())newRace();best()},say(t,ms){say(t,ms)},hold(){return trainer.holds?gear.erg?'on':'off':''},sound(type){sound.event({type})},blur(){document.activeElement?.blur?.()}});
+for(const id of['b-about','b-about2'])$(id).onclick=()=>{$('about').showModal();$('about').scrollTop=0};$('a-close').onclick=()=>$('about').close();
 $('b-log').onclick=()=>{growth.open();$('log').showModal();$('log').scrollTop=0};$('l-close').onclick=()=>$('log').close();
 $('l-list').onclick=e=>{const b=e.target.closest('button'),at=+b?.closest('details')?.dataset.at;if(!b)return;const r=Ride.rides().find(r=>r.at===at);if(b.dataset.do==='get'){if(r)Ride.download(r)}else if(b.dataset.sure){Ride.forget(at);Progress.drop(at);growth.show();growth.onkind(growth.kind)}else{b.dataset.sure=1;b.textContent='再按一次就刪除'}};
 Ride.hover($('l-list'),at=>Ride.rides().find(r=>r.at===at));Ride.hover($('r-ride'),()=>race?.ridden);$('r-get').onclick=()=>race?.ridden&&Ride.download(race.ridden);

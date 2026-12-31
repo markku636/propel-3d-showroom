@@ -27,6 +27,9 @@
 - `paint.js`：色卡、版型和塗裝紋理
 - `load.js`：展示間的下載，會回報進度，斷線會自己再試一次
 - `game/wait.js`：遊戲裡所有「正在準備」的文字和進度，還有先請顯示晶片把畫面準備好的步驟，讓第一次畫出來時不會停住。檔案大小寫在這兩個檔案的 `SIZE`，改了模型要一起改，`tests/loading.test.mjs` 會檢查
+- `game/name.js`：遊戲的名字。改名時先改這裡，`tests/name.test.mjs` 會指出還有哪些頁面和文件要跟著改
+- `game/brand/`：海豹標誌、分頁和桌面圖示、分享連結時的預覽圖。海豹來自作者自己的部落格標誌
+- `game/lesson.js`：第一場的邊騎邊教
 - `game/finish.js`：遊戲的塗裝代碼和官網車色的代號。每種塗裝都是一段短文字，例如 `pro-3g-BK003-BU003-GY001` 是 Propel Advanced Pro、TYPE 3、亮光、主色、第二個顏色、商標顏色
 - `game/dare.js`：把一次騎乘壓成連結裡的短文字，再還原成影子
 - `game/podium.js`：比完賽的頒獎台

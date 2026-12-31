@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空力公路車 3D 雛形</title>
 <meta name="description" content="可以旋轉、縮放和客製的公路車 3D 設計雛形，不是官方網站。">
+<link rel="icon" type="image/png" sizes="32x32" href="./game/brand/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="./game/brand/icon-192.png"><link rel="apple-touch-icon" href="./game/brand/icon-180.png">
+<meta property="og:type" content="website"><meta property="og:title" content="空力公路車 3D 雛形"><meta property="og:description" content="可以旋轉、縮放和客製的公路車，也能騎著它玩「海豹騎行」。設計討論用，不是官方網站。"><meta property="og:url" content="https://markku636.github.io/propel-3d-showroom/"><meta property="og:image" content="https://markku636.github.io/propel-3d-showroom/game/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -38,6 +40,7 @@ button:focus-visible,.file:focus-within,canvas:focus-visible,a:focus-visible,sum
 #frameset,#placeset{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .pick:first-child{flex-grow:1.35}.pick button{gap:7px;min-height:46px;padding:5px 7px;justify-content:center;text-align:left;font-size:14px;line-height:1.2}.pick i{flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1px light-dark(#0003,#fff5)}.pick small{display:none}
 .pick [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--on);font-weight:700}
+#game img{width:26px;height:auto;margin-right:8px;vertical-align:middle}.me{display:flex;align-items:center;gap:16px;margin:28px 0 0;font-size:15px;line-height:1.7}.me img{width:64px;height:auto;flex:none}.me a{display:inline-block;margin-right:20px;min-height:32px;color:var(--hot);text-underline-offset:3px}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;font-size:15px;pointer-events:none}#load[hidden]{display:none}#load button{pointer-events:auto;min-height:44px;padding:0 18px}
 .run{position:relative;overflow:hidden;height:3px;border-radius:2px;background:light-dark(#0002,#fff3)}#load .run{width:min(240px,60vw)}.run i{position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}.run::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#8fb7ff,transparent);animation:run 1.5s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}@media(prefers-reduced-motion:reduce){.run::after{animation:none;display:none}}.stuck .run{display:none}#msg .run{margin-top:7px;background:#fff3}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -107,7 +110,7 @@ main p{margin:0 0 14px;max-width:62ch}
     <button id="dims" type="button" aria-pressed="false">尺寸</button>
   </div>
 </section>
-<div id="frames"><div class="pick"><p>車架顏色<span id="frameNow"></span></p><div id="frameset" role="group" aria-label="車架顏色"></div></div><div class="pick"><p>場景</p><div id="placeset" role="group" aria-label="場景"></div></div><a id="game" href="https://markku636.github.io/propel-3d-showroom/game/" target="_blank" rel="noopener">玩「三景公路賽」<span>騎這台車比賽，會開新分頁</span></a></div>
+<div id="frames"><div class="pick"><p>車架顏色<span id="frameNow"></span></p><div id="frameset" role="group" aria-label="車架顏色"></div></div><div class="pick"><p>場景</p><div id="placeset" role="group" aria-label="場景"></div></div><a id="game" href="https://markku636.github.io/propel-3d-showroom/game/" target="_blank" rel="noopener"><img src="./game/brand/seal.webp" alt="" width="352" height="364">玩「海豹騎行」<span>騎這台車比賽，會開新分頁</span></a></div>
 </div>
 <section id="config" aria-label="客製化">
   <h1>客製化 Propel 3D 雛形</h1><p class="proto">設計討論用的雛形，不是捷安特官方網站，不能下單。</p>
@@ -129,6 +132,7 @@ main p{margin:0 0 14px;max-width:62ch}
       <ul><li>原廠的車架與零件 CAD 檔</li><li>正式塗裝、貼花檔和色號</li><li>外型、商標，以及變速和輪組品牌的使用許可</li><li>依車款與尺寸維護模型的流程</li></ul></section>
   </div>
   <p class="fine">GIANT 字樣和車頭標誌用的是捷安特官網的檔案，PROPEL 取自捷安特台灣官網 2026 車款單張的向量字樣。CADEX 還空著。要補上或更換，可用 SVG，或透明背景、寬度 2000 像素以上的 PNG。檔案只留在這個瀏覽器裡，不會上傳。這是設計討論用的雛形，不是官方產品圖。</p>
+  <p class="me"><img src="./game/brand/seal.webp" alt="" width="352" height="364"><span>我是 Mark Ku，寫程式超過十年的軟體工程師，2022 年完成 IRONMAN 澎湖 226。<br><a href="https://blog.markkulab.net/" target="_blank" rel="noopener">部落格</a><a href="https://blog.markkulab.net/works" target="_blank" rel="noopener">精選作品</a><a href="https://blog.markkulab.net/esim" target="_blank" rel="noopener">eSIM 226 出國上網</a><a href="https://blog.markkulab.net/about" target="_blank" rel="noopener">關於我</a></span></p>
 </main>
 <script>// until the page's own code is here: say so when the line is slow, and offer another try when it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('lr'),late=setTimeout(()=>{if(!window.__bikeUp)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__bikeUp)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>

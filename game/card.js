@@ -1,3 +1,4 @@
+import {NAME} from './name.js?v=12311405';
 // The picture of a result: a photograph of the rider's own bike on the road that was ridden, with the place, the time and the track over it. Everything is drawn in this browser; nothing is sent anywhere until the rider shares it.
 const $=id=>document.getElementById(id),put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 export const SIZES={post:{name:'貼文',w:1080,h:1350},story:{name:'限時動態',w:1080,h:1920}};
@@ -15,7 +16,7 @@ export function draw(cv,photo,f,show,size){const{w,h}=size,x=cv.getContext('2d')
  const shade=(y0,y1,a0,a1)=>{const g=x.createLinearGradient(0,y0,0,y1);for(let i=0;i<=8;i++){const t=i/8,s=t*t*(3-2*t);g.addColorStop(t,`rgba(13,14,16,${a0+(a1-a0)*s})`)}x.fillStyle=g;x.fillRect(0,Math.min(y0,y1),w,Math.abs(y1-y0))};
  const story=h>1600,foot=h-(story?250:M),rows=lines(f,show),ry=foot-86,low=ry;shade(low-560,h,0,.90);shade(0,story?460:280,.66,0);
  const text=(t,X,Y,px,{c=INK,wt=300,al='left',max=0}={})=>{x.font=`${wt} ${px}px ${FONT}`;x.textAlign=al;x.fillStyle=c;x.fillText(max?fit(x,t,max):t,X,Y)};x.textBaseline='alphabetic';
- const top=story?190:M+34;text('三景公路賽',M,top,34,{wt:400});text(dateText(f.date),w-M,top,30,{c:DIM,al:'right'});
+ const top=story?190:M+34;text(NAME,M,top,34,{wt:400});text(dateText(f.date),w-M,top,30,{c:DIM,al:'right'});
  // the line of the road, with a mark where it starts
  {const P=f.map,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),S=216/Math.max(x1-x0,y1-y0),ox=w-M-108-(x0+x1)/2*S,oy=low-250-(y0+y1)/2*S;x.lineJoin='round';x.lineCap='round';for(const[c,l]of[['rgba(13,14,16,.45)',13],[INK,5]]){x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](ox+p[0]*S,oy+p[1]*S));x.closePath();x.strokeStyle=c;x.lineWidth=l;x.stroke()}x.beginPath();x.arc(ox+P[0][0]*S,oy+P[0][1]*S,10,0,7);x.fillStyle=MARK;x.fill();x.lineWidth=4;x.strokeStyle='#121315';x.stroke()}
  const wide=w-2*M-270;
@@ -39,7 +40,7 @@ export class Card{
  async make(){const run=this.run=(this.run||0)+1,s=SIZES[this.size],f={...this.on.facts(),name:this.on.name()};this.file=null;for(const b of $('s-size').children)b.setAttribute('aria-pressed',b.dataset.v===this.size);$('s-go').disabled=$('s-copy').disabled=true;this.words();const busy=this.on.wait?.('正在拍照');try{await this.shoot(run,s,f)}finally{busy?.end()}}
  async shoot(run,s,f){
   // let the dialog show itself before the browser is busy
-  await new Promise(r=>setTimeout(r,30));await Promise.race([Promise.all([200,300,400].map(w=>document.fonts?.load(`${w} 40px "Noto Sans TC"`,f.title+f.where+f.bike+(f.name||'')+'三景公路賽設計討論用雛形非官方產品最快單圈平均時速功率心率達標時間一起騎').catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);if(run!==this.run)return;
+  await new Promise(r=>setTimeout(r,30));await Promise.race([Promise.all([200,300,400].map(w=>document.fonts?.load(`${w} 40px "Noto Sans TC"`,f.title+f.where+f.bike+(f.name||'')+NAME+'設計討論用雛形非官方產品最快單圈平均時速功率心率達標時間一起騎').catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);if(run!==this.run)return;
   const cv=this.cv??=document.createElement('canvas');draw(cv,this.on.photo(s.w,s.h,this.shot),f,this.show,s);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(run!==this.run||!blob)return;
   this.blob=blob;this.file=new File([blob],fileName(f.date),{type:'image/jpeg'});
   // a data address, so that pressing on the picture can save it in browsers inside other apps too
