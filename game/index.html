@@ -86,8 +86,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #gear .live{display:flex;gap:40px;color:var(--dim)}#gear .live .n{font-size:40px;font-weight:300;color:var(--ink)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:14px}.set small{display:block;font-size:13px;color:var(--dim)}.set>:last-child{flex:none}.set .pick{gap:18px}
 .set input[type=number]{width:76px;min-height:44px;padding:0 8px;font:inherit;color:inherit;text-align:right;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--mark)}.set input:focus-visible,summary:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}
-#gear summary{cursor:pointer;color:var(--dim)}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#t-close,#l-close,#t-again{align-self:flex-start}
-.two{display:flex;align-items:center;gap:18px}#t-slots .other,#t-try{color:var(--dim)}#t-slots button:hover,#t-try:hover{color:var(--ink)}#t-try{min-height:44px;color:var(--mark)}#t-try:disabled{opacity:.4}.set label small{display:block;font-size:13px;color:var(--dim)}#t-watch{font-size:14px;color:var(--dim)}#t-watch ol{margin:10px 0 0 -20px;padding-left:20px;display:grid;gap:6px}
+#gear summary{cursor:pointer;color:var(--dim)}#gear summary small{margin-left:12px;font-size:13px}#t-slots button:disabled{opacity:.4}#gear .err{color:#e08374;margin:0}#gear p{margin:0;max-width:38em}#t-state{color:var(--ink)}#t-state.lab{color:var(--dim)}#gear h2:focus{outline:0}#t-steps{padding-bottom:6px!important}#t-steps,#t-nolist,#t-tips{margin:0;padding:0;list-style:none;display:grid;gap:16px;counter-reset:t}#t-steps li{counter-increment:t;position:relative;padding-left:40px;line-height:1.5}#t-steps li::before{content:counter(t);position:absolute;left:0;top:0;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;color:var(--dim)}#t-steps small,#t-nolist small{display:block;font-size:13px;color:var(--dim)}#t-nolist{margin:18px 0 24px}#t-nolist li{border-top:1px solid var(--line);padding-top:14px}#t-tips{margin-top:12px;gap:10px;font-size:14px;color:var(--dim)}#t-ride>div{display:grid;gap:14px;margin-top:14px}#gear details{border-top:1px solid var(--line);padding-top:14px}#gear .acts{margin:0;align-items:center}#gear a.main{display:inline-flex;align-items:center;text-decoration:none}#gear pre{font:inherit;font-size:13px;white-space:pre-wrap;margin:8px 0 0;user-select:text;-webkit-user-select:text}#l-close,#t-each{align-self:flex-start}
+.two{display:flex;align-items:center;gap:18px}#t-slots .other,#t-try{color:var(--dim)}#t-slots button:hover,#t-try:hover{color:var(--ink)}#t-try{min-height:44px;color:var(--mark)}#t-try:disabled{opacity:.4}.set label small{display:block;font-size:13px;color:var(--dim)}#t-watch ol,#t-watch p{font-size:14px;color:var(--dim)}#t-watch ol{margin:10px 0 0 -20px;padding-left:20px;display:grid;gap:6px}
 /* rides */
 #l-list details{border-top:1px solid var(--line);padding:12px 0}#l-list summary{cursor:pointer;color:var(--ink)}#l-list summary small{display:block;font-size:13px;color:var(--dim)}#l-list .acts{margin:8px 0 0}#l-list .lab b,#r-ride .lab b{font-weight:500;color:var(--ink)}.ridechart{display:grid;gap:4px;margin:12px 0;font-size:14px;color:var(--ink)}.ridechart p{display:flex;justify-content:space-between;gap:12px;min-height:22px}.ridechart small{font-size:13px;color:var(--dim)}.ridechart output{color:var(--dim);white-space:nowrap}
 .strip{position:relative;height:64px;margin-bottom:8px;touch-action:pan-y;cursor:crosshair}.strip svg{display:block;width:100%;height:100%;overflow:visible}.strip i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.6;pointer-events:none}#r-get{color:var(--mark);text-align:left}#r-get:hover{color:var(--ink)}
@@ -153,7 +153,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311204">
+<link rel="modulepreload" href="./main.js?v=12311218">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12301900">
@@ -177,7 +177,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./podium.js?v=12311213">
 <link rel="modulepreload" href="./tape.js?v=12301900">
 <link rel="modulepreload" href="./replay.js?v=12290900">
-<link rel="modulepreload" href="./trainer.js?v=12301900">
+<link rel="modulepreload" href="./trainer.js?v=12311218">
 <link rel="modulepreload" href="./ride.js?v=12311101">
 <link rel="modulepreload" href="./progress.js?v=12311101">
 <link rel="modulepreload" href="./coach.js?v=12311101">
@@ -263,21 +263,24 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
 <div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-dare" hidden>傳給朋友挑戰</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
-<dialog id="gear" aria-labelledby="t-title"><h2 id="t-title">訓練台和感測器</h2>
-  <p id="t-state" class="lab" role="status"></p>
+<dialog id="gear" aria-labelledby="t-title"><div class="m-top"><h2 id="t-title" tabindex="-1" autofocus>訓練台和感測器</h2><button type="button" class="text" id="t-close">關閉</button></div>
+  <div id="t-none" hidden><p id="t-nohead"></p><ul id="t-nolist"></ul><div class="acts"><a class="main" id="t-out" hidden>用外部瀏覽器打開</a><button type="button" class="main" id="t-send">傳這個網址</button></div></div>
+  <ol id="t-steps"><li>插上電，踩幾下，讓它醒來</li><li>關掉 Zwift、原廠 App 和車錶<small>訓練台通常一次只能連一個，被占住就不會出現在清單裡</small></li><li>按下面的按鈕，在瀏覽器的清單裡點你的裝置</li></ol>
   <div class="live" id="t-live" hidden><div><b class="n" id="t-w">–</b> W<small id="t-wf"></small></div><div><b class="n" id="t-rpm">–</b> 轉／分<small id="t-rf"></small></div><div id="t-hr" hidden><b class="n" id="t-h">–</b> bpm<small id="t-hf"></small></div></div>
-  <button type="button" class="main" id="t-again" hidden>重新連接上次的裝置</button>
+  <p id="t-state" role="status"></p><p id="t-err" class="err" role="alert" hidden></p>
+  <div class="acts" id="t-acts"><button type="button" class="main" id="t-main"></button><button type="button" class="text" id="t-more"></button></div>
   <div id="t-slots"></div>
-  <details id="t-watch"><summary>Garmin 手錶怎麼廣播心率</summary><ol><li>在手錶上長按 MENU，找到「感測器與配件」，再選「手腕式心率」和「廣播心率」。有的型號放在「手錶設定」的「連結」裡。</li><li>按 START 開始廣播，畫面會停在廣播中。</li><li>回到這裡，按「心率」旁邊的「連接」，選你的手錶。</li></ol><p>手錶要能用藍牙廣播，例如 fēnix 6 以後和 epix Gen 2。只能用 ANT+ 廣播的手錶，瀏覽器收不到。</p></details>
-  <label class="set" id="t-allrow"><span>列出附近所有藍牙裝置<small>找不到自己的裝置時再打開</small></span><input id="t-all" type="checkbox"></label>
-  <div class="set" id="t-fw" hidden><span>功率用哪一個</span><div class="pick" id="t-watts" role="group" aria-label="功率來源"></div></div>
-  <div class="set" id="t-fr" hidden><span>踏頻用哪一個</span><div class="pick" id="t-cad" role="group" aria-label="踏頻來源"></div></div>
+  <button type="button" class="text" id="t-each" aria-expanded="false">自己指定每個裝置</button>
+  <details id="t-help"><summary>連不上怎麼辦</summary><ol id="t-tips"></ol></details>
+  <details id="t-watch"><summary>Garmin 手錶怎麼廣播心率</summary><ol><li>在手錶上長按 MENU，找到「感測器與配件」，再選「手腕式心率」和「廣播心率」。有的型號放在「手錶設定」的「連結」裡。</li><li>按 START 開始廣播，畫面會停在廣播中。</li><li>回到這裡搜尋裝置，在清單裡點你的手錶。</li></ol><p>手錶要能用藍牙廣播，例如 fēnix 6 以後和 epix Gen 2。只能用 ANT+ 廣播的手錶，瀏覽器收不到。</p></details>
+  <details id="t-ride"><summary>騎乘設定<small id="t-ridet"></small></summary><div>
   <label class="set"><span>體重<small>影響爬坡速度和每公斤瓦數，只留在這台裝置</small></span><span><input id="t-kg" type="number" inputmode="numeric" min="30" max="180"> kg</span></label>
   <label class="set"><span>能維持一小時的功率<small>對手的強度照這個調整</small></span><span><input id="t-ftp" type="number" inputmode="numeric" min="50" max="500"> W</span></label>
   <div class="set"><label for="t-slope">坡度改變阻力<small id="t-how" role="status"></small></label><span class="two"><button type="button" id="t-try" hidden>測試</button><input id="t-slope" type="checkbox"></span></div>
   <div class="set"><span>坡度感受<small>50% 時，6% 的坡踩起來像 3%</small></span><div class="pick" id="t-feel" role="group" aria-label="坡度感受"></div></div>
-  <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details>
-  <button type="button" class="text" id="t-close">關閉</button></dialog>
+  <div class="set" id="t-fw" hidden><span>功率用哪一個</span><div class="pick" id="t-watts" role="group" aria-label="功率來源"></div></div>
+  <div class="set" id="t-fr" hidden><span>踏頻用哪一個</span><div class="pick" id="t-cad" role="group" aria-label="踏頻來源"></div></div></div></details>
+  <details id="t-info" hidden><summary>連線資訊</summary><pre id="t-notes"></pre><button type="button" class="text" id="t-copy">複製</button></details></dialog>
 <dialog id="plans" aria-labelledby="k-title"><h2 id="k-title" tabindex="-1" autofocus>訓練課表</h2>
   <label class="set"><span>能維持一小時的功率<small>課表的瓦數照這個算。不知道的話，先做一次「功率測試」</small></span><span><input id="k-ftp" type="number" inputmode="numeric" min="50" max="500"> W</span></label>
   <button type="button" class="text" id="k-use" hidden></button>
@@ -312,6 +315,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <details id="m-pri"><summary>朋友和其他人看得到什麼？</summary><p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。<span id="m-prit" hidden>房主把房間放上公開清單時，清單會顯示房主的名字、賽道、玩法和人數，不認識的人也能加入。清單不會存檔，房間關掉就消失。</span></p></details></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12311204"></script>
+<script type="module" src="./main.js?v=12311218"></script>
 </body>
 </html>

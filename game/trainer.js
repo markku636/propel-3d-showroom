@@ -21,12 +21,19 @@ export function readFeatures(v){const t=v.byteLength>=8?v.getUint32(4,true):0;re
 export function slopeBytes(percent){const b=new DataView(new ArrayBuffer(7));b.setUint8(0,0x11);b.setInt16(1,0,true);b.setInt16(3,Math.round(percent*100),true);b.setUint8(5,40);b.setUint8(6,51);return b}
 
 // how to wake each kind of device, and who may be holding on to it
-export const TIPS={trainer:'確認訓練台插了電，踩幾下，再關掉手機和電腦上的 Zwift、Saris 等 App。訓練台通常一次只能連一個 App。',power:'轉幾圈曲柄喚醒功率計，再關掉其他正在連它的 App。',cadence:'轉幾圈曲柄喚醒感測器，再關掉其他正在連它的 App。',heart:'手錶要先打開「廣播心率」；心率帶要戴好，電極沾一點水。'};
-const NONE={'no power':'這個裝置沒有提供功率資料，請換一個裝置。','no cadence':'這個裝置沒有踏頻資料，它可能只量車速。請換一個裝置。','no heart':'這個裝置沒有提供心率資料。手錶要先打開「廣播心率」。'};
+export const TIPS={trainer:'確認訓練台插了電，踩幾下，再關掉手機和電腦上的 Zwift、Saris 等 App。訓練台通常一次只能連一個 App。',power:'轉幾圈曲柄喚醒功率計，再關掉其他正在連它的 App。',cadence:'轉幾圈曲柄喚醒感測器，再關掉其他正在連它的 App。',heart:'手錶要先打開「廣播心率」；心率帶要戴好，電極沾一點水。',any:'先踩幾下叫醒它，再關掉 Zwift、原廠 App 和車錶，它通常一次只能連一個。'};
+const NONE={'no power':'這個裝置沒有提供功率資料，請換一個裝置。','no cadence':'這個裝置沒有踏頻資料，它可能只量車速。請換一個裝置。','no heart':'這個裝置沒有提供心率資料。手錶要先打開「廣播心率」。','no use':'這個裝置沒有功率、踏頻或心率資料。它可能只量車速，或不是單車用的，請換一個。'};
 // the reason in words that say what to do next
 export function why(e,slot,name=''){const m=String(e?.message||''),tip=TIPS[slot]||'';if(NONE[m])return NONE[m];
- if(e?.name==='SecurityError'||/authenti|authoriz|insufficient|encrypt|permitted/i.test(m))return`${name||'這個裝置'}要先同意配對。看看電腦和裝置上有沒有配對提示，同意後再按一次。`;
- if(m==='timeout')return'等了很久都沒有回應。'+tip;if(m==='cut off')return'連上後馬上又斷了，可能離太遠，或被別的 App 占住。'+tip;return'沒有連上。'+tip}
+ if(e?.name==='SecurityError'||/authenti|authoriz|insufficient|encrypt|permitted/i.test(m))return`${name?name+' ':'這個裝置'}要先同意配對。看看電腦或手機，還有裝置本身，有沒有跳出配對提示，同意後再按一次。`;
+ if(/no longer in range|doesn't exist/i.test(m))return`找不到${name?` ${name} `:'它'}，可能睡著了或離太遠。`+tip;if(m==='timeout')return'等了很久都沒有回應。'+tip;if(m==='cut off')return'連上後馬上又斷了，可能離太遠，或被別的 App 占住。'+tip;return'沒有連上。'+tip}
+
+// where each system keeps its switch for Bluetooth in the browser
+const PLACE=()=>{const u=navigator.userAgent||'';return/Android/.test(u)?'請到手機的「設定」，在 Chrome 的權限裡允許「附近的裝置」（較舊的手機是「位置」），再試一次。':/Mac/.test(u)?'請到「系統設定」的「隱私權與安全性」，在「藍牙」裡打開這個瀏覽器，重開瀏覽器後再試一次。':/Windows/.test(u)?'請到 Windows「設定」的「藍牙與裝置」確認藍牙已打開，再試一次。':'請在系統和瀏覽器的設定裡允許藍牙，再試一次。'};
+// why the browser's list did not open. Chrome gives them all the same name, NotFoundError, so only the words tell a closed list from a refusal. '' = the rider closed it
+export function refusal(e){const m=String(e?.message||'');
+ if(/adapter|low energy/i.test(m))return'找不到可以用的藍牙，可能沒有打開。'+PLACE();if(/denied/i.test(m)||e?.name==='SecurityError'||e?.name==='NotAllowedError')return'瀏覽器沒有使用藍牙的權限。'+PLACE();
+ if(/disabled/i.test(m))return'這個瀏覽器的藍牙功能被關掉了，可能是瀏覽器設定或公司的規定。請換一台裝置，或改用 Chrome 或 Edge。';return e?.name==='NotFoundError'?'':'瀏覽器沒有打開裝置清單。'+PLACE()}
 
 // one Bluetooth device. What it can do is found out by listening: watts, cadence, resistance
 export class Link{
@@ -55,7 +62,7 @@ export class Link{
   // a speed and cadence sensor says beforehand whether it counts the crank
   let c=false;if(csc){let can=2;try{const q=await char(csc,CAN);if(q)can=(await q.readValue()).getUint16(0,true)}catch{}if(can&2)c=await listen(csc,TURNS,count(v=>this.turns(readTurns(v))))}
   // a line that broke while asking looks like a device that has nothing to offer
-  ok();if(d.gatt.connected===false)throw new Error('cut off');this.power_=a||b;this.cadence_=c;this.heart_=h;if(this.need==='power'&&!a&&!b)throw new Error('no power');if(this.need==='cadence'&&!a&&!b&&!c)throw new Error('no cadence');if(this.need==='heart'&&!h)throw new Error('no heart');
+  ok();if(d.gatt.connected===false)throw new Error('cut off');this.power_=a||b;this.cadence_=c;this.heart_=h;if(this.need==='power'&&!a&&!b)throw new Error('no power');if(this.need==='cadence'&&!a&&!b&&!c)throw new Error('no cadence');if(this.need==='heart'&&!h)throw new Error('no heart');if(this.need==='any'&&!a&&!b&&!c&&!h)throw new Error('no use');
   const cp=ftms&&await char(ftms,CONTROL);if(cp)try{cp.addEventListener('characteristicvaluechanged',e=>{if(my===this.run)this.answer?.(e.target.value)});await cp.startNotifications();this.control=cp}catch(e){console.warn('trainer control',e)}
   let can=null;const fq=ftms&&await char(ftms,FEATURE);if(fq)try{can=readFeatures(await fq.readValue())}catch{}
   // 0xFF: another app has taken the resistance over. Asked for again with the next slope
@@ -74,9 +81,15 @@ export class Link{
  bike(o){if(o.watts!==undefined&&!this.fromPower){this.w=o.watts;this.seen=performance.now()}if(o.cadence!==undefined&&!this.crank){this.rpm=o.cadence;this.turned=performance.now()}}
  // an unexpected loss: try again, waiting longer each time
  async dropped(){const d=this.dev;if(!d||this.state==='connecting'||this.state==='off'||this.state==='lost')return;const my=this.run=this.run+1;this.set('lost');
-  for(const s of[1,2,4,8,15,30,30,30,30]){await wait(s*1000);if(my!==this.run)return;try{await this.link(my);return}catch(e){if(my!==this.run)return;try{d.gatt.disconnect()}catch{}}}
-  this.leave();this.set('off',`${this.name} 斷線了，試了兩分多鐘都沒有連上。請喚醒它，再按「重新連接」。`)}
- leave(){this.run=(this.run||0)+1;const d=this.dev;this.dev=null;if(d){d.removeEventListener('gattserverdisconnected',this.lost);try{d.gatt.disconnect()}catch{}}this.clear();this.facts=null}
+  this.tries=0;
+  // about ten minutes in all: long enough to change a battery or to pull out the wrong plug
+  for(const s of[1,2,4,8,15,...Array(19).fill(30)]){this.next=performance.now()+s*1000;await Promise.race([wait(s*1000),new Promise(r=>this.wake=r)]);this.wake=null;if(my!==this.run)return;this.next=0;this.tries++;this.onchange(this);if(my!==this.run)return;try{await this.link(my);return}catch(e){if(my!==this.run)return;try{d.gatt.disconnect()}catch{}}}
+  this.leave();this.set('off',`${this.name} 斷線了，試了十分鐘都沒有連上。請喚醒它，再按「重新連接」。`)}
+ // do not wait for the next try
+ hurry(){this.wake?.()}
+ // seconds until the next try, 0 while one is under way
+ get due(){return this.state==='lost'&&this.next?Math.max(0,Math.ceil((this.next-performance.now())/1000)):0}
+ leave(){this.run=(this.run||0)+1;const d=this.dev;this.dev=null;this.next=0;this.wake?.();if(d){this.was=d;d.removeEventListener('gattserverdisconnected',this.lost);try{d.gatt.disconnect()}catch{}}this.clear();this.facts=null}
  async stop(){if(this.ready)await this.flat();this.leave();this.set('off')}
  // one command at a time; the trainer answers 0x80, the command, and 1 when it agreed
  async send(bytes){const c=this.control;this.code=0;if(!c)return false;const op=new Uint8Array(bytes.buffer??bytes)[0];let timer;const reply=new Promise(r=>{timer=setTimeout(()=>r(false),2500);this.answer=v=>{if(v.byteLength>2&&v.getUint8(0)===0x80&&v.getUint8(1)===op){this.code=v.getUint8(2);r(this.code===1)}}});
@@ -100,11 +113,14 @@ export class Link{
 export const SLOTS={trainer:'訓練台',power:'功率計',cadence:'踏頻感測器',heart:'心率'};
 const FIRST={watts:['power','trainer'],rpm:['cadence','power','trainer'],bpm:['heart','trainer','power']},NEED={trainer:'power',power:'power',cadence:'cadence',heart:'heart'};
 const FILTERS={trainer:[{services:[CPS]},{services:[FTMS]},...NAMES.map(namePrefix=>({namePrefix}))],power:[{services:[CPS]}],cadence:[{services:[CSC]},{services:[CPS]}],heart:[{services:[HRS]}]};
+const ANY=[...FILTERS.trainer,{services:[CSC]},{services:[HRS]}];
+// names that trainers go by, for one that sends watts but does not call itself a fitness machine
+const TRAINERS=/^(CycleOps|Hammer|Saris|Magnus|H[1-4]\b|M[1-2]\b)|kickr|snap|tacx|neo\b|flux|flow|suito|direto|drivo|zumo|justo|avanti|volt|victory|wattbike|stages bike|trainer|turbo|rampa|qubo|muin|zycle|jetblack|core\b/i;
 // what each place needs to know of a figure: the reading, when it last came, and whether the device has it at all
 const GIVES={watts:{now:l=>l.watts,at:l=>l.seen,has:(l,k)=>(k==='power'||k==='trainer')&&l.power_,least:20},rpm:{now:l=>l.cadence,at:l=>l.heard||l.turned,has:(l,k)=>k!=='heart'&&(l.cadence_||!!l.crank||l.turned>0),least:0},bpm:{now:l=>l.heart,at:l=>l.beat,has:l=>l.heart_,least:0}};
 export class Trainer{
  // onchange(this) after every change; onswitch(what, from, to) when another device takes over while riding. known: the device each place had last time, {id, name}, from an earlier visit
- constructor(onchange=()=>{},onswitch=()=>{},known={}){this.onchange=onchange;this.onswitch=onswitch;this.slots={trainer:null,power:null,cadence:null,heart:null};this.errors={trainer:'',power:'',cadence:'',heart:''};this.hints={};this.choice={watts:'auto',rpm:'auto'};this.used={watts:null,rpm:null,bpm:null};this.error='';this.known=known;this.last={};this.radio=true}
+ constructor(onchange=()=>{},onswitch=()=>{},known={}){this.onchange=onchange;this.onswitch=onswitch;this.slots={trainer:null,power:null,cadence:null,heart:null};this.errors={trainer:'',power:'',cadence:'',heart:''};this.hints={};this.choice={watts:'auto',rpm:'auto'};this.used={watts:null,rpm:null,bpm:null};this.error='';this.known=known;this.last={};this.radio=true;this.asking=false;this.finding=null;this.problem=null}
  static get supported(){return!!navigator.bluetooth?.requestDevice}
  // phones and tablets from Apple have no Bluetooth for web pages, whichever browser is used
  static get apple(){return/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1}
@@ -113,12 +129,26 @@ export class Trainer{
   try{if(b?.getDevices)for(const d of await b.getDevices())for(const k in this.known)if(!this.last[k]&&this.known[k].id===d.id)this.last[k]=d}catch{}this.onchange(this)}
  // must be called from a click. all: list every device, for one that does not say what it is. name: only the device of last time
  async pick(slot='trainer',all=false,name=''){const b=navigator.bluetooth;let d;this.hints[slot]='';
-  try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:name?[{name}]:FILTERS[slot],optionalServices:EXTRA})}catch(e){const off=/adapter/i.test(e.message);
-   if(e.name!=='NotFoundError'||off){this.errors[slot]=this.error=off?'這台裝置的藍牙沒有打開，請打開後再試一次。':'瀏覽器不讓這個頁面搜尋藍牙裝置。請在系統和瀏覽器的設定裡允許藍牙，再試一次。'}
-   else{this.errors[slot]='';this.hints[slot]=`清單裡沒有${name||'它'}？${TIPS[slot]}`+(all?'':name?'還是沒有，就按「換一個」。':'還是沒有，就打開下面的「列出附近所有藍牙裝置」。')}this.onchange(this);return false}
+  try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:name?[{name}]:FILTERS[slot],optionalServices:EXTRA})}catch(e){const no=refusal(e);if(no)this.errors[slot]=this.error=no;else{this.errors[slot]='';this.hints[slot]=`清單裡沒有${name||'它'}？${TIPS[slot]}`+(all?'':name?'還是沒有，就按「換一個」。':'還是沒有，就按「列出所有藍牙裝置」。')}this.onchange(this);return false}
   this.errors[slot]=this.error='';return this.take(slot,d)}
+ // one list for every kind of device; what it turns out to be decides its place. all: also devices that do not say what they are
+ async find(all=false){const b=navigator.bluetooth;let d;this.problem=null;this.asking=true;this.onchange(this);
+  try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:ANY,optionalServices:EXTRA})}catch(e){const text=refusal(e);this.problem=text?{text}:{closed:true,all}}finally{this.asking=false}
+  if(!d){this.onchange(this);return false}return this.join(d)}
+ // connects to a device and only then sees where it belongs
+ async join(d){this.problem=null;const old=this.links.find(l=>l.dev===d||l.dev?.id===d.id);if(old){this.problem={text:`${old.name} 已經連著了。`,mild:true};old.hurry();this.onchange(this);return true}
+  const l=this.finding=new Link(d,x=>this.heard(x)),ok=await l.open('any','any');if(this.finding!==l)return false;this.finding=null;if(!ok){this.onchange(this);return false}
+  const k=this.place(l);this.drop(k);this.slots[k]=l;l.slot=k;l.need=NEED[k];this.errors[k]=this.hints[k]='';this.keep(k,d);this.newest=k;this.onchange(this);return true}
+ place(l){if(!l.power_)return l.cadence_?'cadence':'heart';const k=l.control||l.facts?.ftms||TRAINERS.test(l.name)?'trainer':'power',o=k==='power'?'trainer':'power';return this.slots[k]&&!this.slots[o]?o:k}
+ // the device that has just failed, once more, without the list
+ async retry(){const d=this.problem?.dev;return d?this.join(d):this.find()}
+ cancel(){const l=this.finding;this.finding=null;l?.stop();this.onchange(this)}
+ hurry(){for(const l of this.links)l.hurry()}
+ // devices of last time that this browser lets a page reach without asking: connected quietly, once they are heard. Most browsers allow none after a reload
+ async auto(){const got=[];await Promise.all(this.waiting.filter(k=>this.known[k].auto!==false).map(async k=>{const d=this.last[k];if(d.watchAdvertisements){const c=new AbortController(),heard=new Promise(r=>d.addEventListener('advertisementreceived',()=>r(true),{once:true}));try{await d.watchAdvertisements({signal:c.signal});const ok=await Promise.race([heard,wait(this.patience||60000)]);c.abort();if(!ok)return}catch{}}
+   if(this.slots[k]||this.links.some(l=>l.dev?.id===d.id))return;if(await this.take(k,d))got.push(d.name);else{this.last[k]=d;this.errors[k]=this.error='';this.onchange(this)}}));return got}
  // puts a device in a place and connects to it, or shares the connection that another place already has
- async take(slot,d){const same=Object.values(this.slots).find(l=>l&&l.dev&&(l.dev===d||l.dev.id&&l.dev.id===d.id)),fits=l=>slot==='cadence'||(slot==='heart'?l.heart_:l.power_);
+ async take(slot,d){if(this.finding&&(this.finding.dev===d||this.finding.dev?.id===d.id))this.cancel();const same=Object.values(this.slots).find(l=>l&&l.dev&&(l.dev===d||l.dev.id&&l.dev.id===d.id)),fits=l=>slot==='cadence'||(slot==='heart'?l.heart_:l.power_);
   if(same&&same.state!=='off'){if(this.slots[slot]===same)return true;if(same.on&&!fits(same)){this.errors[slot]=NONE[slot==='heart'?'no heart':'no power'];this.onchange(this);return false}this.drop(slot);this.slots[slot]=same;this.keep(slot,d);this.onchange(this);return true}
   this.drop(slot);const l=this.slots[slot]=new Link(d,x=>this.heard(x)),ok=await l.open(NEED[slot],slot);if(ok)this.keep(slot,d);return ok}
  keep(slot,d){this.last[slot]=d;this.known[slot]={id:d.id,name:d.name||''};this.onkeep?.(this.known)}
@@ -127,10 +157,10 @@ export class Trainer{
  // places that can be filled again with one press
  get waiting(){return Object.keys(SLOTS).filter(k=>!this.slots[k]&&this.last[k])}
  async all(){for(const k of this.waiting)await this.again(k);return this.any}
- heard(l){for(const k in this.slots)if(this.slots[k]===l){this.errors[k]=l.error;if(l.state==='off')this.slots[k]=null}this.error=l.error;this.onchange(this)}
+ heard(l){if(l===this.finding&&l.state==='off'&&l.error)this.problem={text:l.error,dev:l.dev||l.was,name:l.name};for(const k in this.slots)if(this.slots[k]===l){this.errors[k]=l.error;if(l.state==='off')this.slots[k]=null}this.error=l.error;this.onchange(this)}
  // empties one place; the device is let go when no other place uses it
  drop(slot){const l=this.slots[slot];this.slots[slot]=null;if(l&&!Object.values(this.slots).includes(l))return l.stop()}
- async stop(slot){if(slot)await this.drop(slot);else await Promise.all(Object.keys(this.slots).map(k=>this.drop(k)));this.error='';this.onchange(this)}
+ async stop(slot){if(slot){if(this.known[slot]){this.known[slot].auto=false;this.onkeep?.(this.known)}await this.drop(slot)}else await Promise.all(Object.keys(this.slots).map(k=>this.drop(k)));this.error='';this.onchange(this)}
  get links(){return[...new Set(Object.values(this.slots).filter(Boolean))]}
  can(slot,what){const l=this.slots[slot];return!!l&&!!GIVES[what].has(l,slot)}
  // places that can give a number now, best first

@@ -1,6 +1,6 @@
 // Sensors that exist only here: the data formats, the three places, and what happens when one of them fails. Run with node --test tests/*.test.mjs
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readTurns,readPower,readBike,readPulse,readFeatures,slopeBytes,why,Link,Trainer} from '../game/trainer.js';
+import {readTurns,readPower,readBike,readPulse,readFeatures,slopeBytes,why,refusal,Link,Trainer} from '../game/trainer.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),bytes=(...f)=>{const v=new DataView(new ArrayBuffer(f.reduce((s,[k])=>s+{u8:1,u16:2,i16:2,u24:3,u32:4}[k],0)));let i=0;for(const[k,x]of f){if(k==='u8')v.setUint8(i++,x);else if(k==='u24'){v.setUint16(i,x&65535,true);v.setUint8(i+2,x>>16);i+=3}else if(k==='u32'){v.setUint32(i,x,true);i+=4}else{v[k==='i16'?'setInt16':'setUint16'](i,x,true);i+=2}}return v};
 let ids=0;
 // services: {0x1818: {0x2a63: characteristic}}; every characteristic can be told to send something
@@ -40,7 +40,7 @@ test('a trainer that passes the heart rate on is used until the strap is there',
 
 test('a device that is still waking up gets three tries, and a line that breaks is not called a device without watts',async()=>{const t=new Trainer(),seen=[];const u=new Trainer(x=>seen.push(x.slots.power?.tries));const d=meter();d.shy=2;assert.equal(await pair(u,'power',d),true);assert.equal(d.asked,3);assert.ok(seen.includes(3));
  const e=meter();e.cut=99;assert.equal(await pair(t,'power',e),false);assert.match(t.errors.power,/馬上又斷了/);const g=pedals();assert.equal(await pair(t,'power',g),false);assert.equal(g.asked,1);assert.match(t.errors.power,/沒有提供功率/);
- assert.match(why(new Error('timeout'),'trainer'),/沒有回應.*Zwift/);assert.match(why(Object.assign(new Error('GATT Server: not authorized'),{}),'heart','fenix'),/fenix要先同意配對/)});
+ assert.match(why(new Error('timeout'),'trainer'),/沒有回應.*Zwift/);assert.match(why(Object.assign(new Error('GATT Server: not authorized'),{}),'heart','fenix'),/fenix 要先同意配對/)});
 
 test('the list closed without a choice says what to look for; Bluetooth switched off says that',async()=>{const t=new Trainer();await pair(t,'heart',null);assert.equal(t.errors.heart,'');assert.match(t.hints.heart,/廣播心率/);const b=navigator.bluetooth,f=b.requestDevice;b.requestDevice=async()=>{throw Object.assign(new Error('Bluetooth adapter not available.'),{name:'NotFoundError'})};await t.pick('power');assert.match(t.errors.power,/沒有打開/);b.requestDevice=f});
 
@@ -54,3 +54,26 @@ test('the resistance test: says yes or why not, and hands the resistance back; a
  assert.equal(await l.trial(5),true);assert.deepEqual(c.wrote.map(b=>b[0]),[0,7,0x11,0x11,1]);assert.match(l.tested,/^接受/);assert.ok(t.notes.some(n=>n[0]==='自稱能模擬坡度'&&n[1]==='能'));
  c.says=op=>op===0x11?2:1;assert.equal(await l.trial(5),false);assert.match(l.tested,/坡度指令（不支援）/);c.says=()=>5;assert.equal(await l.trial(5),false);assert.match(l.tested,/阻力控制（沒有權限）/);
  c.says=null;t.slope(2);await wait(30);assert.equal(l.ready,true);d.services[0x1826][0x2ada].send(bytes(['u8',255]));assert.equal(l.ready,false);await t.stop()});
+
+const find=(t,d,all)=>{next=d;return t.find(all)};
+test('one search for every kind: what a device turns out to be decides its place',async()=>{const t=new Trainer(),h=trainer(),p=meter(),c=pedals(),s=strap();assert.equal(await find(t,h),true);assert.equal(t.slots.trainer.name,'H2');assert.equal(t.newest,'trainer');assert.ok(Device.asked.filters.some(f=>f.services?.[0]===0x180d));
+ for(const d of[p,c,s])assert.equal(await find(t,d),true);assert.deepEqual(Object.values(t.slots).map(l=>l?.dev),[h,p,c,s]);watts(p,210);assert.equal(t.watts,210);assert.equal(t.slots.power.slot,'power');
+ // the same one again, one that measures nothing, and only a wheel
+ assert.equal(await find(t,h),true);assert.match(t.problem.text,/已經連著/);assert.equal(h.asked,1);assert.equal(await find(t,new Device('Lamp',{})),false);assert.match(t.problem.text,/沒有功率、踏頻或心率/);assert.equal(await find(t,pedals(1)),false);assert.equal(t.links.length,4);await t.stop();
+ // a trainer that only sends watts is known by its name, and a second meter does not push the first one out
+ const u=new Trainer(),m=meter();m.name='KICKR SNAP 1234';await find(u,m);assert.ok(u.slots.trainer);const v=new Trainer(),a=meter(),b=meter();await find(v,a);await find(v,b);assert.equal(v.slots.power.dev,a);assert.equal(v.slots.trainer.dev,b);await u.stop();await v.stop()});
+
+test('a search that fails keeps the device for one more try; it can be called off',async()=>{const t=new Trainer(),d=meter();d.gone=true;const w=find(t,d);await wait(5);assert.equal(t.finding.state,'connecting');assert.equal(await w,false);assert.equal(t.problem.dev,d);assert.equal(t.finding,null);assert.ok(t.problem.text);next=null;d.gone=false;assert.equal(await t.retry(),true);assert.equal(t.problem,null);assert.equal(t.on,true);await t.stop();
+ const e=meter();e.gone=true;const x=find(t,e);await wait(5);t.cancel();assert.equal(await x,false);assert.equal(t.finding,null);assert.equal(t.problem,null);assert.equal(t.any,false);
+ assert.equal(await find(t,null),false);assert.equal(t.problem.closed,true)});
+
+test('the browser says no in several ways, all under one name: only a closed list is not an error',()=>{const e=(m,name='NotFoundError')=>Object.assign(new Error(m),{name});
+ assert.equal(refusal(e('User cancelled the requestDevice() chooser.')),'');assert.match(refusal(e('User denied the browser permission to scan for Bluetooth devices.')),/權限/);assert.match(refusal(e('Bluetooth adapter not available.')),/沒有打開/);assert.match(refusal(e('User or their enterprise policy has disabled Web Bluetooth.')),/被關掉/);assert.match(refusal(e('Web Bluetooth API globally disabled.')),/被關掉/);assert.match(refusal(e('x','SecurityError')),/權限/);assert.match(refusal(e('?','UnknownError')),/沒有打開裝置清單/);assert.match(why(e('Bluetooth Device is no longer in range.','NetworkError'),'power','P1'),/找不到 P1 /)});
+
+test('a lost device can be asked for at once, and is let go only when the rider says so',async()=>{const t=new Trainer(),d=trainer();await find(t,d);d.lose();assert.equal(t.state,'lost');await wait(1100);assert.equal(t.state,'lost');assert.equal(t.slots.trainer.tries,1);assert.ok(t.slots.trainer.due>=1);d.gone=false;const t0=performance.now();t.hurry();await wait(20);assert.equal(t.on,true);assert.ok(performance.now()-t0<500);
+ d.lose();await t.stop('trainer');assert.equal(t.slots.trainer,null);d.gone=false;await wait(1100);assert.equal(t.any,false);assert.equal(t.known.trainer.auto,false)});
+
+test('back by itself where the browser allows it: once heard, not when it was let go by hand',async()=>{const t=new Trainer(),d=meter(),h=strap();await find(t,d);await find(t,h);await t.stop('heart');await t.stop();const kept=structuredClone(t.known);kept.power={id:d.id,name:'Meter'};navigator.bluetooth.getDevices=async()=>[d,h];const u=new Trainer(()=>{},()=>{},kept);await u.check();d.watchAdvertisements=async()=>{setTimeout(()=>d.dispatchEvent(new Event('advertisementreceived')),20)};const asked=d.asked,w=u.auto();await wait(5);assert.equal(d.asked,asked);assert.deepEqual(await w,['Meter']);assert.equal(u.on,true);assert.equal(u.slots.heart,null);await u.stop();
+ const v=new Trainer(()=>{},()=>{},kept);await v.check();v.patience=20;d.watchAdvertisements=async()=>{};assert.deepEqual(await v.auto(),[]);assert.equal(v.any,false);assert.deepEqual(v.waiting,['power','heart']);delete navigator.bluetooth.getDevices});
+
+test('the same device asked for twice at once ends up with one connection',async()=>{const t=new Trainer(),d=trainer();next=d;const a=t.find();await wait(0);const b=t.pick('trainer');await Promise.all([a,b]);assert.equal(t.links.length,1);assert.equal(t.finding,null);assert.equal(t.slots.power,null);assert.ok(t.slots.trainer);await t.stop()});

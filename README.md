@@ -153,7 +153,7 @@
 - `game/bikes/*.bin`：遊戲用的三台車模型。每台車一個檔，選到才下載。`light-*` 是一進來先看到的輕量版，也是比賽用的，`fine-*` 是選車畫面近看用的細緻版。三台共用的零件在 `*-all.bin`，兩台 Propel 共用的車架在 `*-propel.bin`，`rivals.bin` 是對手的車
 - `game/mesh.js`：解開上面這些檔案，每個點、法線和標記都和壓縮前一模一樣。解壓縮在背景做，不會卡住畫面
 - `bike-src/`：壓縮前的模型 `light.json` 和 `fine.json`。改過模型後執行 `node bike-src/pack.mjs`，會重新產生 `game/bikes/`，並先確認解開後一樣才寫檔。改了 `game/bikes/` 要一起換掉 `riders.js` 和 `index.html` 裡 `.bin?v=` 後面的數字
-- `game/trainer.js`：藍牙裝置的連接、讀數和阻力控制
+- `game/trainer.js`：藍牙裝置的搜尋、分類、重新連接、讀數和阻力控制
 - `game/ride.js`：前方坡度圖、騎乘紀錄、統計和 TCX 檔
 - `game/plan.js`、`game/coach.js`：訓練課表的內容和計時、選課表的畫面和騎乘中的提示
 - `game/progress.js`：每次騎乘的簡短紀錄、每週統計和「進步紀錄」畫面
