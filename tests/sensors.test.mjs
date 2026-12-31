@@ -1,6 +1,6 @@
 // Sensors that exist only here: the data formats, the three places, and what happens when one of them fails. Run with node --test tests/*.test.mjs
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readTurns,readPower,readBike,readPulse,readFeatures,slopeBytes,why,refusal,Link,Trainer} from '../game/trainer.js';
+import {readTurns,readPower,readBike,readPulse,readFeatures,slopeBytes,wattBytes,why,refusal,Link,Trainer} from '../game/trainer.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),bytes=(...f)=>{const v=new DataView(new ArrayBuffer(f.reduce((s,[k])=>s+{u8:1,u16:2,i16:2,u24:3,u32:4}[k],0)));let i=0;for(const[k,x]of f){if(k==='u8')v.setUint8(i++,x);else if(k==='u24'){v.setUint16(i,x&65535,true);v.setUint8(i+2,x>>16);i+=3}else if(k==='u32'){v.setUint32(i,x,true);i+=4}else{v[k==='i16'?'setInt16':'setUint16'](i,x,true);i+=2}}return v};
 let ids=0;
 // services: {0x1818: {0x2a63: characteristic}}; every characteristic can be told to send something
@@ -77,3 +77,10 @@ test('back by itself where the browser allows it: once heard, not when it was le
  const v=new Trainer(()=>{},()=>{},kept);await v.check();v.patience=20;d.watchAdvertisements=async()=>{};assert.deepEqual(await v.auto(),[]);assert.equal(v.any,false);assert.deepEqual(v.waiting,['power','heart']);delete navigator.bluetooth.getDevices});
 
 test('the same device asked for twice at once ends up with one connection',async()=>{const t=new Trainer(),d=trainer();next=d;const a=t.find();await wait(0);const b=t.pick('trainer');await Promise.all([a,b]);assert.equal(t.links.length,1);assert.equal(t.finding,null);assert.equal(t.slots.power,null);assert.ok(t.slots.trainer);await t.stop()});
+
+test('watts to hold: only what the trainer can do, only new numbers, let off when the legs slow down, handed back',async()=>{const t=new Trainer(),d=trainer(),c=d.services[0x1826][0x2ad9];d.services[0x1826][0x2ad8]=new Char(bytes(['i16',50],['i16',400],['u16',1]));d.services[0x1826][0x2acc]=new Char(bytes(['u32',0],['u32',1<<13|1<<3]));assert.deepEqual([...new Uint8Array(wattBytes(300).buffer)],[5,44,1]);assert.equal(wattBytes(900,[50,400]).getInt16(1,true),400);
+ await pair(t,'trainer',d);assert.equal(t.holds,true);const l=t.slots.trainer,go=async w=>{l.at=-9e9;const e=t.hold(w);await wait(15);return e},sent=()=>c.wrote.filter(b=>b[0]===5).map(b=>b[1]|b[2]<<8);turn(d,150,85);await go(180);assert.deepEqual(c.wrote.map(b=>b[0]),[0,7,5]);await go(180);await go(181);assert.deepEqual(sent(),[180]);await go(20);assert.deepEqual(sent(),[180,50]);
+ turn(d,150,44);assert.equal(await go(200),false);t.slow-=3000;turn(d,150,44);assert.equal(await go(200),true);assert.equal(sent().at(-1),120);turn(d,150,58);assert.equal(await go(200),true);turn(d,150,70);assert.equal(await go(200),false);assert.equal(sent().at(-1),200);
+ await t.flat();assert.deepEqual(c.wrote.slice(-2).map(b=>b[0]),[0x11,1]);assert.equal(l.held,null);await go(200);assert.equal(sent().at(-1),200);
+ c.says=op=>op===5?2:1;for(const w of[210,220,230,240])await go(w);assert.equal(t.holds,false);assert.match(t.errors.trainer,/自己換檔/);await t.stop();
+ const u=new Trainer(),e=trainer();await pair(u,'trainer',e);assert.equal(u.holds,false);u.hold(200);await wait(10);assert.deepEqual(e.services[0x1826][0x2ad9].wrote,[]);await u.stop()});

@@ -1,6 +1,6 @@
 // Bluetooth: a smart trainer, a power meter, a cadence sensor and a heart rate strap or watch, each found, read and kept connected on its own, and the slope of the road for the trainer.
 // Standard services only: Cycling Power (0x1818), Fitness Machine (0x1826) for numbers and resistance, Cycling Speed and Cadence (0x1816), Heart Rate (0x180D), Battery (0x180F).
-const CPS=0x1818,FTMS=0x1826,CSC=0x1816,HRS=0x180d,BATTERY=0x180f,INFO=0x180a,POWER=0x2a63,BIKE=0x2ad2,CONTROL=0x2ad9,STATUS=0x2ada,FEATURE=0x2acc,TURNS=0x2a5b,CAN=0x2a5c,PULSE=0x2a37,LEVEL=0x2a19;
+const CPS=0x1818,FTMS=0x1826,CSC=0x1816,HRS=0x180d,BATTERY=0x180f,INFO=0x180a,POWER=0x2a63,BIKE=0x2ad2,CONTROL=0x2ad9,STATUS=0x2ada,FEATURE=0x2acc,TURNS=0x2a5b,CAN=0x2a5c,PULSE=0x2a37,LEVEL=0x2a19,RANGE=0x2ad8;
 // Two makers' own ways to set the resistance: CycleOps' service, and Wahoo's characteristic inside Cycling Power. Only looked for and reported, never written to: nobody here has seen them work on this trainer.
 const OWN='c0f4013a-a837-4165-bab9-654ef70747c6',WAHOO='a026e005-0a7d-4ab3-97fa-f1500f9feb8b';
 // a name must begin exactly like this, capitals included
@@ -20,6 +20,9 @@ export function readFeatures(v){const t=v.byteLength>=8?v.getUint32(4,true):0;re
 // Indoor Bike Simulation: no wind, slope in hundredths of a percent, rolling resistance .004, wind resistance .51 kg/m
 export function slopeBytes(percent){const b=new DataView(new ArrayBuffer(7));b.setUint8(0,0x11);b.setInt16(1,0,true);b.setInt16(3,Math.round(percent*100),true);b.setUint8(5,40);b.setUint8(6,51);return b}
 
+// Set Target Power: whole watts, kept inside what the trainer says it can do
+export function wattBytes(w,[lo,hi]=[0,2000]){const b=new DataView(new ArrayBuffer(3));b.setUint8(0,5);b.setInt16(1,clamp(Math.round(w),lo,hi),true);return b}
+
 // how to wake each kind of device, and who may be holding on to it
 export const TIPS={trainer:'確認訓練台插了電，踩幾下，再關掉手機和電腦上的 Zwift、Saris 等 App。訓練台通常一次只能連一個 App。',power:'轉幾圈曲柄喚醒功率計，再關掉其他正在連它的 App。',cadence:'轉幾圈曲柄喚醒感測器，再關掉其他正在連它的 App。',heart:'手錶要先打開「廣播心率」；心率帶要戴好，電極沾一點水。',any:'先踩幾下叫醒它，再關掉 Zwift、原廠 App 和車錶，它通常一次只能連一個。'};
 const NONE={'no power':'這個裝置沒有提供功率資料，請換一個裝置。','no cadence':'這個裝置沒有踏頻資料，它可能只量車速。請換一個裝置。','no heart':'這個裝置沒有提供心率資料。手錶要先打開「廣播心率」。','no use':'這個裝置沒有功率、踏頻或心率資料。它可能只量車速，或不是單車用的，請換一個。'};
@@ -38,7 +41,7 @@ export function refusal(e){const m=String(e?.message||'');
 // one Bluetooth device. What it can do is found out by listening: watts, cadence, resistance
 export class Link{
  constructor(dev,onchange=()=>{}){this.dev=dev;this.name=dev.name||'感測器';this.onchange=onchange;this.state='off';this.error='';this.facts=null;this.tested='';this.clear()}
- clear(){this.w=0;this.rpm=0;this.bpm=0;this.beat=0;this.got=0;this.since=0;this.battery=null;this.seen=0;this.turned=0;this.heard=0;this.moved=0;this.crank=null;this.fromPower=false;this.control=null;this.ready=false;this.sent=null;this.goal=0;this.now=0}
+ clear(){this.w=0;this.rpm=0;this.bpm=0;this.beat=0;this.got=0;this.since=0;this.battery=null;this.seen=0;this.turned=0;this.heard=0;this.moved=0;this.crank=null;this.fromPower=false;this.control=null;this.ready=false;this.sent=null;this.held=null;this.range=undefined;this.goal=0;this.now=0}
  get on(){return this.state==='on'}
  // a trainer that has gone quiet counts as not pedalling, so the bike never rides on by itself
  get watts(){return this.on&&performance.now()-this.seen<3000?Math.max(0,this.w):0}
@@ -65,8 +68,9 @@ export class Link{
   ok();if(d.gatt.connected===false)throw new Error('cut off');this.power_=a||b;this.cadence_=c;this.heart_=h;if(this.need==='power'&&!a&&!b)throw new Error('no power');if(this.need==='cadence'&&!a&&!b&&!c)throw new Error('no cadence');if(this.need==='heart'&&!h)throw new Error('no heart');if(this.need==='any'&&!a&&!b&&!c&&!h)throw new Error('no use');
   const cp=ftms&&await char(ftms,CONTROL);if(cp)try{cp.addEventListener('characteristicvaluechanged',e=>{if(my===this.run)this.answer?.(e.target.value)});await cp.startNotifications();this.control=cp}catch(e){console.warn('trainer control',e)}
   let can=null;const fq=ftms&&await char(ftms,FEATURE);if(fq)try{can=readFeatures(await fq.readValue())}catch{}
+  const rq=can?.watts&&await char(ftms,RANGE);if(rq)try{const v=await rq.readValue(),lo=v.getInt16(0,true),hi=v.getInt16(2,true);if(hi>lo&&hi>50)this.range=[Math.max(0,lo),hi]}catch{}
   // 0xFF: another app has taken the resistance over. Asked for again with the next slope
-  if(this.control)try{await listen(ftms,STATUS,v=>{if(v.getUint8(0)===255){this.ready=false;this.sent=null}})}catch{}
+  if(this.control)try{await listen(ftms,STATUS,v=>{if(v.getUint8(0)===255){this.ready=false;this.sent=this.held=null}})}catch{}
   const lv=bat&&await char(bat,LEVEL);if(lv)try{const set=v=>{this.battery=v.getUint8(0)};set(await lv.readValue());lv.addEventListener('characteristicvaluechanged',e=>{if(my===this.run)set(e.target.value)});await lv.startNotifications()}catch{}
   const maker=await text(0x2a29),model=await text(0x2a24),firmware=await text(0x2a26),wahoo=!!(cps&&await char(cps,WAHOO));ok();this.since=performance.now();
   this.facts={maker,model,firmware,a,b,c,h,csc:!!csc,ftms:!!ftms,can,own:!!own,wahoo};this.set('on')}
@@ -95,12 +99,17 @@ export class Link{
  async send(bytes){const c=this.control;this.code=0;if(!c)return false;const op=new Uint8Array(bytes.buffer??bytes)[0];let timer;const reply=new Promise(r=>{timer=setTimeout(()=>r(false),2500);this.answer=v=>{if(v.byteLength>2&&v.getUint8(0)===0x80&&v.getUint8(1)===op){this.code=v.getUint8(2);r(this.code===1)}}});
   try{await(c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));return await reply}catch(e){console.warn('trainer write',e);return false}finally{clearTimeout(timer);this.answer=null}}
  // slope in percent as the legs should feel it. Called often: sends at most twice a second and moves at most 1 % each time
- slope(percent){this.goal=clamp(percent,-5,12);if(!this.on||!this.control||this.busy)return;const t=performance.now();if(t-(this.at||0)<500)return;const next=this.now+clamp(this.goal-this.now,-1,1);if(this.sent!==null&&Math.abs(next-this.sent)<.1&&t-this.at<5000)return;this.at=t;this.busy=this.push(next).finally(()=>this.busy=null)}
- async push(p){if(!this.ready){if(!await this.send(Uint8Array.of(0))){this.refused('訓練台不接受阻力控制，這次只讀功率。');return}await this.send(Uint8Array.of(7));this.ready=true}
+ slope(percent){this.goal=clamp(percent,-5,12);if(!this.on||!this.control||this.busy)return;const t=performance.now();if(t-(this.at||0)<500)return;const next=this.now+clamp(this.goal-this.now,-1,1);if(this.sent!==null&&Math.abs(next-this.sent)<.1&&t-this.at<5000)return;this.at=t;this.held=null;this.busy=this.push(next).finally(()=>this.busy=null)}
+ // a number of watts to hold, whatever the gear and the cadence. Called often: sends only a new number, at most once a second
+ get holds(){return!!this.control&&!!this.facts?.can?.watts}
+ hold(w){if(!this.on||!this.holds||this.busy)return;const t=performance.now();w=Math.round(w);if(t-(this.at||0)<1000||this.held!==null&&Math.abs(w-this.held)<2)return;this.at=t;this.busy=this.fix(w).finally(()=>this.busy=null)}
+ async fix(w){if(!await this.begin())return;if(await this.send(wattBytes(w,this.range))){this.held=w;this.sent=null;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused('訓練台沒有照課表調整阻力，這次請自己換檔。')}
+ async begin(){if(this.ready)return true;if(!await this.send(Uint8Array.of(0))){this.refused('訓練台不接受阻力控制，這次只讀功率。');return false}await this.send(Uint8Array.of(7));return this.ready=true}
+ async push(p){if(!await this.begin())return
   if(await this.send(slopeBytes(p))){this.now=this.sent=p;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused('訓練台沒有回應坡度指令，已停止調整阻力。')}
  refused(why){this.control=null;this.ready=false;if(this.on)this.set('on',why)}
  // back to a level road, and hand the resistance back
- async flat(){while(this.busy)await this.busy;if(!this.ready||!this.control)return;this.busy=(async()=>{await this.send(slopeBytes(0));await this.send(Uint8Array.of(1));this.ready=false;this.now=this.goal=0;this.sent=null})().finally(()=>this.busy=null);await this.busy}
+ async flat(){while(this.busy)await this.busy;if(!this.ready||!this.control)return;this.busy=(async()=>{await this.send(slopeBytes(0));await this.send(Uint8Array.of(1));this.ready=false;this.now=this.goal=0;this.sent=this.held=null})().finally(()=>this.busy=null);await this.busy}
  // six seconds of a 5 % climb while the rider pedals on, then level again: shows whether this trainer lets a web page set its resistance
  async trial(hold=6000){if(!this.on||!this.control)return false;while(this.busy)await this.busy;let good=false;
   this.busy=(async()=>{const bad=what=>{this.tested=`不接受${what}（${{0:'沒有回應',2:'不支援',3:'數值不對',4:'執行失敗',5:'沒有權限'}[this.code]||'代碼 '+this.code}）`};
@@ -120,7 +129,7 @@ const TRAINERS=/^(CycleOps|Hammer|Saris|Magnus|H[1-4]\b|M[1-2]\b)|kickr|snap|tac
 const GIVES={watts:{now:l=>l.watts,at:l=>l.seen,has:(l,k)=>(k==='power'||k==='trainer')&&l.power_,least:20},rpm:{now:l=>l.cadence,at:l=>l.heard||l.turned,has:(l,k)=>k!=='heart'&&(l.cadence_||!!l.crank||l.turned>0),least:0},bpm:{now:l=>l.heart,at:l=>l.beat,has:l=>l.heart_,least:0}};
 export class Trainer{
  // onchange(this) after every change; onswitch(what, from, to) when another device takes over while riding. known: the device each place had last time, {id, name}, from an earlier visit
- constructor(onchange=()=>{},onswitch=()=>{},known={}){this.onchange=onchange;this.onswitch=onswitch;this.slots={trainer:null,power:null,cadence:null,heart:null};this.errors={trainer:'',power:'',cadence:'',heart:''};this.hints={};this.choice={watts:'auto',rpm:'auto'};this.used={watts:null,rpm:null,bpm:null};this.error='';this.known=known;this.last={};this.radio=true;this.asking=false;this.finding=null;this.problem=null}
+ constructor(onchange=()=>{},onswitch=()=>{},known={}){this.onchange=onchange;this.onswitch=onswitch;this.slots={trainer:null,power:null,cadence:null,heart:null};this.errors={trainer:'',power:'',cadence:'',heart:''};this.hints={};this.choice={watts:'auto',rpm:'auto'};this.used={watts:null,rpm:null,bpm:null};this.error='';this.known=known;this.last={};this.radio=true;this.asking=false;this.finding=null;this.problem=null;this.slow=null;this.eased=false}
  static get supported(){return!!navigator.bluetooth?.requestDevice}
  // phones and tablets from Apple have no Bluetooth for web pages, whichever browser is used
  static get apple(){return/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1}
@@ -179,5 +188,9 @@ export class Trainer{
  get notes(){return this.links.flatMap((l,i)=>[...(i?[['','']]:[]),...l.notes])}
  get control(){return this.slots.trainer?.control}
  slope(p){this.slots.trainer?.slope(p)}
+ get holds(){return!!this.slots.trainer?.holds}
+ // the trainer holds the watts. Turning slowly against a fixed number of watts gets heavier and heavier until the legs stop, so it is let off until they turn again. true while let off
+ hold(w){const l=this.slots.trainer,t=performance.now();if(!l?.on)return false;const c=this.source('rpm')?this.cadence:0;if(c>0&&c<50)this.slow??=t;else this.slow=null;
+  if(this.slow!==null&&t-this.slow>2500)this.eased=true;else if(c>=65||!c)this.eased=false;l.hold(this.eased?w*.6:w);return!!this.eased}
  async flat(){await this.slots.trainer?.flat()}
 }

@@ -13,7 +13,7 @@ export class Coach{
  open(){this.show();$('plans').showModal();$('k-list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
  show(){const p=PLANS[this.key],f=this.gear.ftp,b=better(this.rides(),f);put('b-plan',`${p.name}，${minutes(p)} 分鐘`);$('k-ftp').value=f;$('k-use').hidden=!b;$('k-use').dataset.w=b;put('k-use',b?`你最近最好的 20 分鐘推算是 ${b} W，用這個`:'');
   $('k-list').innerHTML=Object.entries(PLANS).map(([k,p])=>`<button type="button" data-k="${k}" aria-pressed="${k===this.key}"><span><b>${p.name}</b><small>${p.goal}</small></span><span><b>${minutes(p)} 分鐘</b><small>${gist(p,f)}</small></span>${picture(p,44)}</button>`).join('')}
- get about(){const p=PLANS[this.key];return`${p.goal}。照你的 <b>${this.gear.ftp} W</b> 安排，時間到就結束，賽道會一直繞。上下坡不影響要踩的瓦數。`}
+ get about(){const p=PLANS[this.key];return`${p.goal}。照你的 <b>${this.gear.ftp} W</b> 安排，時間到就結束，賽道會一直繞。上下坡不影響要踩的瓦數。${{on:'訓練台會自己調到那個瓦數。',off:'要訓練台自己調阻力，可以到「訓練台」的騎乘設定打開。'}[this.on.hold()]||''}`}
  // a new ride: with a workout, or without one
  begin(on){this.now=on?new Session(this.key,()=>this.gear.ftp):null;$('plan').hidden=!on;document.documentElement.classList.toggle('planned',on);if(on){$('n-pic').innerHTML=picture(this.now.plan,56,this.now);this.drawn=0}return this.now}
  harder(by){const s=this.now;if(!s||s.done)return;const was=s.pct;s.harder(by);this.on.say(s.pct===was?`強度最${by>0?'高':'低'}到 ${s.pct}%`:`強度 ${s.pct}%`,1500);this.on.blur()}
