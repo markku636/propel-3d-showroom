@@ -43,7 +43,7 @@ export function pose(p,r,time,FLOOR,own=false){const S=p.seal??={},B=p.sealBend?
   const an=V(-84,139,0).applyAxisAngle(ZZ,heel).add(pe).applyMatrix4(rock);if(down>.001){an.lerp(P1.set(95,FLOOR+113,-235),down);heel*=1-down}
   const hp=V(-105,790,110*side).applyMatrix4(tor),knee=Math.max(0,(side>0?r.lean:-r.lean)-.22)*(r.pedal?.3:2.4);
   B['leg'+n]=limb(of(p,'leg'+n),root,hp,an,LEG,V(1,.35,side*(.30+knee+s*.10+down*.1)));of(p,'foot'+n).copy(root).multiply(A.makeTranslation(an.x,an.y,an.z)).multiply(A.makeRotationX(p.sway*(1-down))).multiply(A.makeRotationY(-side*(.10+down*.18))).multiply(A.makeRotationZ(heel));
-  const sh=own?V(120,905,236*side).applyMatrix4(rock):V(225,968,158*side).applyMatrix4(tor),hold=ch*(p.way===2&&side<0?0:1),wr=V(478,662,190*side).applyMatrix4(bar);
+  const sh=own?V(150,800,262*side).applyMatrix4(rock):V(225,968,158*side).applyMatrix4(tor),hold=ch*(p.way===2&&side<0?0:1),wr=V(478,662,190*side).applyMatrix4(bar);
   if(hold>.002){const w=time*8+side*.4,pump=Math.sin(w);wr.lerp(p.way===0?P1.set(290+20*pump,1330+50*Math.abs(pump),440*side):p.way===1?P1.set(230+14*pump,1130+36*Math.sin(w*.5),520*side):P1.set(430,1310+90*pump,400),hold)}
   B['arm'+n]=limb(of(p,'arm'+n),root,sh,wr,ARM,own?V(-.2,-.5,side*.9):V(-.6*(1-hold)-s*.1,-.5,side*(.55+s*.5+hold*.4)),1-.32*hold);
   const paw=of(p,'paw'+n);if(hold<.5)paw.multiplyMatrices(root,bar).multiply(A.makeTranslation(478,662,190*side)).multiply(A.makeRotationY(side*.10)).multiply(A.makeRotationX(side*.16));else reach(paw,root,wr,V(-.35,.2,side))}}
