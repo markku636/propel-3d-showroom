@@ -68,7 +68,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #gaps{left:calc(27px + var(--sl));top:calc(74px + var(--st));display:grid;font-size:14px;line-height:1.55}
 #clock{top:calc(20px + var(--st));left:50%;transform:translateX(-50%);text-align:center}#clock .n{font-size:26px}#clock span{font-size:13px;display:block;margin-top:4px}
 #map{right:calc(20px + var(--sr));top:calc(64px + var(--st));width:120px;height:120px}
-#speed{right:calc(28px + var(--sr));bottom:calc(26px + var(--sb));text-align:right;width:180px}#speed .n{font-size:58px;font-weight:400}#speed em{font:400 14px "Hanken Grotesk",sans-serif;margin-left:7px}
+#speed{right:calc(28px + var(--sr));bottom:calc(26px + var(--sb));text-align:right;width:180px}#speed .n{font-size:58px;font-weight:400}#kmh{transition:color .5s}#speed.lost #kmh{color:#f09a8a;transition:none}#lost{font:500 25px "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:#f09a8a;margin-right:12px;opacity:0;display:inline-block}#speed.lost #lost{animation:lost 1.3s ease-out both}@keyframes lost{0%{opacity:0;transform:translateY(-10px)}12%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}#speed em{font:400 14px "Hanken Grotesk",sans-serif;margin-left:7px}
 #power{height:4px;box-shadow:0 0 0 1px rgba(8,10,14,.25);background:rgba(10,14,20,.45);margin-top:10px;overflow:hidden}#power i{display:block;height:100%;background:var(--ink);transform-origin:right;transition:background .3s}#power.tired i{background:#e08374}
 #power+span{font-size:13px;display:block;margin-top:6px}
 #meter{display:flex;justify-content:flex-end;gap:20px;margin-bottom:10px;white-space:nowrap}#speed #meter .n{font-size:40px}#speed #meter em{margin-left:4px}.sensors #speed{width:330px}.watts #ts{display:none}.wattroom #r-level{display:none}
@@ -167,13 +167,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311413">
+<link rel="modulepreload" href="./main.js?v=12311421">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./wait.js?v=12311336">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
-<link rel="modulepreload" href="./physics.js?v=12301900">
+<link rel="modulepreload" href="./physics.js?v=12311421">
 <link rel="modulepreload" href="./riders.js?v=12311358">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
@@ -188,7 +188,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
 <link rel="modulepreload" href="./garage.js?v=12311358">
-<link rel="modulepreload" href="./audio.js?v=12311101">
+<link rel="modulepreload" href="./audio.js?v=12311421">
 <link rel="modulepreload" href="./fx.js?v=12311101">
 <link rel="modulepreload" href="./dare.js?v=12311158">
 <link rel="modulepreload" href="./podium.js?v=12311213">
@@ -199,9 +199,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./progress.js?v=12311413">
 <link rel="modulepreload" href="./coach.js?v=12311225">
 <link rel="modulepreload" href="./plan.js?v=12311101">
-<link rel="modulepreload" href="./net.js?v=12311143">
+<link rel="modulepreload" href="./net.js?v=12311421">
 <link rel="modulepreload" href="./qr.js?v=12311112">
-<link rel="modulepreload" href="./lobby.js?v=12311143">
+<link rel="modulepreload" href="./lobby.js?v=12311421">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
 <link rel="modulepreload" href="./card.js?v=12311413">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
@@ -268,7 +268,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span><span id="road"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
   <div id="route" hidden aria-hidden="true"><canvas id="route-c" width="440" height="120"></canvas><span id="route-t"></span></div>
-  <div id="speed"><div id="meter" hidden><div id="mwt"><b class="n" id="mw">–</b><em>W</em></div><div id="mrt"><b class="n" id="mr">–</b><em>轉</em></div><div id="mht" hidden><b class="n" id="mh">–</b><em>bpm</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
+  <div id="speed"><div id="meter" hidden><div id="mwt"><b class="n" id="mw">–</b><em>W</em></div><div id="mrt"><b class="n" id="mr">–</b><em>轉</em></div><div id="mht" hidden><b class="n" id="mh">–</b><em>bpm</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><span id="lost" aria-hidden="true"></span><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
   <div id="plan" hidden><p><span id="n-name"></span><b class="n" id="n-left"></b></p><p id="n-goal"><span><b class="n" id="n-w"></b><em id="n-unit">W</em></span><span id="n-say"></span></p><div id="n-bar"><i id="n-ok"></i><i id="n-mark"></i></div><div id="n-pic"></div><p id="n-foot"><span id="n-next"></span><span id="n-acts"><button type="button" id="n-less" aria-label="強度減 5%">−</button><span id="n-pct"></span><button type="button" id="n-more" aria-label="強度加 5%">＋</button><button type="button" id="n-skip">下一段</button></span></p></div>
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
@@ -352,6 +352,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=12311413"></script>
+<script type="module" src="./main.js?v=12311421"></script>
 </body>
 </html>

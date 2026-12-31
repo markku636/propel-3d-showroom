@@ -7,7 +7,7 @@ Object.assign(TIME,{beat:40,silent:200,hold:500,broker:400,dial:150,redial:120,s
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,what,ms=2500)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)assert.fail('timed out: '+what);await wait(5)}};
 // a player who does what the game does: gets the road ready, then rides
-function player(name){const log=[],r=new Room({change(){},load(D,late){log.push(['load',D.n,D.field.map(p=>p.name),!!late]);setTimeout(()=>r.loaded(D.n),10)},go:(n,s)=>log.push(['go',n,s]),state:(n,id,a)=>log.push(['state',id,a[1]]),fin:(n,id,t)=>log.push(['fin',id,t]),shout:(n,id,k)=>log.push(['shout',id,k]),sprint:(n,id,k)=>log.push(['sprint',id,k]),out:(n,id)=>log.push(['out',id]),away:(n,id)=>log.push(['away',id]),in:(n,id)=>log.push(['in',id]),news(){},closed:t=>log.push(['closed',t])});
+function player(name){const log=[],r=new Room({change(){},load(D,late){log.push(['load',D.n,D.field.map(p=>p.name),!!late]);setTimeout(()=>r.loaded(D.n),10)},go:(n,s)=>log.push(['go',n,s]),state:(n,id,a)=>log.push(['state',id,a[1]]),fin:(n,id,t)=>log.push(['fin',id,t]),shout:(n,id,k)=>log.push(['shout',id,k]),hit:(n,id,o)=>log.push(['hit',id,o.who,o.by,o.k,o.p]),sprint:(n,id,k)=>log.push(['sprint',id,k]),out:(n,id)=>log.push(['out',id]),away:(n,id)=>log.push(['away',id]),in:(n,id)=>log.push(['in',id]),news(){},closed:t=>log.push(['closed',t])});
  r.got=(t,...a)=>log.filter(e=>e[0]===t&&a.every((v,i)=>e[i+1]===v)).length;r.log_=log;r.who={name,watt:false,key:name+'-secret'};return r}
 const state=(at,prog,v=10)=>[at,prog,0,v,0,0,0,1,80,0,0];
 async function room(n,set={}){const P=Array.from({length:n},(_,i)=>player('車友'+i));await P[0].open(P[0].who,{track:'coast',laps:2,...set});for(const p of P.slice(1)){await p.join(P[0].code,p.who);assert.equal(p.state,'on')}await until(()=>P.every(p=>p.players.length===n),'everyone listed');return P}
@@ -24,7 +24,7 @@ test('input from others is cut down to what the game knows',()=>{
 test('five riders: list, countdown, positions, shouts, finish',async()=>{const P=await room(5);await ride(P);
  assert.deepEqual(P[4].log_.find(e=>e[0]==='load')[2],['車友0','車友1','車友2','車友3','車友4']);
  P[2].send(1,state(.5,12));P[0].send(1,state(.5,20));await until(()=>[0,1,3,4].every(i=>P[i].got('state',P[2].id))&&[1,2,3,4].every(i=>P[i].got('state',0)),'positions');assert.equal(P[2].got('state',P[2].id),0);
- P[3].say('shout',1,{k:1});await until(()=>[0,1,2,4].every(i=>P[i].got('shout',P[3].id,1)),'shout');P[1].say('fin',1,{time:99,tally:[1]});await until(()=>P[4].got('fin',P[1].id,99),'finish');shut(P)});
+ P[3].say('shout',1,{k:1});await until(()=>[0,1,2,4].every(i=>P[i].got('shout',P[3].id,1)),'shout');P[2].say('hit',1,{by:1,who:P[4].id,k:0,p:.5});P[2].say('hit',1,{by:1,who:P[3].id,k:0,p:.5});P[0].say('hit',1,{by:0,who:P[4].id,k:1,p:7});await until(()=>[0,1,3,4].every(i=>P[i].got('hit',P[2].id,P[4].id,1,0,.5))&&P[1].got('hit',P[0].id,P[4].id,0,1,1),'touch');assert.equal(P[1].got('hit',P[2].id,P[3].id),0,'not two at once from one rider');P[1].say('fin',1,{time:99,tally:[1]});await until(()=>P[4].got('fin',P[1].id,99),'finish');shut(P)});
 
 test('the same name twice, a full room and a wrong code',async()=>{const P=await room(5),a=player('車友1'),b=player('x'),c=player('y');a.who.key='someone else';await a.join(P[0].code,a.who);await until(()=>a.me,'listed');assert.equal(a.me.name,'車友12');await b.join(P[0].code,b.who);assert.match(b.error,/滿了/);await c.join('zzzzzz',c.who);assert.match(c.error,/找不到/);shut([...P,a])});
 

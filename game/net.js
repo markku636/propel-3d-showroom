@@ -33,6 +33,8 @@ export function clean(m,id=int(m?.id,0,1e6)){const n=int(m?.n,0,1e6);switch(m?.t
  case's':{const a=cleanState(m.a);return a&&{t:'s',n,id,a}}
  case'fin':return{t:'fin',n,id,time:num(m.time,1,1e5),tally:cleanTally(m.tally)};
  case'sprint':case'shout':return{t:m.t,n,id,k:int(m.k,0,9),time:num(m.time,0,1e5)};
+ // ran into a rider: whom, how (0 a wheel, 1 the side) and how hard
+ case'hit':return{t:'hit',n,id,by:m.by?1:0,who:int(m.who,0,1e6),k:int(m.k,0,1),p:num(m.p,0,1)};
  case'out':return{t:'out',n,id};case'away':return{t:'away',n,id};case'in':return{t:'in',n,id:int(m.who?.id,0,1e6),who:cleanSeat(m.who)}}
  return null}
 // a rider's secret stays in the own browser and goes only to the hub; the room list carries a fingerprint, so a new hub can tell who is who
@@ -44,7 +46,7 @@ const SEEK='還沒找到這個房間，會繼續試。請確認房號，也請�
 const WHY={'peer-unavailable':'找不到這個房間。請確認房號，或請朋友重新開一間。','browser-incompatible':'這個瀏覽器不支援多人連線。',network:'連不上配對服務，請檢查網路後再試一次。','server-error':'配對服務暫時沒有回應，請稍後再試。',far:'找到房間了，但是連不過去。可能是其中一方的網路擋住直接連線，換個網路或改用手機熱點再試。'};
 
 export class Room{
- // on: {change(), load(race, late), go(n, seconds since the start), state(n,id,values), fin(n,id,time,tally), shout(n,id,which), sprint(n,id,point,time), out(n,id), away(n,id), in(n,id,who), news(text), closed(text)}
+ // on: {change(), load(race, late), go(n, seconds since the start), state(n,id,values), fin(n,id,time,tally), shout(n,id,which), hit(n,id,{by,who,k,p}), sprint(n,id,point,time), out(n,id), away(n,id), in(n,id,who), news(text), closed(text)}
  constructor(on){this.on=on;this.run=0;this.reset()}
  reset(){this.run++;clearInterval(this.beat);clearTimeout(this.late);for(const t of this.holds?.values()??[])clearTimeout(t);Object.assign(this,{state:'off',was:0,host:false,code:'',gen:0,id:-1,players:[],set:null,peer:null,hub:null,links:new Map(),holds:new Map(),error:'',note:'',won:0,rtt:0,opening:0});this.forget()}
  forget(n=0,race=null){Object.assign(this,{n,race,riding:false,began:0,ready:null,last:new Map(),log:[],own:[]})}
@@ -131,6 +133,7 @@ export class Room{
    case'ready':if(m.n===this.n&&this.ready){this.ready.add(id);this.share();this.check()}break;case'enter':if(m.n===this.n&&!p.busy)this.enter(id);break;
    case'back':if(p.busy&&m.n===this.n){p.busy=false;this.cast({t:'out',n:this.n,id});this.ready?.delete(id);this.share();this.check()}break;
    case'shout':if(now()-(c.shout||-1e9)<500)break;c.shout=now();   // falls through
+   case'hit':if(m.t==='hit'){if(now()-(c.hit||-1e9)<400)break;c.hit=now()}   // falls through
    case's':case'fin':case'sprint':{const o=clean(m,id);if(o&&o.n===this.n&&this.race?.field.some(q=>q.id===id))this.cast(o,id)}}}
  // everyone in the room rides; in a trainer room, everyone with real power. The others keep a record of the race, in case one of them has to take over as hub
  begin(){if(!this.host||this.ready)return;for(const[id,c]of[...this.links])if(!this.knows(this.players.find(p=>p.id===id)))this.lost(c,true);   // their page looks for the room again and is then told to reload
@@ -159,7 +162,7 @@ export class Room{
   if(o.t==='fin'||o.t==='sprint'){if(this.log.some(q=>q.t===o.t&&q.id===id&&q.k===o.k))return;this.log.push(o)}
   if(o.t==='in'||o.t==='out'){this.log=this.log.filter(q=>q.id!==id||q.t!=='in'&&q.t!=='out');this.log.push(o)}if(o.t==='fin'||o.t==='out')this.award();
   if(o.t==='in'){const f=this.race.field;if(!f.some(p=>p.id===id)){if(f.length>=MAX)return;f.push(o.who)}return this.on.in(n,id,o.who)}
-  if(o.t==='fin')this.on.fin(n,id,o.time,o.tally);else if(o.t==='sprint'||o.t==='shout')this.on[o.t](n,id,o.k,o.time);else this.on[o.t]?.(n,id)}
+  if(o.t==='fin')this.on.fin(n,id,o.time,o.tally);else if(o.t==='hit')this.on.hit?.(n,id,o);else if(o.t==='sprint'||o.t==='shout')this.on[o.t](n,id,o.k,o.time);else this.on[o.t]?.(n,id)}
  // a race is over when everyone has finished or left: the winner gets one more win, kept by the hub and counted once, also when the hub changes
  award(){const R=this.race;if(!this.host||!R||R.set.ride!=='race'||this.won===R.n||!this.began)return;const t=new Map(this.log.filter(o=>o.t==='fin').map(o=>[o.id,o.time]));if(t.size<1||R.field.length<2||!R.field.every(q=>t.has(q.id)||this.log.some(o=>o.t==='out'&&o.id===q.id)))return;this.won=R.n;const w=[...t].sort((a,b)=>a[1]-b[1])[0][0],p=this.players.find(o=>o.id===w);if(p)p.wins=(p.wins||0)+1;this.share()}
  pulse(){let t0=now();const beat=()=>{const t=now(),slept=t-t0>TIME.beat+3000;const long=t-t0>TIME.silent;t0=t;if(this.host){for(const c of[...this.links.values()])slept?c.seen=t:t-c.seen>TIME.silent&&this.lost(c);if(long)this.regain()}
@@ -173,7 +176,7 @@ export class Room{
  loaded(n){if(n!==this.n)return;this.host?this.ready&&(this.ready.add(this.id),this.share(),this.check()):this.up({t:'ready',n})}
  send(n,a){if(n!==this.n)return;const o={t:'s',n,id:this.id,a};this.last.set(this.id,a);if(this.host)this.tell(o);else if(this.hub)this.dart(this.hub,o)}
  // things that must not get lost: kept, and told again after a change of hub
- say(t,n,o){if(n!==this.n)return;const m={t,n,id:this.id,...o};if(t!=='shout'){this.own.push(m);this.log.push(clean(m))}this.host?this.tell(m):this.up(m);if(t==='fin')this.award()}
+ say(t,n,o){if(n!==this.n)return;const m={t,n,id:this.id,...o};if(t!=='shout'&&t!=='hit'){this.own.push(m);this.log.push(clean(m))}this.host?this.tell(m):this.up(m);if(t==='fin')this.award()}
  hop(){this.host?this.enter(this.id):this.up({t:'enter',n:this.opening||this.n})}
  // off the bike and back to the room
  back(n){this.riding=false;if(!this.in)return;if(this.host){const p=this.me;if(p.busy&&n===this.n){p.busy=false;this.tell({t:'out',n,id:this.id});this.ready?.delete(this.id);this.share();this.check()}}else this.up({t:'back',n})}

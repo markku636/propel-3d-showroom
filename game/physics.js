@@ -19,7 +19,7 @@ const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|see
 export class Race{
  constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false}={}){this.group=group;this.human=human; // human: {kg, ftp} when the player rides on real watts
   // slot: place on the grid in a race with other people; then nobody is driven by the computer
-  this.track=new Track(key,rev);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.track.speeds(10.2,6,40);
+  this.track=new Track(key,rev);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.touching=new Set();this.track.speeds(10.2,6,40);
   const L=LEVELS[level];this.L=L;this.riders=[];
   // grid: two columns behind the line, the player starts fourth
   for(let i=0;i<rivals+1;i++)this.riders.push(this.rider(i));if(slot!==null)this.rand=rng(seed+1);   // the drinks of a shared race do not depend on how many ride
@@ -52,7 +52,7 @@ export class Race{
   for(const r of this.riders)if(!r.player)r.net?this.remote(r,dt):this.rival(r,dt);
   if(this.shared&&this.phase==='race'){const y=this.tally;const on=this.riders.filter(o=>o!==p&&!o.out&&!o.done&&!o.still);if(on.length&&on.every(o=>o.prog<p.prog))y[0]+=dt;if(on.length){const g=this.together;g[1]+=dt;if(Math.max(p.prog,...on.map(o=>o.prog))-Math.min(p.prog,...on.map(o=>o.prog))<=NEAR)g[0]+=dt;y[6]=100*g[0]/g[1]}if(p.draft>.4)y[1]+=dt;y[2]=Math.max(y[2],p.v*3.6);
    if(this.human){const e=this.effort,w=p.watts||0;e[0]+=(w-e[0])*dt/5;if(this.clock>5)y[7]=Math.max(y[7],e[0]);if(this.clock>15){e[1]+=dt;const q=w-e[2];e[2]+=q*dt/e[1];e[3]+=dt*q*(w-e[2]);y[8]=e[2]>20&&e[1]>30?clamp(100*(1-Math.sqrt(e[3]/e[1])/e[2]),0,100):0}}}
-  this.contact(dt);for(const r of this.riders)this.progress(r,dt);
+  this.contact(dt);for(const r of this.riders){this.wobble(r,dt);this.progress(r,dt)}
   for(const b of this.drinks){if(b.back>this.t)continue;let ds=b.s-p.s;ds-=Math.round(ds/this.track.L)*this.track.L;if(Math.abs(ds)<.9&&Math.abs(b.d-p.d)<.85){b.back=this.t+14;if(this.tally)this.tally[4]++;p.power=Math.min(1,p.power+.38);p.tired=false;if(this.phase==='race'&&!this.human)this.emit('drink')}}
  }
  player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human;if(H)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1);
@@ -61,9 +61,10 @@ export class Race{
   p.off=Math.abs(p.d)>half+.25;const wantSprint=inp.sprint&&p.power>.02&&!p.tired;if(p.power<=.02)p.tired=true;if(p.tired&&(p.power>.22||!inp.sprint&&p.power>.08))p.tired=false;
   p.sprint=wantSprint?1:0;p.pedal=(inp.gas||wantSprint)&&!inp.brake?1:0;
   p.power=clamp(p.power+dt*(p.sprint?-.17:((p.pedal?.062:.10)+(p.draft>.3?.05:0))*this.ride.rest),0,1);
+  const daze=p.daze>0?.4:1;   // after a knock it takes a moment to get going again
   const along=Math.cos(p.h)*c.tx+Math.sin(p.h)*c.tz,grade=c.g*along,top=(p.sprint?SPRINT:FLAT)*this.ride.top+p.draft*1.3;let a=0;
   if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE,p.draft)}
-  else{if(p.pedal)a+=(p.sprint?5.6:4.3)*this.ride.push*(1-p.v/top)*(typeof inp.gas==='number'&&!p.sprint?inp.gas:1);else a-=.22+.0024*p.v*p.v;
+  else{if(p.pedal)a+=(p.sprint?5.6:4.3)*this.ride.push*(1-p.v/top)*(typeof inp.gas==='number'&&!p.sprint?inp.gas:1)*daze;else a-=.22+.0024*p.v*p.v;
   a-=G*grade*(p.v>.6||p.pedal?1.35:0)}// riding as a group: whoever has dropped back and keeps pedalling is helped up to the rider in front
   if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*(H?clamp(p.watts/(.5*(H.ftp||150)),.3,1):1)*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
   if(inp.brake)a-=9.5*inp.brake*(p.v>0?1:0);if(p.off)a-=Math.max(0,p.v-5.2)*1.7;
@@ -96,19 +97,39 @@ export class Race{
   let dv=target-r.v;
   // against a trainer the others ride on watts too, set around what the player can hold for an hour
   if(this.human){const w=this.human.ftp*this.L.effort*(pace/this.L.pace)**2.5*(1+r.sprint*.25);dv=r.v>safe?safe-r.v:1;r.v=Math.max(0,r.v+(dv<0?Math.max(dv*1.6,-7.5):pull(w,r.v,g,this.human.kg+BIKE,.25))*dt)}
-  else r.v=Math.max(0,r.v+clamp(dv*1.6,-7.5,3.6*(1-r.v/22))*dt);r.pedal=dv>-.8?1:0;r.braking=dv<-1.2;
+  else r.v=Math.max(0,r.v+clamp(dv*1.6,-7.5,3.6*(1-r.v/22)*(r.daze>0?.4:1))*dt);r.pedal=dv>-.8?1:0;r.braking=dv<-1.2;
   // line: drift to the inside of the bend that is coming, keep some personal space, go round whoever is in the way
   let k=0;for(let j=4;j<24;j+=5)k+=T.k[(ix+j)%n]/4;let want=clamp(k*95,-1,1)*(T.half-1.5)+r.line*(1-Math.min(1,Math.abs(k)*60));
-  for(const o of this.riders){if(o===r)continue;const ds=o.prog-r.prog;const dd=o.d-r.d;if(ds>-1.2&&ds<9&&Math.abs(dd)<1.15&&(r.v>o.v-.4||ds<2)){const side=dd>0?-1:1;let w=o.d+side*1.45;if(Math.abs(w)>T.half-.5)w=o.d-side*1.45;want=w;if(ds<2.6&&ds>0&&Math.abs(dd)<.6)r.v=Math.min(r.v,Math.max(2,o.v-.1));break}}
-  want=clamp(want,-(T.half-.55),T.half-.55);const vd=clamp((want-r.d)*1.1,-1.5,1.5)*clamp(r.v/6,0,1);r.vd+=(vd-r.vd)*Math.min(1,dt*4);r.d+=r.vd*dt;
+  for(const o of this.riders){if(o===r)continue;const ds=o.prog-r.prog;const dd=o.d-r.d;if(ds>-1.2&&ds<9&&Math.abs(dd)<1.15&&(r.v>o.v-.4||ds<2)){const side=dd>0?-1:1;let w=o.d+side*1.45;if(Math.abs(w)>T.half-.5)w=o.d-side*1.45;want=w;if(ds<2.6&&ds>0&&Math.abs(dd)<.75)r.v=Math.min(r.v,Math.max(2,o.v-.1));break}}
+  want=clamp(want,-(T.half-.55),T.half-.55);let vd=clamp((want-r.d)*1.1,-1.5,1.5)*clamp(r.v/6,0,1);if(me.d>r.d?vd>0:vd<0)if(Math.abs(gap)<2.3&&Math.abs(me.d-r.d)<1.15&&!me.out)vd=0;   // no closing the door on the player
+  r.vd+=(vd-r.vd)*Math.min(1,dt*4);r.d+=r.vd*dt;
   const adv=r.v*dt/(1-r.d*T.k[ix]);r.prog+=adv;r.s=wrap(r.s+adv,T.L);const o=T.at(r.s,r.d);r.x=o.x;r.y=o.y;r.z=o.z;const nh=Math.atan2(o.tz,o.tx)+Math.atan2(r.vd,Math.max(3,r.v));r.h=nh;
   const lean=Math.atan(clamp(r.v*r.v*o.k,-12,12)/G)+clamp(r.vd*.05,-.1,.1);r.lean+=(lean-r.lean)*Math.min(1,dt*6);r.steer=clamp(o.k*14,-1,1);r.off=false}
+ // speed across the road, to the right
+ across(r){if(r.net)return r.net.v*Math.sin(r.net.e);if(!r.player)return r.vd;const o=this.track.at(r.s,0);return r.v*Math.sin(r.h-Math.atan2(o.tz,o.tx))}
  contact(dt){const R=this.riders,p=this.me;p.draft+=(0-p.draft)*Math.min(1,dt*2.2);
-  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.out||b.out||a.still||b.still||a.net&&b.net)continue;const ds=a.prog-b.prog,L=this.track.L,rs=ds-Math.round(ds/L)*L;if(Math.abs(rs)>12)continue;const dd=a.d-b.d;
-   if(a.player||b.player){const o=a.player?b:a,q=(o===a?rs:-rs);if(q>1.5&&q<9.5&&Math.abs(dd)<1.1&&p.v>7)p.draft=Math.min(1,p.draft+dt*3.4)}
-   if(Math.abs(rs)<1.65&&Math.abs(dd)<.62){const push=(.62-Math.abs(dd))*Math.min(1,dt*14),sg=dd>=0?1:-1,front=rs>0?a:b,rear=rs>0?b:a;
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.out||b.out||a.still||b.still||a.net&&b.net)continue;const ds=a.prog-b.prog,L=this.track.L,rs=ds-Math.round(ds/L)*L;if(Math.abs(rs)>12)continue;const dd=a.d-b.d,mine=a.player||b.player,pair=i*8+j;
+   if(mine){const o=a.player?b:a,q=(o===a?rs:-rs);if(q>1.5&&q<9.5&&Math.abs(dd)<1.1&&p.v>7)p.draft=Math.min(1,p.draft+dt*3.4)}
+   if(Math.abs(rs)>1.85||Math.abs(dd)>.75)this.touching.delete(pair);
+   if(Math.abs(rs)<1.65&&Math.abs(dd)<.62){const push=(.62-Math.abs(dd))*Math.min(1,dt*14),sg=dd>=0?1:-1,front=rs>0?a:b,rear=rs>0?b:a,e=rear.v-front.v,near=(this.across(b)-this.across(a))*sg,wheel=Math.abs(rs)>.9;
+    if(mine&&!this.human&&this.phase==='race'&&!this.touching.has(pair)){
+     // into a wheel from behind, or side against side. Only the first moment of a touch counts, until the two have been apart again
+     const hard=wheel?clamp((e-.6)/5,0,1):0,soft=clamp((near-.3)/2,0,1),kind=hard>0&&hard>=soft*.8?'wheel':'side',by=kind==='wheel'?rear:this.across(a)*-sg>=this.across(b)*sg?a:b,to=by===a?b:a,power=(kind==='wheel'?hard:soft)*(this.clock<5?.35:1);   // the pack is tight just after the start
+     // with a friend, one of the two pages decides and tells the other: the page of whoever runs into the wheel, or of the rider with the lower number
+     const o=a.player?b:a,judge=!o.net||this.now-o.net.at<.5&&(kind==='wheel'?by===p:p.id<o.id);
+     if(power>0&&judge){this.touching.add(pair);this.knock(by,to,kind,power,true)}}
     for(const[r,m]of[[a,sg],[b,-sg]]){const mv=push*m*.5*(r.player?1:1.2);if(r.player){const o=this.track.at(r.s,0);r.x-=o.tz*mv;r.z+=o.tx*mv;this.locate(r)}else if(!r.net)r.d=clamp(r.d+mv,-this.track.half,this.track.half)}
-    if(Math.abs(rs)>.9&&rear.v>front.v){const e=rear.v-front.v;rear.v-=e*.8;front.v+=e*.15;if((a.player||b.player)&&e>.8)this.emit('bump',{power:Math.min(1,e/5)})}}}}
+    // nobody rides through anybody. On a trainer the speed is made by the legs, so there the riders only make room sideways
+    if(wheel&&rear.v>front.v&&!this.human){const e=rear.v-front.v;rear.v-=e*.8;front.v+=e*.15}}}}
+ // by ran into to. Both lose speed, the one who did it more, and both wobble; whoever has just been hit loses nothing more for a second
+ knock(by,to,kind,power,mine=false){const W=kind==='wheel',was=this.me.v;for(const r of[by,to]){const o=r===by?to:by,away=r.d>=o.d?1:-1,cut=(W?(r===by?.05+.17*power:.03+.09*power):(r===by?.03+.13*power:.02+.08*power))*(r.player&&this.L.assist>.5?.7:1);
+   r.wob={t:0,a:(W?.09+.20*power:.08+.15*power)*(r===by||!W?1:.8),m:W&&r===by?-away:away};if(r.net||this.t<(r.safe||0))continue;r.safe=this.t+1;
+   if(W&&r===by)r.v=Math.min(r.v,to.v);if(r.v>3)r.v*=1-cut;r.daze=.3+.6*power;if(r.player){if(Math.abs(r.d+away*.8)<this.track.half)r.h+=away*(.012+.03*power)*(W?.5:1)}else{r.vd+=away*(.3+1.1*power);r.burst=Math.max(r.burst,2)}}
+  if(by.player||to.player){const o=by.player?to:by;this.emit('bump',{kind,power,by:by.player,who:o,side:o.d>=this.me.d?1:-1,lost:Math.max(0,was-this.me.v),mine})}}
+ // a friend's page saw a touch: shown here to the same riders, and felt when it was mine. Not twice for the same touch
+ struck(from,to,kind,power){const a=this.riders[from],b=this.riders[to],p=this.me;if(!a||!b||a===b||this.phase!=='race'||this.human)return;const ds=a.prog-b.prog,L=this.track.L;if(Math.abs(ds-Math.round(ds/L)*L)>9||(a===p||b===p)&&this.t<(p.safe||0))return;this.knock(a,b,kind,clamp(power,0,1))}
+ // the wobble after a touch dies away by itself
+ wobble(r,dt){if(r.daze>0)r.daze-=dt;const w=r.wob;if(!w){r.sway=r.twist=0;return}w.t+=dt;if(w.t>2){r.wob=null;r.sway=r.twist=0;return}const e=w.a*w.m*Math.exp(-w.t*2.3);r.sway=e*Math.sin(w.t*11);r.twist=-e*1.2*Math.sin(w.t*15+.5)}
  progress(r,dt){const adv=r.v*dt;r.wheel+=adv/.339;const ratio=r.v<5?2.6:r.v<9?3.4:4.25;const cad=r.pedal?(r.player&&this.human&&r.rpm?r.rpm/60*2*Math.PI*dt:adv/(.339*ratio)):0;r.cad=cad/dt;r.crank+=cad;
   if(r.done||r.net)return;if(this.shared){const L=this.track.L,N=this.track.gates,k=Math.floor(r.prog/L*N-.5);if(k>=0&&k<this.laps*N&&k>=(r.nextSprint||0)){r.nextSprint=k+1;const time=this.clock-(r.prog-this.gate(k)*L)/Math.max(.5,r.v);this.emit('sprint',{k,time,place:this.cross(r,k,time)})}}const clock=this.clock+(this.after||0);const lap=Math.floor(r.prog/this.track.L);if(lap>r.laps.length&&r.prog>0){const over=(r.prog-lap*this.track.L)/Math.max(.5,r.v),at=clock-over;r.laps.push(r.part?Infinity:at-r.lapStart);r.part=false;r.lapStart=at;
    if(r.laps.length>=this.laps){r.done=at;if(r.player){this.phase='done';this.emit('finish',{time:at,rank:this.rank(r)})}}else if(r.player)this.emit('lap',{n:r.laps.length,time:r.laps.at(-1)})}}
