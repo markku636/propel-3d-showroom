@@ -1,7 +1,7 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=01010020';
-import {turns} from './wait.js?v=01010020';
+import {Bike,standing,surfaces} from './riders.js?v=01010045';
+import {turns,lit} from './wait.js?v=01010045';
 import {read} from './finish.js?v=12292400';
 import {still} from './human.js?v=12312211';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
@@ -13,7 +13,7 @@ export class Garage{
   const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.BoxGeometry(16,9,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.030,.031,.034),side:THREE.BackSide})));
   const box=(w,h,p,i,to=[0,.4,0],tone=[1,1,1])=>{const g=new THREE.PlaneGeometry(w,h,1,1),m=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{i:{value:i},t:{value:V(...tone)}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vU;uniform float i;uniform vec3 t;void main(){vec2 d=smoothstep(vec2(0.),vec2(.16),min(vU,1.-vU));gl_FragColor=vec4(t*i*(.25+.75*d.x*d.y),1.);}'}));m.position.set(...p);m.lookAt(...to);e.add(m)};
   box(7.5,2.4,[0,4.2,1.2],10);box(9,1.3,[0,3.6,-5.2],9,[0,.5,0],[.95,.98,1]);box(1.5,5,[6.6,1.7,-2.6],15,[0,.5,0],[.95,.98,1]);box(1.5,5,[-6.6,1.7,-2.6],12,[0,.5,0],[.95,.98,1]);box(8,2.6,[0,2.2,7.4],2.6,[0,.5,0],[1,.98,.95]);box(11,.7,[0,-.05,-7.6],1.6);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.10,.10,.105)}));fl.rotation.x=-Math.PI/2;fl.position.y=-.5;e.add(fl);const pm=new THREE.PMREMGenerator(renderer);s.environment=pm.fromScene(e,.012).texture;pm.dispose();
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.10,.10,.105)}));fl.rotation.x=-Math.PI/2;fl.position.y=-.5;e.add(fl);s.environment=lit(renderer,e,.012).texture;
   const key=new THREE.DirectionalLight(0xfffaf2,2.1);this.key=key;key.castShadow=true;key.shadow.mapSize.setScalar(small?1024:2048);Object.assign(key.shadow.camera,{left:-1.05,right:1.05,top:.95,bottom:-.95,near:1,far:5});key.shadow.radius=5;key.shadow.bias=-.0003;key.shadow.normalBias=.003;s.add(key);s.environmentIntensity=.92;
   // backdrop: a pool of light on the wall behind, falling off to the corners
   this.mid={value:new THREE.Vector2(.5,.5)};this.asp={value:1};const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{c:this.mid,a:this.asp},vertexShader:FULL,fragmentShader:`varying vec2 vU;uniform vec2 c;uniform float a;${NOISE}

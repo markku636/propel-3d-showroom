@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {wrap} from './track.js?v=12301900';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns} from './wait.js?v=01010020';
-import {geom} from './riders.js?v=01010020';
+import {turns,lit} from './wait.js?v=01010045';
+import {geom} from './riders.js?v=01010045';
 import {treeKit} from './trees.js?v=12290900';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
@@ -63,7 +63,7 @@ export async function buildWorld(track,{renderer,url,low,fine,people,dusk,rain,o
  const sky=new THREE.Mesh(keep(new THREE.SphereGeometry(900,48,32)),keep(dome(0)));sky.renderOrder=-100;sky.frustumCulled=false;group.add(sky);
  let env;{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,24),dome(1)));const fl=new THREE.Mesh(new THREE.CircleGeometry(39,32),new THREE.MeshBasicMaterial({color:D.bounce}));fl.rotation.x=-Math.PI/2;fl.position.y=-2.4;es.add(fl);
   const panel=(w,h,p,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);es.add(m)};panel(13,3,[0,8,1.5],D.night?1.7:3);if(D.night)panel(11,1.2,[9,3,0],1.7),panel(11,1.2,[-9,3,0],1.7);
-  const pm=new THREE.PMREMGenerator(renderer),rt=pm.fromScene(es,.02,.1,100);pm.dispose();es.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});trash.push(rt);env=rt.texture}
+  const rt=lit(renderer,es,.02,.1,100);es.traverse(o=>{if(o.isMesh)trash.push(o.geometry,o.material)});trash.push(rt);env=rt.texture}
  await step(0.15);
  // ---- where is the road? distance, side and road height on a coarse grid
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,T.x[i]);x1=Math.max(x1,T.x[i]);z0=Math.min(z0,T.z[i]);z1=Math.max(z1,T.z[i])}x0-=D.margin;x1+=D.margin;z0-=D.margin;z1+=D.margin;

@@ -1,9 +1,11 @@
 // What the player sees while something is being prepared, and the preparing itself where the graphics chip needs time.
 import * as THREE from 'three';
 // how big the files are once unpacked, in bytes, so that a download can be shown as a share. tests/loading.test.mjs keeps the list true
-export const SIZE={'light-all':84154,'light-propel':56908,'light-sl':196347,'light-pro':198613,'light-tcr':259605,'fine-all':198042,'fine-propel':179764,'fine-sl':623304,'fine-pro':630362,'fine-tcr':828376,rivals:27011,rider:553692,surface:609835,seal:144309,helmets:144628,people:100391,'scene-mountain':605122,'scene-coast':799523,'scene-city':486790};
+export const SIZE={'light-all':84154,'light-propel':56908,'light-sl':196347,'light-pro':198613,'light-tcr':259605,'fine-all':198042,'fine-propel':179764,'fine-sl':623304,'fine-pro':630362,'fine-tcr':828376,rivals:27011,rider:553692,surface:609835,seal:144133,helmets:144628,people:100391,'scene-mountain':605122,'scene-coast':799523,'scene-city':486790};
 export const files=(kind,grade)=>[kind+'-all',...(grade==='tcr'?[]:[kind+'-propel']),kind+'-'+grade];
 export const bytes=(kind,grade)=>files(kind,grade).reduce((s,f)=>s+SIZE[f],0);
+// turns a small scene into the light of a place. One for the whole game: throwing it away and making it again would throw its shaders away too, and the graphics driver stops everything for that while it is busy with others
+let light_=null;export const lit=(renderer,scene,...a)=>(light_??=new THREE.PMREMGenerator(renderer)).fromScene(scene,...a);
 export const pause=(ms=0)=>new Promise(r=>setTimeout(r,ms));
 // hands the page back for a moment every so often. Where drawing one picture takes long, it works for longer in one go, so that waiting for the pictures does not take most of the time, but never so long that a finger on the screen would notice
 export const turns=()=>{let t=performance.now(),long=12;return async()=>{if(performance.now()-t<long)return false;const a=performance.now();await pause();t=performance.now();long=Math.min(150,Math.max(12,(t-a)*1.5));return true}};
