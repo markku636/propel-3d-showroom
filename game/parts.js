@@ -1,0 +1,68 @@
+// Parts to change on the own bike: names, sizes and weights are from Giant's and CADEX's public pages (docs/game.md lists them). Nobody publishes what one part does to the speed, so every effect here is a setting of this game, small on purpose.
+// Each part is described on its own; what counts is the difference from the part that the bike comes with. A bike with its own parts rides exactly as it did before there was a choice.
+import {BIKES} from './paint.js?v=12292400';
+import {pull,BIKE,FLAT} from './physics.js?v=12312211';
+// g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
+export const PARTS={
+ wheels:{name:'輪組',list:{
+  max40:{name:'CADEX Max 40',spec:'框高 40 mm，1249 克',say:'最輕，爬坡和加速最好',g:1249,air:0,push:1.8,climb:9,rim:40},
+  ultra50:{name:'CADEX Ultra 50',spec:'框高 50 mm，1349 克',say:'平路和爬坡都不錯',g:1349,air:-1.8,rim:50},
+  slr65:{name:'Giant SLR 1 65',spec:'框高 65 mm，1639 克',say:'平路最快，比較重，轉彎比較鈍',g:1639,air:-3.8,grip:-1.5,push:-1.5,climb:-8,rim:65}}},
+ tyres:{name:'輪胎',list:{
+  cotton:{name:'CADEX Aero Cotton',spec:'棉質胎體，320 TPI',say:'滾得最快，抓地少一點',roll:-10,grip:-4},
+  race:{name:'CADEX Race GC',spec:'30 mm，240 TPI',say:'過彎穩，滾得也不慢',roll:2,grip:1.5},
+  gavia:{name:'Giant Gavia Course 0',spec:'28 mm，約 330 克',say:'過彎抓得最牢，滾得慢一點',roll:7,grip:5}}},
+ bars:{name:'把手',list:{
+  light:{name:'CADEX Race 一體式',spec:'256 克',say:'最輕，風阻多一點',g:256,air:.9,push:.5,climb:4},
+  aero:{name:'CADEX Aero 一體式',spec:'325 克',say:'輕和破風各一半',g:325,air:-.2,push:.2,climb:2},
+  contact:{name:'Contact SLR 1 Aero 一體式',spec:'350 克',say:'風阻最小，重一點',g:350,air:-.9}}},
+ saddle:{name:'坐墊',list:{
+  amp:{name:'CADEX AMP 3D',spec:'147 克',say:'最輕，體力回得慢一點',g:147,rest:-4},
+  fleet:{name:'Giant Fleet SLR',spec:'180 克',say:'重量和舒服各一半',g:180,rest:0},
+  approach:{name:'Giant Approach SL',spec:'240 克',say:'坐得最舒服，體力回得快',g:240,rest:7}}},
+ gears:{name:'齒比',list:{
+  tall:{name:'50/37T，飛輪 10-33T',spec:'最重的一檔 5.0',say:'極速最高，起步和爬坡吃力一點',top:.9,push:-2.5,climb:-9,tall:1.06},
+  mid:{name:'52/36T，飛輪 11-34T',spec:'最重的一檔 4.7',say:'極速和爬坡各一半',top:.3,push:-.5,climb:-3,tall:1.02},
+  low:{name:'46/33T，飛輪 10-36T',spec:'最重的一檔 4.6',say:'爬坡和加速輕鬆，極速低一點',top:0,push:0,climb:0,tall:1}}}};
+export const KINDS=Object.keys(PARTS);
+// what each bike comes with, as this game counts it. The words are what the garage already says about the bike
+const STOCK={sl:{wheels:{g:1349,air:-1.8,rim:50,spec:'CADEX 輪組'},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
+ tcr:{wheels:{g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
+ pro:{wheels:{g:1440,air:-1.2,rim:50,spec:'Giant SLR 輪組'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},gears:{spec:'48/35T',top:.1,push:-.2,climb:-1,tall:1.01}}};
+export const stockOf=(bike,kind)=>STOCK[bike][kind].spec||'車子原本的';
+// keeps only what exists; an empty text is the part that came with the bike
+export const clean=o=>Object.fromEntries(KINDS.map(k=>[k,typeof o?.[k]==='string'&&Object.hasOwn(PARTS[k].list,o[k])?o[k]:'']));
+export const changed=o=>KINDS.filter(k=>o?.[k]).length;
+const WHAT=['g','air','roll','grip','rest','top','push','climb'];
+// the difference from the bike as it comes, for one kind of part or for all of them
+export function differ(bike,o,kinds=KINDS){const d=Object.fromEntries(WHAT.map(k=>[k,0]));for(const k of kinds){const p=PARTS[k].list[o[k]],s=STOCK[bike][k];if(p)for(const w of WHAT)d[w]+=(p[w]||0)-(s[w]||0)}return d}
+// what the race is told. top, push, grip and rest multiply the figures of the bike, climb multiplies the slope when it goes up: these are for riding with keys, touch or a controller.
+// kg, cda, crr and hold are for real watts: weight as it is, air, tyres, and how fast the bike takes the bends by itself
+export function effect(bike,o){const d=differ(bike,o),kg=d.g/1000,list=k=>PARTS[k].list[o[k]]||STOCK[bike][k];return{top:1-d.air*.0024-d.roll*.0006+d.top/100,push:1-kg*.02-d.roll*.0008+d.push/100,grip:1+d.grip/100,rest:1+d.rest/100,climb:1+kg*.05-d.climb/100+d.roll*.0008,kg,cda:1+d.air/100,crr:1+d.roll/100,hold:Math.sqrt(1+d.grip/100),tall:list('gears').tall||1,rim:o.wheels?list('wheels').rim:0}}
+// speeds with keys in km/h: on the flat, and up 5 percent. The same sums as in Race.player
+export const played=(ride,e,slope)=>FLAT*ride.top*e.top*(1-9.81*slope*1.35*e.climb/(4.3*ride.push*e.push))*3.6;
+const PLAIN={top:1,push:1,climb:1};
+export const mount=(ride,e)=>({...ride,...Object.fromEntries(['top','push','grip','rest'].map(k=>[k,ride[k]*e[k]])),climb:e.climb,kg:e.kg,cda:e.cda,crr:e.crr,hold:e.hold,tall:e.tall});
+// steady speed in km/h on this slope (0.05 is 5 percent) with real watts
+export function steady(watts,kg,slope,e={kg:0,cda:1,crr:1}){let a=1,b=30;for(let i=0;i<40;i++){const v=(a+b)/2;if(pull(watts,v,slope,kg+BIKE+e.kg,0,e.cda,e.crr)>0)a=v;else b=v}return a*3.6}
+// in words, for riding with keys, against the bike as it comes: only what changes, the best first
+export function tell(ride,e,none=PLAIN){const pc=(a,b)=>Math.round((a/b-1)*1000)/10,l=[['平路',pc(played(ride,e,0),played(ride,none,0))],['爬坡',pc(played(ride,e,.05),played(ride,none,.05))],['加速',pc(e.push,1)],['過彎',pc(e.grip,1)],['體力恢復',pc(e.rest,1)]].filter(([,v])=>Math.abs(v)>=.1);return l.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${n} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}%`)}
+
+// ---- the panel in the garage
+const $=id=>document.getElementById(id);
+export class Fitting{
+ // on.changed(): the choice is another one; on.rider(): {kg, watts} for the example with a trainer
+ constructor(pick,store,on){Object.assign(this,{pick,store,on,shown:false});
+  $('f-list').innerHTML=KINDS.map(k=>`<section><h3>${PARTS[k].name}</h3><div role="group" aria-label="${PARTS[k].name}" data-k="${k}">${[['',null],...Object.entries(PARTS[k].list)].map(([v,p])=>`<button type="button" data-v="${v}"><b>${p?p.name:'原廠'}</b><small>${p?p.spec:''}</small><small>${p?p.say:''}</small></button>`).join('')}</div></section>`).join('');
+  $('f-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k;if(this.now[k]===b.dataset.v)return;this.set({...this.now,[k]:b.dataset.v})};
+  $('b-parts').onclick=()=>this.open();$('f-ok').onclick=()=>this.close();$('f-old').onclick=()=>this.set(clean());addEventListener('keydown',e=>{if(this.shown&&e.code==='Escape'&&!$('garage').hidden)this.close()})}
+ get now(){return clean(this.store.get('parts-'+this.pick.bike,null))}
+ set(o){this.store.set('parts-'+this.pick.bike,o);this.mark();this.on.changed()}
+ get effect(){return effect(this.pick.bike,this.now)}
+ open(){this.panel(true);this.mark();$('f-t').focus({preventScroll:true})}
+ close(){this.panel(false);$('b-parts').focus({preventScroll:true})}
+ panel(on){this.shown=on;$('g-panel').hidden=on;$('fits').hidden=!on;$('garage').classList.toggle('shopping',on);$('f-list').scrollTop=0;$('fits').scrollTop=0;this.on.moved?.()}
+ mark(){const o=this.now,bike=this.pick.bike,n=changed(o),e=this.effect,{kg,watts}=this.on.rider(),l=tell(BIKES[bike].ride,e),s=[steady(watts,kg,0),steady(watts,kg,0,e),steady(watts,kg,.05),steady(watts,kg,.05,e)].map(v=>v.toFixed(1));
+  for(const g of $('f-list').querySelectorAll('[data-k]')){g.firstElementChild.querySelector('small').textContent=stockOf(bike,g.dataset.k);for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===o[g.dataset.k])}
+  $('f-play').textContent=n?l.join('，')||'和原廠一樣':'全部是原廠零件';$('f-watt').textContent=`${watts} W 平路 ${s[1]} km/h，5% 上坡 ${s[3]} km/h`+(n?`（原廠 ${s[0]} 和 ${s[2]}）`:'');$('f-old').disabled=!n}
+}

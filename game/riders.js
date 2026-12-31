@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import {patch,ZONE,FACTORY} from './paint.js?v=12292400';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=12292400';
-import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=12312152';
-import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=12312152';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12312152';
+import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=12312211';
+import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=12312211';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12312211';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
@@ -87,7 +87,7 @@ export class Bike{
   for(const g of['sl','pro','tcr'])if(this.models.has(g))once(g,()=>{for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}});
   const mark=(n,g)=>{const m=add(g,new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),/^(fork|.fork)/.test(n)?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol|big)/.test(n))this.foilOn(m.material);this.logos.push(m)};
   once('words',()=>{const l=this.words.parts.logo;for(const n in l)mark(n,geom(l[n]))});for(const k in LAID){const l=LAID[k],src=(l.of?this.models.has(l.of)&&parts[l.of]:parts)?.[l.on==='steer'?'coatf':'coat'];if(src)once(k,()=>{for(const s of[0,1])mark(k+'_'+s,wrap(geom(src),l,s?-1:1))})}
-  if(this.P&&this.all.length>was)this.place(this.P)}
+  if(this.all.length>was){if(this.rim)this.rims();if(this.P)this.place(this.P)}}
  foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.uniforms.uMark=this.mark;s.uniforms.uAt=this.at;s.uniforms.uMarkA=this.markA;s.uniforms.uMarkB=this.markB;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vSide;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSide=abs(normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz).z);');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vSide;uniform float uFoil;uniform vec4 uMark;uniform float uAt;uniform vec3 uMarkA,uMarkB;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}
@@ -116,6 +116,9 @@ if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);f
    if(ink){const top=slot==='ptop'&&mk?.top;let c=top||ink.c;if(!top&&ink.kind>1&&ink.kind<4){c=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)c.addColorStop(i/8,i%2?ink.c2:ink.c)}x.fillStyle=c;x.fillRect(0,0,W,H)}
    else if(prod==='miami'){x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}else if(silver){const f=x.createLinearGradient(0,0,0,H);SILVERY.forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}else if(slot==='propel'){x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=slot==='ptop'?0:ink?[0,.4,.1,.5,1][ink.kind]:silver?.45:0;m.material.roughness=ink?.kind===4?(f.matte?.36:.14):f.matte?.62:.42;m.material.needsUpdate=true}this.vis()}
+ // the depth of the rims in mm, 0 for the wheels that came with the bike. The rim is drawn out or in between its two edges, and the spokes follow
+ rims(d=this.rim||0){this.rim=d;for(const m of this.all){const on=m.userData.on;if(on!=='wf'&&on!=='wr')continue;const p=m.geometry.attributes.position,w=m.geometry.userData,cx=on==='wf'?FX:RX,was=m.userData.grade==='tcr'?272:264,now=d?312-d:was;if(w.at===undefined){if(now===was)continue;w.old=p.array.slice();w.at=was}if(w.at===now)continue;w.at=now;   // kept with the shape, which two bikes may share
+  for(let i=0;i<p.count;i++){const x=w.old[i*3]-cx,y=w.old[i*3+1]-AY,r=Math.hypot(x,y);if(r<92||r>311.9)continue;const k=(r<was?92+(r-92)*(now-92)/(was-92):now+(r-was)*(312-now)/(312-was))/r;p.setXY(i,cx+x*k,AY+y*k)}p.needsUpdate=true}}
  vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}}
  place(P){this.P=P;for(const m of this.all){m.matrix.copy(P[m.userData.on]);m.matrixWorldNeedsUpdate=true}}
 }

@@ -4,7 +4,8 @@ const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62,effort:.78},mid:{name:'一般',pace:.94,assist:.38,effort:.92},hard:{name:'挑戰',pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
 // Riding with a trainer: real watts against slope, tyres and air. m is rider and bike in kg, draft 0 to 1
-export const pull=(watts,v,g,m,draft=0)=>watts*.97/(m*Math.max(v,1))-(v>.1||watts>0?G*(g+.004):0)-.5*1.2*.32*(1-.28*draft)*v*v/m;
+// cda and crr: 1 for the bike as it comes, see parts.js
+export const pull=(watts,v,g,m,draft=0,cda=1,crr=1)=>watts*.97/(m*Math.max(v,1))-(v>.1||watts>0?G*(g+.004*crr):0)-.5*1.2*.32*cda*(1-.28*draft)*v*v/m;
 const NEAR=40;   // metres from the first to the last rider: closer than that counts as riding together
 export const BIKE=8;
 // how a rider in a shared race is told to the others
@@ -64,9 +65,9 @@ export class Race{
   p.power=clamp(p.power+dt*(p.sprint?-.17:((p.pedal?.062:.10)+(p.draft>.3?.05:0))*this.ride.rest),0,1);
   const daze=p.daze>0?.4:1;   // after a knock it takes a moment to get going again
   const along=Math.cos(p.h)*c.tx+Math.sin(p.h)*c.tz,grade=c.g*along,top=(p.sprint?SPRINT:FLAT)*this.ride.top+p.draft*1.3;let a=0;
-  if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE,p.draft)}
+  if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE+(this.ride.kg||0),p.draft,this.ride.cda,this.ride.crr)}
   else{if(p.pedal)a+=(p.sprint?5.6:4.3)*this.ride.push*(1-p.v/top)*(typeof inp.gas==='number'&&!p.sprint?inp.gas:1)*daze;else a-=.22+.0024*p.v*p.v;
-  a-=G*grade*(p.v>.6||p.pedal?1.35:0)}// riding as a group: whoever has dropped back and keeps pedalling is helped up to the rider in front
+  a-=G*grade*(p.v>.6||p.pedal?1.35:0)*(grade>0?this.ride.climb||1:1)}// riding as a group: whoever has dropped back and keeps pedalling is helped up to the rider in front
   if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*(H?clamp(p.watts/(.5*(H.ftp||150)),.3,1):1)*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
   if(inp.brake)a-=9.5*inp.brake*(p.v>0?1:0);if(p.off)a-=Math.max(0,p.v-5.2)*1.7;
   if(!H)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=clamp(p.v+a*dt,0,27);p.braking=!!inp.brake&&p.v>1;
@@ -81,7 +82,7 @@ export class Race{
    p.x+=o.tz*(p.d-sd*lim);p.z-=o.tx*(p.d-sd*lim);p.d=sd*lim;if(into>.02){const hit=into*p.v;p.v*=1-Math.min(.62,into*.95);p.h=th-sd*fwd*Math.min(.10,.03+into*.14);p.steer*=.2;if(hit>1)this.emit('hit',{power:Math.min(1,hit/6)})}else p.v-=Math.min(p.v,2*dt)}
   p.y=T.at(p.s,p.d).y;const want=Math.atan(p.v*yaw/G)*1.0;p.lean+=(want-p.lean)*(1-Math.exp(-dt*7.5))}
  // on a trainer the hands are not on the keys: the bike follows the road, brakes for bends and goes round slower riders. Keys still work
- steerer(p,inp){const T=this.track,safe=T.v[(p.i+Math.round(4+p.v*.5))%T.n];let lane=0,near=16;for(const o of this.riders){if(o===p)continue;let ds=o.prog-p.prog;ds-=Math.round(ds/T.L)*T.L;if(ds>-1&&ds<near&&p.v>o.v+.25&&Math.abs(o.d-p.d)<1.4){near=ds;const side=o.d>0?-1:1;lane=clamp(o.d+side*1.7,-(T.half-.8),T.half-.8)}}
+ steerer(p,inp){const T=this.track,safe=T.v[(p.i+Math.round(4+p.v*.5))%T.n]*(this.ride.hold||1);let lane=0,near=16;for(const o of this.riders){if(o===p)continue;let ds=o.prog-p.prog;ds-=Math.round(ds/T.L)*T.L;if(ds>-1&&ds<near&&p.v>o.v+.25&&Math.abs(o.d-p.d)<1.4){near=ds;const side=o.d>0?-1:1;lane=clamp(o.d+side*1.7,-(T.half-.8),T.half-.8)}}
   p.lane=(p.lane||0)+(lane-(p.lane||0))*.02;return{...inp,sprint:0,auto:1,lane:p.lane,brake:Math.max(inp.brake||0,p.v>safe*1.03?clamp((p.v-safe)*.35,.1,1):0)}}
  locate(r){const q=this.track.near(r.x,r.z,r.i);r.i=q.i;let ds=q.s-r.s;ds-=Math.round(ds/this.track.L)*this.track.L;r.prog+=ds;r.s=q.s;r.d=q.d}
  // someone else's rider: moves on at the last known speed and is drawn gently towards where it must be by now
@@ -136,7 +137,7 @@ export class Race{
  struck(from,to,kind,power){const a=this.riders[from],b=this.riders[to],p=this.me;if(!a||!b||a===b||this.phase!=='race'||this.human)return;const ds=a.prog-b.prog,L=this.track.L;if(Math.abs(ds-Math.round(ds/L)*L)>9||(a===p||b===p)&&this.t<(p.safe||0))return;this.knock(a,b,kind,clamp(power,0,1))}
  // the wobble after a touch dies away by itself
  wobble(r,dt){if(r.daze>0)r.daze-=dt;const w=r.wob;if(!w){r.sway=r.twist=0;return}w.t+=dt;if(w.t>2){r.wob=null;r.sway=r.twist=0;return}const e=w.a*w.m*Math.exp(-w.t*2.3);r.sway=e*Math.sin(w.t*11);r.twist=-e*1.2*Math.sin(w.t*15+.5)}
- progress(r,dt){const adv=r.v*dt;r.wheel+=adv/.339;const ratio=r.v<5?2.6:r.v<9?3.4:4.25;const cad=r.pedal?(r.player&&this.human&&r.rpm?r.rpm/60*2*Math.PI*dt:adv/(.339*ratio)):0;r.cad=cad/dt;r.crank+=cad;
+ progress(r,dt){const adv=r.v*dt;r.wheel+=adv/.339;const ratio=r.v<5?2.6:r.v<9?3.4:4.25;const cad=r.pedal?(r.player&&this.human&&r.rpm?r.rpm/60*2*Math.PI*dt:adv/(.339*ratio*(r.player&&this.ride.tall||1))):0;r.cad=cad/dt;r.crank+=cad;
   if(r.done||r.net)return;if(this.shared){const L=this.track.L,N=this.track.gates,k=Math.floor(r.prog/L*N-.5);if(k>=0&&k<this.laps*N&&k>=(r.nextSprint||0)){r.nextSprint=k+1;const time=this.clock-(r.prog-this.gate(k)*L)/Math.max(.5,r.v);this.emit('sprint',{k,time,place:this.cross(r,k,time)})}}const clock=this.clock+(this.after||0);const lap=Math.floor(r.prog/this.track.L);if(lap>r.laps.length&&r.prog>0){const over=(r.prog-lap*this.track.L)/Math.max(.5,r.v),at=clock-over;r.laps.push(r.part?Infinity:at-r.lapStart);r.part=false;r.lapStart=at;
    if(r.laps.length>=this.laps){r.done=at;if(r.player){this.phase='done';this.emit('finish',{time:at,rank:this.rank(r)})}}else if(r.player)this.emit('lap',{n:r.laps.length,time:r.laps.at(-1)})}}
  // seconds to the rider in front and behind; null when there is none
