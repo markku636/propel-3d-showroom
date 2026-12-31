@@ -71,6 +71,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #tools{right:calc(24px + var(--sr));top:calc(10px + var(--st));display:flex;gap:4px;pointer-events:auto}#tools button{min-width:44px;height:44px;padding:0 9px;font-size:14px;text-shadow:inherit}
 #big{left:0;right:0;top:25%;text-align:center;font-weight:300;font-size:120px;line-height:1}
 #say{left:50%;top:calc(96px + var(--st));transform:translateX(-50%);font-size:18px;white-space:nowrap}#cut{left:50%;top:calc(130px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 28px);padding:4px 16px;background:rgba(16,17,19,.86);font-size:15px}#cut[hidden]{display:none}#cut button{min-height:44px;flex:none;color:var(--mark);pointer-events:auto}#say.warn{background:#b23f31;padding:5px 16px;text-shadow:none}
+#tip{left:50%;bottom:calc(44px + var(--sb));transform:translateX(-50%);max-width:min(440px,calc(100vw - 36px));padding:11px 18px;background:rgba(16,17,19,.86);font-size:18px;line-height:1.45;text-shadow:none;word-break:keep-all;text-wrap:balance;width:max-content}#tip.done{color:var(--dim)}#tip[hidden]{display:none}
+#pad button.cue{border-color:var(--ink);animation:cue 1.3s ease-in-out infinite}@keyframes cue{50%{box-shadow:0 0 0 9px rgba(238,237,234,.26)}}@media(prefers-reduced-motion:reduce){#pad button.cue{animation:none;box-shadow:0 0 0 5px rgba(238,237,234,.35)}}
+.touch #tip{font-size:16px;bottom:calc(20px + var(--sb));max-width:min(440px,calc(100vw - 404px))}@media(orientation:portrait){.touch #tip{left:calc(18px + var(--sl));bottom:calc(122px + var(--sb));transform:none;max-width:min(300px,calc(100vw - 140px))}}
 #ahead{left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));width:min(32vw,380px);aspect-ratio:16/8;outline:1px solid rgba(238,237,234,.7)}#ahead span{position:absolute;left:10px;top:6px;font-size:13px}
 /* touch buttons */
 #pad{position:fixed;inset:auto 0 0 0;height:0;display:none}.touch #pad{display:block}
@@ -154,8 +157,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311308">
+<link rel="modulepreload" href="./main.js?v=12311321">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12301900">
 <link rel="modulepreload" href="./riders.js?v=12311204">
@@ -232,7 +236,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="row r-set" id="r-laps"><span class="lab">圈數</span><div class="pick" id="o-laps" role="group" aria-label="圈數"></div></div></div>
   <details id="more"><summary><span class="lab">更多設定</span><span id="more-t"></span></summary><div class="duo">
   <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
-  <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div></div>
+  <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div>
+  <div class="row"><span class="lab">教學</span><button type="button" class="text" id="b-teach"></button></div></div>
   <div class="tilt" id="o-tilt"></div>
   </details>
   <div class="tiles"><button type="button" id="b-room"><b>和朋友一起騎</b><small id="b-room-t">開房間，傳連結邀請</small></button><button type="button" id="b-log"><b>進步紀錄</b><small id="b-log-t"></small></button><button type="button" id="b-gear"><b>訓練台</b><small id="b-gear-t"></small></button></div>
@@ -255,6 +260,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
+  <div id="tip" role="status" hidden></div>
   <div id="cut" hidden><span id="c-t" role="status"></span><button type="button" id="c-go">馬上再試</button></div>
   <div id="sig" hidden role="group" aria-label="喊話"></div>
   <div id="tools"><button type="button" id="b-back">回看</button><button type="button" id="b-view">視角</button><button type="button" id="b-snd">聲音</button><button type="button" id="b-pause">暫停</button></div>
@@ -326,6 +332,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <details id="m-pri"><summary>朋友和其他人看得到什麼？</summary><p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。<span id="m-prit" hidden>房主把房間放上公開清單時，清單會顯示房主的名字、賽道、玩法和人數，不認識的人也能加入。清單不會存檔，房間關掉就消失。</span></p></details></dialog>
 <div id="veil"></div>
 <div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12311308"></script>
+<script type="module" src="./main.js?v=12311321"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+// The lines of the first ride: node --test tests/lesson.test.mjs
+import test from 'node:test';import assert from 'node:assert/strict';import {Lesson,STEPS,WORDS} from '../game/lesson.js';
+const src=(await import('node:fs')).readFileSync(new URL('../game/main.js',import.meta.url),'utf8').match(/from '(\.\/physics\.js[^']*)'/)[1];const {Race,robot}=await import('../game/'+src.slice(2));
+// drives well, and tries the arrows when told about them
+const pupil=(r,l)=>{const i=robot(r);return l.step==='turn'&&!l.good&&!i.left&&!i.right?{...i,[r.me.d>0?'left':'right']:Math.sin(r.clock*3)>0?1:0}:i};
+const ride=(way,drive,done=[],o={})=>{const r=new Race(o.key||'mountain',{laps:2,seed:7,rivals:o.rivals??5}),l=new Lesson(done);l.begin(way);r.start();const seen=[];let t=0;while(r.phase!=='done'&&t<400){const inp=drive(r,l);r.step(1/120,inp);l.tick(1/120,r,inp);t+=1/120;if(l.text&&seen.at(-1)?.text!==l.text)seen.push({text:l.text,at:t,step:l.step,phase:r.phase})}return{l,seen,r}};
+const LOOK=process.env.LOOK;
+test('someone who does what the lines say learns everything in one race',()=>{for(const way of['keys','touch','tilt'])for(const key of['mountain','coast','city']){const{l,seen}=ride(way,pupil,[],{key});if(LOOK)console.log(way,key,seen.map(s=>s.at.toFixed(1)+' '+s.step+(s.text==='做到了'?'+':'')).join(', '),Math.round(l.r?.clock||0));assert.equal(seen[0].step,'go');assert.equal(seen[0].phase,'count','the first line is there before the start');for(const k of['go','turn','sprint'])assert(l.done.has(k),`${way} ${key} ${k}: ${[...l.done]}`);assert(new Set(seen.map(s=>s.step)).size>=4)}});
+test('someone who only holds the pedals gets each line once or twice and then peace',()=>{const{l,seen}=ride('touch',()=>({gas:1}));assert(!l.done.has('sprint'));for(const k of['draft','sprint'])assert(seen.filter(s=>s.step===k).length<=1,k);assert(seen.length<10)});
+test('what was learned is not said again',()=>{const{seen}=ride('keys',r=>robot(r),STEPS);assert.equal(seen.length,0);const b=ride('keys',r=>robot(r),['go','turn','draft']);assert(b.seen.every(s=>!['go','turn','draft'].includes(s.step)))});
+test('alone on the road nothing is said about riding behind others',()=>{const{seen}=ride('keys',r=>robot(r),[],{rivals:0});assert(seen.every(s=>s.step!=='draft'))});
+test('odd things in the store do no harm, and every step has words for every way of steering',()=>{for(const x of[null,'x',{a:1},['nope',3]])assert.equal(new Lesson(x??undefined).done.size,0);for(const k of STEPS)for(const w of['keys','touch','tilt'])assert(WORDS[k](w).length<24)});
