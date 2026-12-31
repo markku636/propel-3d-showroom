@@ -142,3 +142,25 @@ export function parts(grade,only){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7)
  {const shade=(x,y,z)=>min(visage(x,y,z),rim(aero(x,y,z),x,y,z));out.face=build(visage,skin(visage,FB,h*1.25),{tris:n(7600,1250),err:n(.004,.05),e:.6,code:2,ao:n(17,20),sky:shade})}
  out.fist=build(fist,skin(fist,[-95,-45,-60,60,50,60],h*2),{tris:n(3000,460),err:E,e:1,code:10,ao:14});
  return out}
+// ---- three more helmets, in a file of their own (rider-src/helmets.mjs), all drawn for this game. They take their cue from what good-looking road helmets have in common, not from one product.
+// a rounded slot from A to B that goes straight through the shell with half-axes r, wherever on it the point lies
+const thru=(u,v,Z,r,A,B,ra,rb)=>{const k=1/hypot(u/r[0],v/r[1],Z/r[2]);return max(cap(u*k,v*k,Z*k,A,B,ra,rb),(1/k-1-.02)*-100-22)};
+// small and round: three openings above the brow, two long slots on each side, a closed crown and open at the back
+function round(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let d=ell(u-2,v-1,z,150,101,95);d=U(d,ell(u+58,v+4,z,112,83,83),44);d=I(d,-158-u-v*.35,16);
+ return d-2.6*G(v-22-(u+30)*.10-Z*.02,5)*ss(-150,-90,u)*ss(120,40,u)*ss(60,82,Z)}
+const roundSlits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z),a=atan2(v+20,u),o=hypot(u/150,v/101)-1;let q=1e9;
+ for(const[zz,w,f,b]of[[0,14,.40,.98],[40,12.5,.46,1.02]]){const zc=zz*(1-.12*(a-.7)),wd=w*ss(f-.02,f+.16,a)*ss(b+.20,b-.10,a);q=min(q,max(abs(Z-zc)-wd,(-o-.20)*100,1-wd))}
+ const E=[150,101,95];q=min(q,thru(u,v,Z,E,[62,62,70],[-34,78,60],8,4.5),thru(u,v,Z,E,[36,36,86],[-64,52,72],7.5,4.5));                       // the long slots
+ for(const[zz,w]of[[0,13],[33,11]]){const wd=w*ss(2.02,2.22,a)*ss(2.86,2.58,a);q=min(q,max(abs(Z-zz)-wd,(-o-.20)*100,1-wd))}return q};
+// smooth and low: one wide mouth in front, a slim one above each temple, a tail that is cut off square
+function sleek(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let d=ell(u,v,z,160,95,93);d=U(d,ell(u+70,v+1,z,132,72,75),46);d=I(d,-176-u-v*.12,6);
+ d-=2.4*G(Z-52-(u+20)*.10,7)*ss(-170,-120,u)*ss(110,30,u);return d+1.8*G(v+6-(u+40)*.05,2.2)*ss(-60,-90,u)*ss(-168,-140,u)}
+const sleekSlits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);const E=[160,95,93];let q=thru(u,v,Z,E,[151,30,0],[143,29,30],8.5,7);q=min(q,thru(u,v,Z,E,[104,48,55],[36,72,57],7,4.5));q=min(q,cap(u,v,Z,[-190,20,0],[-108,30,0],15,9),cap(u,v,Z,[-190,4,34],[-112,14,36],11,7));return q};
+// round as a bowl, with two raised lines from brow to neck and drop-shaped openings between and beside them
+function lines(x,y,z){const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z);let d=ell(u,v-1,z,147,104,99);d=U(d,ell(u+38,v+6,z,112,90,90),40);d=I(d,-150-u-v*.2,24);
+ return d-4.2*ss(9,4,abs(Z-29+u*.03))*ss(-10,30,v+(abs(u)-60)*.3)}
+const lineSlits=(x,y,z)=>{const[u,v]=rot(x-HC[0],y-HC[1],-tilt),Z=abs(z),a=atan2(v+20,u),o=hypot(u/147,v/104)-1;let q=1e9;
+ for(const[f,b,w]of[[.42,.86,13],[1.06,1.46,12],[1.72,2.10,12],[2.32,2.66,12]]){const wd=w*ss(f-.10,f+.12,a)*ss(b+.10,b-.10,a);q=min(q,max(Z-wd,(-o-.20)*100,1-wd))}
+ const E=[147,104,99];q=min(q,thru(u,v,Z,E,[96,42,64],[62,66,62],9.5,4.5),thru(u,v,Z,E,[30,54,82],[-14,72,70],9.5,4.5),thru(u,v,Z,E,[-44,48,81],[-84,56,60],9.5,4.5));return q};
+export function caps(grade){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7),B=[255,1195,-110,625,1430,110],one=(f,q,k,t)=>{const R=(x,y,z)=>S(rim(f(x,y,z),x,y,z),max(q(x,y,z),-(f(x,y,z)+11)),3);return build(R,skin(R,B,h*1.7),{tris:n(t,820),e:1,err:n(.008,.2),code:3,mark:dark(q,k),ao:20})};
+ return join([one(round,roundSlits,20,6200),one(sleek,sleekSlits,21,5200),one(lines,lineSlits,22,6400)])}

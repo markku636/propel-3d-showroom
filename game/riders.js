@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import {patch,ZONE,FACTORY} from './paint.js?v=12292400';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=12292400';
-import {table,visible,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12311439';
-import {seals,settle as seat,pose as flop,bends,hat} from './seal.js?v=12311439';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12311439';
+import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=12312100';
+import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=12312100';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12312100';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
@@ -121,7 +121,7 @@ if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);f
 }
 // matrices for a bike that stands still; turn = handlebar angle, crank = pedal angle
 export function standing(P,turn=0,crank=0,spin=0){const root=M().makeScale(.001,.001,.001).multiply(M().makeTranslation(-MID,-FLOOR,0)),about=(x,y,r)=>M().makeTranslation(x,y,0).multiply(r).multiply(M().makeTranslation(-x,-y,0));P.body=root;P.steer=root.clone().multiply(about(HEAD.x,HEAD.y,M().makeRotationAxis(AX,-turn)));P.wf=P.steer.clone().multiply(about(FX,AY,M().makeRotationZ(-spin)));P.wr=root.clone().multiply(about(RX,AY,M().makeRotationZ(-spin)));P.crank=root.clone().multiply(M().makeRotationZ(-crank));return P}
-const GONE=M().makeScale(0,0,0);
+const GONE=M().makeScale(0,0,0),HM=M();
 export class Peloton{
  constructor(scene,data,count,logos){this.n=count;this.scene=scene;this.sets=[];this.seen=[1,1,1,1,1];this.matFar=partMaterial(this.seen);this.table=table();this.fits=[];   // rivals melt away when they come between the camera and the player
   const B=data.rivals,R=data.rider,N=count-1;
@@ -138,14 +138,16 @@ export class Peloton{
  // the seal's shapes arrive only once somebody in the group is one. They are drawn when `flying` is set, after their shaders are ready
  flock(d){if(this.me.seal)return;this.me.seal=seals(this.me.mesh.torso.parent,geom,d.hi,1,partMaterial(0,false,true));if(this.others)this.others.seal=seals(this.scene,geom,d.lo,this.n-1,partMaterial(this.seen,false,true),SHADE);for(let i=0;i<this.n;i++)this.caps(i)}
  get seals(){return[...Object.values(this.me.seal||{}),...Object.values(this.others?.seal||{})]}
- caps(i){const f=this.fits[i];if(!f?.seal)return;if(!this.me.seal){this.onseal?.();return}if(i)hat(this.others.seal,i-1,f.cap);else hat(this.me.seal,0,f.cap)}
+ caps(i){const f=this.fits[i];if(!f)return;if(f.helmet>4&&f.seal!==1&&!this.table.caps)this.onhelmet?.();if(!f.seal)return;if(!this.me.seal){this.onseal?.();return}const h=f.seal===1?f.h:null;if(i)hat(this.others.seal,i-1,h);else hat(this.me.seal,0,h)}
+ // the three later helmets have arrived: everyone who waits for one puts it on
+ helmets(d){if(this.table.caps)return;this.table.caps=true;capped(this.me.mesh,geom,d.hi.cap);if(this.others)capped(this.others.mesh,geom,d.lo.cap);if(this.fp)this.me.mesh.cap.visible=false;this.worn.forEach((a,i)=>a&&this.wear(i,...a));this.show(this.many,this.shade)}
  isSeal(i){return!!(this.flying&&this.fits[i]?.seal&&!(i&&this.shade))}
  // everything that belongs to the player's own figure
  get mine(){return[...Object.values(this.me.mesh),...Object.values(this.me.seal||{})]}
  // colours of the frame of the i-th other rider: main and second colour, and the TYPE
  tint(i,[a,b,type=0]){const c=new THREE.Color();for(const k in this.others.mesh){const{iA,iB}=this.others.mesh[k].geometry.attributes;if(!iA)continue;c.set(a);iA.setXYZW(i,c.r,c.g,c.b,SHADE[i]);c.set(b);iB.setXYZ(i,c.r+(k.startsWith('coat')?type*2:0),c.g,c.b);iA.needsUpdate=iB.needsUpdate=true}}
  // what rider n (0 = the player) wears; bike = the code of their bike's finish
- wear(n,kit,bike=this.bike.prod||'day'){this.fits[n]=wear(this.table,n,kit,bike);for(const s of this.sets){const l=s.ids.map(i=>this.fits[i]);if(l.every(Boolean))trim(s.mesh,l)}this.caps(n)}
+ wear(n,kit,bike=this.bike.prod||'day'){(this.worn??=[])[n]=[kit,bike];this.fits[n]=wear(this.table,n,kit,bike);for(const s of this.sets){const l=s.ids.map(i=>this.fits[i]);if(l.every(Boolean))trim(s.mesh,l)}this.caps(n)}
  // the i-th other rider (0 to 4). In a room: the code of that rider's bike, and of their outfit if their page is new enough to send one. Without a code: a rider of the game's own bunch, who changes clothes when the player already wears the same
  dress(i,code,kit){if(!this.others||!(i>=0&&i<this.n-1))return;const f=code&&colours(code);if(f){this.wear(i+1,safe(kit,GUESTS[i]),code);this.tint(i,[f.main,f.second,f.type>1?f.type-1:0]);return}
   const mine=this.kit?kitOf(this.kit).pattern:0,k=kitOf(BUNCH[i]).pattern===mine?'r12'+'203'+BUNCH[i].slice(6):BUNCH[i];this.wear(i+1,k);this.tint(i,frameOf(k))}
@@ -159,14 +161,14 @@ export class Peloton{
   this.bike.place(this.poses[0].parts)}
  move(i,p,r,dt,time){const own=this.fp&&!i;pose(p,r,dt,time,BIKE,this.fits[i],own);if(this.isSeal(i))flop(p,r,time,FLOOR,own)}
  // hands the pose of each rider of a set over to the meshes
- settle(s,poses){const flew=s.seal&&(seat(s.seal,poses,j=>this.isSeal(s.ids[j]))||s.flew);s.flew=flew;poses.forEach((p,j)=>{if(!p)return;const seal=flew&&this.isSeal(s.ids[j]);for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(seal&&m.userData.bends!==undefined){for(let q=0;q<per;q++)m.setMatrixAt(j*per+q,GONE);continue}if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true;
+ settle(s,poses){const flew=s.seal&&(seat(s.seal,poses,j=>this.isSeal(s.ids[j]))||s.flew);s.flew=flew;poses.forEach((p,j)=>{if(!p)return;const seal=flew&&this.isSeal(s.ids[j]);for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(seal&&m.userData.bends!==undefined){if((k==='head'||k==='cap')&&this.fits[s.ids[j]].seal===2){m.setMatrixAt(j,HM.multiplyMatrices(p.seal.head,FIT));continue}for(let q=0;q<per;q++)m.setMatrixAt(j*per+q,GONE);continue}if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true;
   // a hand is either on the hoods or a fist, and most of the time nobody makes a fist
   for(const n of['R','L']){const on=q=>poses.some(p=>p&&p.parts[q+n].elements[0]**2+p.parts[q+n].elements[1]**2+p.parts[q+n].elements[2]**2>0);for(const q of['hand','fist'])if(s.mesh.head)s.mesh[q+n].visible=s.mesh.arm.visible&&on(q)}}
  // how many riders besides the player, and whether the only one is the ghost
- show(n,ghost=false){this.shade=ghost;if(!this.others)return;if(this.others.seal)for(const m of Object.values(this.others.seal))m.count=n*m.userData.per;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=!ghost?m.userData.own:m.userData.bends===undefined?this.ghost.bike:this.ghost.cloth[+m.userData.bends];m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
+ show(n,ghost=false){this.shade=ghost;this.many=n;if(!this.others)return;if(this.others.seal)for(const m of Object.values(this.others.seal))m.count=n*m.userData.per;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=!ghost?m.userData.own:m.userData.bends===undefined?this.ghost.bike:this.ghost.cloth[+m.userData.bends];m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
  // a rival who comes between the camera and the player turns see-through as a whole
  fade(cam,list,dt,lim){for(let i=0;i<5;i++){const r=list[i+1];if(!r)continue;const d=Math.hypot(cam.position.x-r.x,cam.position.y-r.y-1,cam.position.z-r.z),to=d<lim*(this.seen[i]<.5?1.12:1)?0:1;this.seen[i]+=(to-this.seen[i])*(1-Math.exp(-dt*11));visible(this.table,i+1).x=this.seen[i]}}
- firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','face','leg','shoe'])this.me.mesh[k].visible=!on;if(this.me.seal)for(const k of['body','head','leg','foot'])this.me.seal[k].hide=on}
+ firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','cap','face','leg','shoe'])if(this.me.mesh[k])this.me.mesh[k].visible=!on;if(this.me.seal)for(const k of['body','head','leg','foot'])this.me.seal[k].hide=on}
  dispose(){}
 }
 export const BIKE={RX,FX,AY,FLOOR,MID,HEAD,AX};

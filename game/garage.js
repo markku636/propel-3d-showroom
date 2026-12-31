@@ -1,8 +1,8 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=12311439';
+import {Bike,standing,surfaces} from './riders.js?v=12312100';
 import {read} from './finish.js?v=12292400';
-import {still} from './human.js?v=12311439';
+import {still} from './human.js?v=12312100';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
 const V=(...a)=>new THREE.Vector3(...a),MAN=[V(.33,1.60,0),V(-.55,1.30,0),V(.30,1.40,.30),V(.30,1.40,-.30)],HEAD=V(.32,1.38,0),SEAL=[V(.33,1.80,0),V(-.45,1.30,0),V(.45,1.50,.24),V(.45,1.50,-.24)],FACE=V(.32,1.52,0);
 const FULL='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';

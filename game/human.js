@@ -1,13 +1,13 @@
 // The riders themselves: shapes from rider.json, what they wear (painted by a shader from a table with one row per rider), and how they move.
 import * as THREE from 'three';
-import {look,FIRST,LENS} from './kits.js?v=12311439';
+import {look,FIRST,LENS} from './kits.js?v=12312100';
 const ROW=12,MAX=6;
 export const NIGHT={value:0},TIME={value:0};      // 1 on the city circuit at night: reflective and glowing parts light up
 // ---- one row per rider: 0 body colour, skin tone / 1 second colour, sleeves / 2 third colour, outfit / 3 shorts, beard / 4 socks, hair style / 5 shoes, lens / 6 gloves, number / 7 hair colour, helmet / 8 shoulders, waist, hips, eyes / 9 how visible / 10 helmet colour, own colours or as the jersey / 11 its second colour
 export const table=()=>({value:Array.from({length:ROW*MAX},()=>new THREE.Vector4(1,1,1,1))});
 export const visible=(tab,i)=>tab.value[i*ROW+9];      // x: 1 there, 0 melted away
 const C=new THREE.Color(),NUM=[25,12,31,46,58,63];
-export function wear(tab,i,code,bike){const k=look(code,bike),T=tab.value,put=(r,h,w)=>{C.set(h);T[i*ROW+r].set(C.r,C.g,C.b,w)};[[k.c[0],k.tone],[k.c[1],k.sleeve],[k.c[2],k.pattern],[k.c[3],k.beard],[k.socks,k.hair],[k.shoes,k.lens],[k.gloves,NUM[i]],[k.hairColour,k.helmet]].forEach(([h,w],r)=>put(r,h,w));T[i*ROW+8].set(k.sh,k.wa,k.hi,k.eyes);put(10,k.h[0],k.hat);put(11,k.h[1],0);return k}
+export function wear(tab,i,code,bike){const k=look(code,bike),T=tab.value;k.worn=k.helmet>4&&!tab.caps?[0,1,0][k.helmet-5]:k.helmet;const put=(r,h,w)=>{C.set(h);T[i*ROW+r].set(C.r,C.g,C.b,w)};[[k.c[0],k.tone],[k.c[1],k.sleeve],[k.c[2],k.pattern],[k.c[3],k.beard],[k.socks,k.hair],[k.shoes,k.lens],[k.gloves,NUM[i]],[k.hairColour,k.worn]].forEach(([h,w],r)=>put(r,h,w));T[i*ROW+8].set(k.sh,k.wa,k.hi,k.eyes);put(10,k.h[0],k.hat);put(11,k.h[1],k.surface||0);return k}
 const vec=h=>{C.set(h);return`vec3(${C.r.toFixed(4)},${C.g.toFixed(4)},${C.b.toFixed(4)})`};
 
 // ---- vertex side: one knee or elbow bends softly, gear that was not chosen shrinks to a point, shoulders and hips follow the build
@@ -16,7 +16,7 @@ const VARS=`attribute float iS;
 attribute float iK;
 #endif
 attribute vec3 aCol;attribute vec2 aTint;uniform vec4 uR[${ROW*MAX}];uniform float uTime;
-// two kinds of helmet share one shell: 0 vented, 1 and 2 smooth, 3 long tail, 4 with a peak
+// two kinds of helmet share one shell: 0 vented, 1 and 2 smooth, 3 long tail, 4 with a peak; 5 to 7 are in helmets.json
 #define HAT(h) (h<1.5?h:h-1.)
 `;
 const JOINT=`float kj=floor(aTint.x*25.5+.5);
@@ -114,9 +114,10 @@ void body(inout vec3 c,inout float me,inout float ro){vec3 p=vP,A=U(0).rgb,B=U(1
   float y=1290.-p.y;float sp=up(z-36.)*up(y)*max(ln(4.6,p.x-478.-y*.20),ln(4.6,p.x-430.-y*.86)*up(74.-y))*(1.-smoothstep(75.,77.,z)*step(p.x,470.));c=mix(c,vec3(.014)+.012*step(.5,fract(p.y*.4)),sp);ro=mix(ro,.8,max(hair,sp));gSkin*=1.-sp;}
  else if(k<3.5){vec2 a=p.xy-vec2(444.,1311.);float x=a.x*.9888-a.y*.1494,y=a.x*.1494+a.y*.9888,s=300.-x*1.5,in_=length(vec3(x/139.,y/83.,z/82.)),hel=U(7).w;c=suit(vec2(s,z*1.5+40.),o,ro);
   if(o<.5){c=mix(A,B,up(z-36.-x*.05)*(1.-up(z-40.-x*.05)));c=mix(c,B,up(-x-60.+z*.5));}else if(o<1.5){c=A;gIr=max(ln(2.4,z-36.-x*.05),ln(2.,x+98.-z*.35));}else if(o>4.5&&o<5.5){s=300.-x*2.2;c=mix(K,B,smoothstep(120.,330.,s));c=mix(c,A,smoothstep(330.,560.,s));}
-  ro=o>.5&&o<1.5?.42:.17;if(U(10).w>.5){vec3 H=U(10).rgb,J=U(11).rgb;gEm=vec3(0.);gIr=0.;ro=.17;c=mix(H,J,up(z-20.-x*.04)*(1.-up(z-33.-x*.10)));c=mix(c,J,up(-x-60.-y*.9+z*.35));if(x>118.&&hel>3.5&&y>-10.)c=J;D=J;K=J;}
+  ro=o>.5&&o<1.5?.42:.17;if(U(10).w>.5){vec3 H=U(10).rgb,J=U(11).rgb;gEm=vec3(0.);gIr=0.;ro=.17;c=mix(H,J,up(z-20.-x*.04)*(1.-up(z-33.-x*.10)));c=mix(c,J,up(-x-60.-y*.9+z*.35));if(x>118.&&hel>3.5&&y>-10.)c=J;if(hel>4.5)c=mix(H,J,hel<5.5?up(20.+(x+30.)*.10+z*.02-y)*up(38.-x)*up(z-50.):hel<6.5?max(up(-x-112.-y*.12),ln(1.6,z-52.-(x+20.)*.10)*up(60.-x)):up(25.-x*.03-z));D=J;K=J;}
+  float sf=U(11).w;if(sf>1.5){ro=.20;gIr=max(gIr,.09);}else if(sf>.5)ro=max(ro,.56);
   float rim=y+40.;c=mix(c,mix(K,D,.0),ln(2.4,p.y-mix(1277.,1306.,smoothstep(455.,520.,p.x)))*step(.5,o)*up(p.x-400.));
-  float hr=hel<.5||hel>3.5?1.:0.;vec3 ax=vec3(155.,mix(97.,102.,hr),mix(93.,96.,hr));float kq=length(vec3(x,y,z)/ax),dd=kq*(kq-1.)/length(vec3(x,y,z)/ax/ax);float dk=max(up(1.045-in_),x>-55.?up(-2.6-dd):up((vCol.y-.5)*8.));c=mix(c,vec3(.010),dk);ro=mix(ro,.85,dk);gEm*=1.-dk;gIr*=1.-dk;}
+  float hr=hel<.5||hel>3.5&&hel<5.5||hel>6.5?1.:0.;vec3 ax=vec3(155.,mix(97.,102.,hr),mix(93.,96.,hr));float kq=length(vec3(x,y,z)/ax),dd=kq*(kq-1.)/length(vec3(x,y,z)/ax/ax);float dk=max(up(1.045-in_),x>-55.&&hel<4.5?up(-2.6-dd):up((vCol.y-.5)*8.));c=mix(c,vec3(.010),dk);ro=mix(ro,.85,dk);gEm*=1.-dk;gIr*=1.-dk;}
  else if(k<4.5){if(vCol.y>.5){c=mix(D,K,step(.5,o));if(o<.5)c=vec3(.012);me=0.;ro=.22;}else{gLens=1.;c=vec3(.02);me=1.;ro=.035;}}
  else if(k<5.5){float w=abs(atan(p.z,p.x)),a=w*66.,hem=p.y-392.;c=skin*vec3(.77,.68,.645);gSkin=1.;vec3 q=vec3(p.x,p.y*.32,p.z);c*=1.+.16*(vn(p*.02)-.5);c=mix(c,skin*vec3(.90,.80,.76),smoothstep(26.,10.,length((p-vec3(60.,470.,0.))*vec3(.4,1.,.9)))*.35);ro=.42;
   float r2=.7;vec3 g=suit(vec2(560.-p.y*1.1,a),o,r2),L=D;float pat=o>.5&&o<1.5?1.:0.,sh=1.-up(hem);vec3 e0=gEm;L=mix(D,g,pat);gEm=e0*pat*sh;L=mix(L,L*.72+.012,smoothstep(1.42,1.46,w)*(1.-smoothstep(2.0,2.04,w)));gIr*=(o>.5&&o<1.5?1.:0.)*sh*step(230.,p.y);c=mix(c,L,sh);gSkin*=(1.-sh)*(1.-up(p.y-718.));ro=mix(ro,mix(.60,r2,pat),sh);float gb=up(p.y-346.)*sh,gf=clamp(1.5-fwidth(p.y)*.8,0.,1.);c=mix(c,D*.75+.006,gb);c=mix(c,mix(B,K,step(.5,o)),ln(1.8,p.y-341.)*sh);c=mix(c,c*1.7+.012,gb*gf*up(.26-length(fract(vec2(p.y,a)/5.5)-.5)));
@@ -167,8 +168,11 @@ const flip=g=>{const h=g.clone();for(const k of['position','normal']){const a=h.
 export function people(scene,geom,shapes,ids,tab,near){const N=ids.length,mats=[false,true].map(bends=>cloth(tab,{near,bends})),dm=[false,true].map(b=>shadow(tab,b)),mesh={};
  const add=(k,g,as=k,per=1)=>{const n=N*per,b=k==='leg'||k==='arm';g.deleteAttribute('aMr');g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(n).map((_,i)=>ids[Math.floor(i/per)]),1));if(b)g.setAttribute('iK',new THREE.InstancedBufferAttribute(new Float32Array(n),1));const m=new THREE.InstancedMesh(g,mats[+b],n);m.customDepthMaterial=dm[+b];m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.userData={per,as,bends:b,own:m.material};scene.add(m);mesh[k]=m};
  add('torso',geom(shapes.torso));add('head',geom(shapes.head));add('face',geom(shapes.face),'head');add('leg',geom(shapes.leg),'leg',2);add('shoe',geom(shapes.shoe),'shoe',2);add('arm',geom(shapes.arm),'arm',2);add('handR',half(geom(shapes.hands),1));add('handL',half(geom(shapes.hands),-1));const f=geom(shapes.fist);add('fistL',flip(f));add('fistR',f);return mesh}
-// the head holds every helmet, pair of glasses and hair style; only those that somebody in the group wears are worth drawing
-export function trim(mesh,fits){const g=mesh.head.geometry,m=g.attributes.aCol.array,all=g.userData.all??=g.index.array,want=new Set(fits.flatMap(k=>[16+[0,1,1,2,3][k.helmet],33+k.eyes,49+k.hair])),key=[...want].sort().join();if(g.userData.key===key)return;g.userData.key=key;const o=[];for(let i=0;i<all.length;i+=3){const v=m[all[i]*3];if(v<16||want.has(v))o.push(all[i],all[i+1],all[i+2])}g.setIndex(new THREE.BufferAttribute(new all.constructor(o),1))}
+// the three helmets that come later: drawn by the same shader, on the same head
+export function capped(mesh,geom,shape){const h=mesh.head,g=geom(shape),n=h.count,m=new THREE.InstancedMesh(g,h.userData.own,h.instanceMatrix.count);g.deleteAttribute('aMr');g.setAttribute('iS',h.geometry.attributes.iS.clone());m.count=n;m.customDepthMaterial=h.customDepthMaterial;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.userData={...h.userData};m.visible=h.visible;h.parent.add(m);mesh.cap=m}
+// the head holds every other helmet, pair of glasses and hair style; only those that somebody in the group wears are worth drawing
+export function trim(mesh,fits){if(mesh.cap)only(mesh.cap.geometry,fits);only(mesh.head.geometry,fits)}
+function only(g,fits){const m=g.attributes.aCol.array,all=g.userData.all??=g.index.array,want=new Set(fits.flatMap(k=>[16+[0,1,1,2,3,4,5,6][k.worn],33+k.eyes,49+k.hair])),key=[...want].sort().join();if(g.userData.key===key)return;g.userData.key=key;const o=[];for(let i=0;i<all.length;i+=3){const v=m[all[i]*3];if(v<16||want.has(v))o.push(all[i],all[i+1],all[i+2])}g.setIndex(new THREE.BufferAttribute(new all.constructor(o),1))}
 
 // ---- movement. All lengths in mm in the rider's own space: x forward, y up, z to the right
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4(),A=M(),R0=M(),B0=M(),S0=M(),T0=M(),H0=M(),X=V(),Y=V(),Z=V(),ZZ=V(0,0,1),ONE=V(1,1,1),NONE=M().makeScale(0,0,0),P0=V(),P1=V(),P2=V(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion();

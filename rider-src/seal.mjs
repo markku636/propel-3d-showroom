@@ -4,7 +4,7 @@ import fs from 'node:fs';import {MeshoptEncoder as E} from 'meshoptimizer';impor
 const {U,I,S,ell,cap,rot,mix,ss,G,rings,limbf,join}=shapes,{min,max,abs,hypot,cos,sin,PI,atan2,exp}=Math;
 await E.ready;
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),root=c=>c.map(v=>Math.sqrt(Math.max(0,v<=.04045?v/12.92:((v+.055)/1.055)**2.4))*255);   // the shader squares it again
-const WHITE=hex('#f6f7f9'),SHADE=hex('#bccbd8'),SPOT=hex('#a9b1ba'),INK=hex('#16233c'),HAT=hex('#132747'),IN=hex('#0c1830'),BAND=hex('#2fb56c'),SIGN=hex('#f2f5f7');
+const WHITE=hex('#eceff2'),SHADE=hex('#bccbd8'),SPOT=hex('#a9b1ba'),INK=hex('#16233c'),HAT=hex('#132747'),IN=hex('#0c1830'),BAND=hex('#2fb56c'),SIGN=hex('#f2f5f7');
 const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),paint=c=>()=>root(c);
 
 // ---- body: one plump shape from the saddle to the neck, with a small tail behind the saddle
@@ -38,7 +38,7 @@ const nose=(x,y,z)=>ell(x-HX-186,y-HY+2,z,19,16*(1-.15*Math.sign(y-HY+2)),25);
 const sign=(s)=>{const at=(x,y,z)=>{const[u,v,w]=inHat(x,y,z);return[-s*atan2(w*s,u*s)*R1*s,v-116,u*s]};const L=[[[-38,30],[-67,0],[-38,-30]],[[38,30],[67,0],[38,-30]],[[14,40],[-14,-40]]].map(l=>line(crown,at,l,6.4,2.4));return(x,y,z)=>min(L[0](x,y,z),L[1](x,y,z),L[2](x,y,z))};
 const hairs=[];for(const s of[1,-1])for(const[a,b]of[[8,30],[-10,6],[-26,-20]]){const P=[HX+146,HY-28+a*.6,s*66],m=[HX+134,HY-25+a+b*.35,s*146],e=[HX+104,HY-28+a+b,s*226];hairs.push([P,m,e])}
 const whiskers=(x,y,z)=>{let d=1e9;for(const[a,m,e]of hairs)d=min(d,cap(x,y,z,a,m,2.9,2.4),cap(x,y,z,m,e,2.4,1.1));return d};
-const spots=(f,l,h)=>(x,y,z)=>{let m=1e9;for(const[a,b,c,r]of l)m=min(m,hypot(x-a,y-b,z-c)-r);return m>20?m:I(m,abs(f(x,y,z))-h,h*1.1)};
+const spots=(f,l,h)=>(x,y,z)=>{let m=1e9;for(const[a,b,c,r]of l)m=min(m,hypot(x-a,y-b,z-c)-r);return m>20?m:I(m,abs(f(x,y,z)+3)-3-h,h)};
 // a place on the surface, seen from inside the body in a given direction
 const on=(f,o,dir)=>{const n=hypot(...dir),d=dir.map(v=>v/n);let t=20;while(f(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t)<0&&t<600)t+=1;return o.map((v,i)=>v+d[i]*t)};
 const BACK=[[-.8,1,.55,30],[-1,.62,.66,23],[-.45,1,.95,21],[-1,.95,.10,24],[-.85,.45,-.75,26],[-.7,1.05,-.45,23],[-1,.5,.05,18],[-.3,1,-.7,28],[-.2,1.1,.35,19]].map(([a,b,c,r])=>[...on(body,[-120,930,0],[a,b,c]),r]);
@@ -58,13 +58,13 @@ function pack({v,ix},mr){const T=new Uint32Array(ix),[map,n]=E.reorderMesh(T,tru
 export function parts(grade){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7),out={},err=n(.006,.06);
  const as=(m,mr=[0,.62],code=0)=>{for(const q of m.v){q.mr=mr;q.code=code}return m},make=(f,box,step,tris,mark,o={},mr,code)=>as(build(f,skin(f,box,h*step),{tris,err,e:2,code:0,mark,ao:50,...o}),mr,code);
  const SK=(x,y,z)=>min(skull(x,y,z),hat(x,y,z)),FUR=[0,.66],GLOSS=[0,.35],FELT=[0,.55];
- out.body=join([make(lump,[-520,650,-290,440,1290,290],6,n(2600,560),(x,y,z)=>root(cloud(x,y,z)),{e:4},FUR),make(spots(body,BACK,n(2.4,5)),[-420,690,-280,320,1270,280],n(2.4,4.2),n(620,170),paint(SPOT),{e:.8,ao:3,err:n(.003,.03)},FUR)]);
+ out.body=join([make(lump,[-520,650,-290,440,1290,290],6,n(2600,560),(x,y,z)=>root(cloud(x,y,z)),{e:4},FUR),make(spots(body,BACK,n(.7,1.6)),[-420,690,-280,320,1270,280],n(2.4,4.2),n(620,170),paint(SPOT),{e:.8,ao:3,err:n(.003,.03)},FUR)]);
  out.head=join([make(skull,[110,980,-240,640,1420,240],5,n(1700,380),(x,y,z)=>root(blend(WHITE,SHADE,.45*ss(1180,1090,y))),{e:3,sky:SK},FUR),
   make(hat,[160,1320,-215,600,1600,215],3.6,n(1500,320),hatColour,{e:1.2,ao:40,err:n(.004,.03)},FELT,1),make(band,[215,1340,-150,540,1440,150],2.6,n(640,120),paint(BAND),{e:.8,ao:12,sky:hat},FELT,2),
-  make(sign(1),[370,1410,-100,560,1570,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.003,.03)},FELT),make(sign(-1),[190,1380,-100,380,1560,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.003,.03)},FELT),
+  make(sign(1),[370,1410,-100,560,1570,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.003,.03)},FELT,3),make(sign(-1),[190,1380,-100,380,1560,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.003,.03)},FELT,3),
   make(eyes,[470,1235,-140,620,1330,140],n(1.6,2.6),n(420,90),paint(INK),{e:.6,ao:4,err:n(.003,.03)},GLOSS),make(mouth,[500,1150,-70,625,1225,70],n(1.4,2.2),n(300,60),paint(INK),{e:.6,ao:4,err:n(.003,.03)},GLOSS),
   make(nose,[555,1200,-34,615,1265,34],n(1.8,3),n(300,60),paint(INK),{e:.8,ao:6},[0,.22]),make(whiskers,[490,1150,-235,560,1300,235],n(1.7,2.4),n(420,110),paint(INK),{e:.5,ao:4,err:n(.004,.03)},GLOSS),
-  make(spots(skull,NAPE,n(2.4,5)),[190,1100,-220,500,1360,220],n(2.4,4.2),n(300,80),paint(SPOT),{e:.8,ao:3,err:n(.003,.03)},FUR)]);
+  make(spots(skull,NAPE,n(.7,1.6)),[190,1100,-220,500,1360,220],n(2.4,4.2),n(300,80),paint(SPOT),{e:.8,ao:3,err:n(.003,.03)},FUR)]);
  const lf=limbf(leg),af=limbf(arm);out.leg=as(build(lf,rings(leg,-85,890,n(40,20),n(30,14)),{tris:n(1200,340),err,e:3,code:0,ao:40,mark:(x,y)=>root(blend(WHITE,SHADE,.10+.28*ss(150,880,y)))}),FUR);
  out.arm=as(build(af,rings(arm,-62,508,n(30,16),n(28,12)),{tris:n(900,260),err,e:3,code:0,ao:30,mark:(x,y)=>root(blend(WHITE,SHADE,.04+.20*ss(150,500,y)))}),FUR);
  out.foot=make(foot,[-65,-118,-100,245,80,100],3.2,n(800,220),(x)=>root(blend(WHITE,SHADE,.36+.45*ss(60,210,x))),{e:1.5,ao:18},FUR);

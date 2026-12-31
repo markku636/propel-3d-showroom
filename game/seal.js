@@ -2,18 +2,20 @@
 import * as THREE from 'three';
 export const LEG=[430,430],ARM=[238,232];
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),M=()=>new THREE.Matrix4(),A=M(),T0=M(),L0=M(),R1=M(),X=V(),Y=V(),Z=V(),P0=V(),P1=V(),P2=V(),Q0=new THREE.Quaternion(),ONE=V(1,1,1),NONE=M().makeScale(0,0,0),BIG=M().makeScale(1.09,1.09,1.09),ZZ=V(0,0,1),near=(a,b,t)=>a+(b-a)*t;
-export const HAT=['#132747','#2fb56c'];   // the hat and its band, as in the mascot
+// where a helmet made for a person sits on the seal's wide head
+export const FIT=M().makeTranslation(396,1346,0).multiply(M().makeScale(1.13,1.22,2.02)).multiply(M().makeTranslation(-444,-1311,0));
 export const PARTS=['body','head','leg','arm','foot','paw'];
 // the bend of a knee or an elbow, for the picture and for its shadow. iK: how far, how far down the limb, and how much of its length the limb has
-const BEND=['#ifdef SEAL\nfloat by=position.y*iK.z,bj=iK.y*iK.z,bw=iK.x*smoothstep(bj-95.*iK.z,bj+95.*iK.z,by),bc=cos(bw),bs=sin(bw);\n#endif\n','objectNormal.xy=vec2(objectNormal.x*bc-objectNormal.y*bs,objectNormal.x*bs+objectNormal.y*bc);','{vec2 q=vec2(position.x,by-bj);transformed.xy=vec2(q.x*bc-q.y*bs,q.x*bs+q.y*bc+bj);}'];
-export function bends(s,picture=true){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 iK;').replace('#include <begin_vertex>',(picture?'':BEND[0].replace(/#.*\n/g,''))+'#include <begin_vertex>\n'+BEND[2]);if(picture)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',BEND[0].replace(/#.*\n/g,'')+'#include <beginnormal_vertex>\n'+BEND[1])}
+const BEND=['#ifdef SEAL\nfloat by=position.y*iK.z,bj=iK.y*iK.z,bw=iK.x*smoothstep(bj-95.*iK.z,bj+95.*iK.z,by),bc=cos(bw),bs=sin(bw);\n#endif\n','objectNormal.xy=vec2(objectNormal.x*bc-objectNormal.y*bs,objectNormal.x*bs+objectNormal.y*bc);','{vec2 q=vec2(position.x,by-bj);transformed.xy=vec2(q.x*bc-q.y*bs,q.x*bs+q.y*bc+bj);}if(iB.x<-.5&&aTint.x>.01)transformed=vec3(330.,1236.,0.);'];
+export function bends(s,picture=true){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 iK;'+(picture?'':'attribute vec3 iB;attribute vec2 aTint;')).replace('#include <begin_vertex>',(picture?'':BEND[0].replace(/#.*\n/g,''))+'#include <begin_vertex>\n'+BEND[2]);if(picture)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',BEND[0].replace(/#.*\n/g,'')+'#include <beginnormal_vertex>\n'+BEND[1])}
 const depth=()=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.customProgramCacheKey=()=>'seald';m.onBeforeCompile=s=>bends(s,false);return m};
 // meshes for some riders. geom unpacks a shape, mat is the material, shades: what tells the shader which rider it is drawing
 export function seals(scene,geom,shapes,n,mat,shades=[]){const mesh={},dm=depth();for(const k of PARTS){const g=geom(shapes[k]),per=k==='body'||k==='head'?1:2,c=n*per,a=new Float32Array(c*4),b=new Float32Array(c*3),j=new Float32Array(c*3).fill(1);for(let i=0;i<c;i++){a[i*4+3]=shades[Math.floor(i/per)]??0;j[i*3]=0;j[i*3+1]=k==='leg'?LEG[0]:k==='arm'?ARM[0]:-1e4}
   g.setAttribute('iA',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('iB',new THREE.InstancedBufferAttribute(b,3));g.setAttribute('iK',new THREE.InstancedBufferAttribute(j,3));const m=new THREE.InstancedMesh(g,mat,c);m.customDepthMaterial=dm;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.visible=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.userData={per,seal:true,own:mat};scene.add(m);mesh[k]=m}
  return mesh}
 const C=new THREE.Color();
-export function hat(mesh,i,[a,b]){const{iA,iB}=mesh.head.geometry.attributes;C.set(a||HAT[0]);iA.setXYZ(i,C.r,C.g,C.b);C.set(b||HAT[1]);iB.setXYZ(i,C.r,C.g,C.b);iA.needsUpdate=iB.needsUpdate=true}
+// colours of the top hat, or null for none: then it shrinks to a point inside the head
+export function hat(mesh,i,h){const{iA,iB}=mesh.head.geometry.attributes;if(h){C.set(h[0]);iA.setXYZ(i,C.r,C.g,C.b);C.set(h[1]);iB.setXYZ(i,C.r,C.g,C.b)}else iB.setXYZ(i,-1,0,0);iA.needsUpdate=iB.needsUpdate=true}
 // puts the seals among some riders in place; everyone else's place stays empty
 export function settle(mesh,poses,is){let any=false;poses.forEach((p,j)=>{const on=!!p?.seal&&is(j);any||=on;for(const k in mesh){const m=mesh[k];if(m.userData.per===1)m.setMatrixAt(j,on?p.seal[k]:NONE);else{m.setMatrixAt(j*2,on?p.seal[k+'R']:NONE);m.setMatrixAt(j*2+1,on?p.seal[k+'L']:NONE);if(on&&(k==='leg'||k==='arm')){const q=m.geometry.attributes.iK;['R','L'].forEach((n,i)=>{const[b,z]=p.sealBend[k+n];q.array[j*6+i*3]=b;q.array[j*6+i*3+2]=z});q.needsUpdate=true}}}});for(const k in mesh){mesh[k].visible=any&&!mesh[k].hide;mesh[k].instanceMatrix.needsUpdate=true}return any}
 // a limb from a to b. It stretches a little when it has to, and k makes it shorter for standing up

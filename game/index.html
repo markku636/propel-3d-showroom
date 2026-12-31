@@ -37,7 +37,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 .dots{display:flex;flex-wrap:wrap;margin-left:-9px}.dots button{width:44px;height:44px;display:grid;place-items:center;font-size:0;border-radius:50%}.dots i{grid-area:1/1;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.dots button::before{content:"";grid-area:1/1;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);opacity:0;transform:scale(.8);transition:.25s}.dots button[aria-pressed=true]::before{opacity:1;transform:none}.dots button:disabled{opacity:.18;cursor:default}
 #g-paint{font-size:15px}#g-paint small{font-size:13px;color:var(--dim);margin-left:10px;white-space:nowrap}.now{display:flex;align-items:center;justify-content:space-between;gap:4px 18px}#b-shop{flex:none;color:var(--mark)}#b-shop:hover{color:var(--ink)}.fin{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center}.fin>.lab{align-self:start;line-height:44px}
 /* the rider's clothes */
-#b-suit{color:var(--mark);text-align:left}#b-suit:hover{color:var(--ink)}#w-list>div{display:grid;gap:4px}#w-list>div[hidden]{display:none}#w-who{flex:none}#w-who button{padding:11px 14px;text-align:center}#w-who b{font-size:16px}#w-tabs[hidden]{display:none}#w-tabs{gap:26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--ground);flex:none}#w-tabs button{min-height:46px;font-size:16px}#w-tabs button::after{bottom:-1px}#w-list .row{gap:0}#w-list .row>.lab{width:64px}#w-list .pick{flex-wrap:wrap;gap:0 20px}#w-list button:disabled{opacity:.35;cursor:default}
+#b-suit{color:var(--mark);text-align:left}#b-suit:hover{color:var(--ink)}#w-list>div{display:grid;gap:4px}#w-list>div[hidden]{display:none}.caps i,#w-who i{display:block;aspect-ratio:4/3;background:url(./brand/heads.webp) 0 0/1100% 100%;width:100%}#w-t{outline:0}#w-who{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}#w-who button{display:grid;border:1px solid var(--line);text-align:center;padding-bottom:9px;color:var(--dim)}#w-who i{max-width:150px;margin:auto}#w-who b{font-size:16px;font-weight:500}#w-who [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}.caps button{display:grid;border:1px solid transparent;font-size:13px;line-height:1.3;color:var(--dim);text-align:center;padding-bottom:7px;min-width:0}.caps button[hidden]{display:none}.caps [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}.who{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}@media(max-width:900px){.caps{grid-template-columns:repeat(3,1fr)}}#w-tabs[hidden]{display:none}#w-tabs{gap:26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--ground);flex:none}#w-tabs button{min-height:46px;font-size:16px}#w-tabs button::after{bottom:-1px}#w-list .row{gap:0}#w-list .row>.lab{width:64px}#w-list .pick{flex-wrap:wrap;gap:0 20px}#w-list button:disabled{opacity:.35;cursor:default}
 .outfits{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:6px}.outfits button{display:flex;align-items:center;gap:12px;min-height:58px;text-align:left;color:var(--dim);border-bottom:1px solid var(--line)}.outfits button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.outfits i{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.outfits small{display:block;font-size:13px;line-height:1.3;color:var(--dim)}
 /* own colours */
 #shop,#suits{position:absolute;right:0;top:0;bottom:0;width:min(440px,44vw);padding:calc(26px + var(--st)) calc(var(--gut) + var(--sr)) 0 var(--gut);background:var(--ground);overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;animation:in .5s cubic-bezier(.2,.7,.2,1)}.shopping #g-views{right:calc(min(440px,44vw) + 24px)}
@@ -167,28 +167,28 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311439">
+<link rel="modulepreload" href="./main.js?v=12312100">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=12311439">
+<link rel="modulepreload" href="./wait.js?v=12312100">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12311421">
-<link rel="modulepreload" href="./riders.js?v=12311439">
+<link rel="modulepreload" href="./riders.js?v=12312100">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
 <link rel="modulepreload" href="./finish.js?v=12292400">
-<link rel="modulepreload" href="./human.js?v=12311439">
-<link rel="modulepreload" href="./seal.js?v=12311439">
-<link rel="modulepreload" href="./kits.js?v=12311439">
+<link rel="modulepreload" href="./human.js?v=12312100">
+<link rel="modulepreload" href="./seal.js?v=12312100">
+<link rel="modulepreload" href="./kits.js?v=12312100">
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
-<link rel="modulepreload" href="./wardrobe.js?v=12311439">
-<link rel="modulepreload" href="./world.js?v=12311439">
+<link rel="modulepreload" href="./wardrobe.js?v=12312100">
+<link rel="modulepreload" href="./world.js?v=12312100">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=12311439">
+<link rel="modulepreload" href="./garage.js?v=12312100">
 <link rel="modulepreload" href="./audio.js?v=12311421">
 <link rel="modulepreload" href="./fx.js?v=12311101">
 <link rel="modulepreload" href="./dare.js?v=12311158">
@@ -200,9 +200,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./progress.js?v=12311413">
 <link rel="modulepreload" href="./coach.js?v=12311225">
 <link rel="modulepreload" href="./plan.js?v=12311101">
-<link rel="modulepreload" href="./net.js?v=12311421">
+<link rel="modulepreload" href="./net.js?v=12312100">
 <link rel="modulepreload" href="./qr.js?v=12311112">
-<link rel="modulepreload" href="./lobby.js?v=12311421">
+<link rel="modulepreload" href="./lobby.js?v=12312100">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
 <link rel="modulepreload" href="./card.js?v=12311413">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
@@ -214,7 +214,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <header><img src="./brand/seal.webp" alt="" width="352" height="364"><div><h1>海豹騎行</h1><p class="lab" id="g-hint">拖曳轉動，滾輪或兩指放大</p></div><button type="button" class="text" id="b-about">關於我</button></header>
   <div id="g-views" role="group" aria-label="看車的角度"><button type="button" class="text" data-view="front">正面</button><button type="button" class="text" data-view="side">側面</button><button type="button" class="text" data-view="rear">後面</button><button type="button" class="text" data-view="top">上面</button></div>
   <div id="g-panel">
-    <div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p><button type="button" class="text" id="b-suit">騎士造型：<span id="w-now"></span></button></div>
+    <div><div class="who"><span class="lab">角色</span><div class="pick" id="o-who" role="group" aria-label="角色"></div><button type="button" class="text" id="b-suit"><span id="w-now"></span></button></div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p></div>
     <div id="g-fin"><p class="lab">車架塗裝</p><div class="now"><p id="g-paint"></p><button type="button" class="text" id="b-shop">自己配色</button></div><div class="fin"><span class="lab">官網車色</span><div class="dots" id="o-prod" role="group" aria-label="捷安特官網的車色"></div></div></div>
     <div id="g-stats"><dl id="bars"></dl><p>性能是遊戲設定，不是官方數據。</p></div>
     <div id="g-go"><button type="button" id="b-pals"><span id="b-palt">和朋友一起騎</span><small id="b-paln">開房間，傳連結邀請</small></button><button type="button" class="main" id="next">選賽道</button></div>
@@ -229,12 +229,12 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
     <p class="proto">色卡和版型跟展示間一樣。這裡配出來的樣子不是官方車色。</p>
     <div class="two-btn"><button type="button" class="text" id="s-no">取消</button><button type="button" class="main" id="s-ok">完成</button></div>
   </div>
-  <div id="suits" role="region" aria-label="騎士造型" hidden>
-    <h2>騎士造型</h2>
-    <div id="w-who" class="kinds" role="group" aria-label="誰來騎"><button type="button" data-v="0"><b>車手</b></button><button type="button" data-v="1"><b>海豹</b></button></div>
+  <div id="suits" role="region" aria-label="角色和造型" hidden>
+    <h2 id="w-t" tabindex="-1">角色和造型</h2>
+    <div id="w-who" role="group" aria-label="角色"></div>
     <div id="w-tabs" class="pick" role="group" aria-label="要改哪個部分"></div>
     <div id="w-list"></div>
-    <p class="proto">造型都是這個遊戲自己設計的，不是任何車隊或品牌的車衣。</p>
+    <p class="proto">車衣和安全帽都是這個遊戲自己設計的，不是任何車隊或品牌的產品，也不影響速度。</p>
     <div class="two-btn"><button type="button" class="text" id="w-no">取消</button><button type="button" class="text" id="w-mix">隨機</button><button type="button" class="main" id="w-ok">完成</button></div>
   </div>
 </section>
@@ -354,6 +354,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=12311439"></script>
+<script type="module" src="./main.js?v=12312100"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // What a rider looks like, as one short text: r2 and one letter or digit per choice, in the order of FIELDS, for example r2200012003110000.
 // A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
-// r3 and the same fields is the seal in the top hat; it keeps the choices of the rider it stands in for, and of these only the two helmet colours show, on the hat. A page that does not know it yet draws one of its guests.
+// r3 is for everything that came on 2026-12-31: the seal, three helmets, four colours, matt and pearl. It has two more fields, and pages from before cannot read it, so the others in a room get the closest older rider beside it (older).
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
 import {colours} from './finish.js?v=12292400';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
@@ -17,23 +17,27 @@ export const OUTFITS=[
 const MORE=[{c:['#e6e3da','#e6e3da','#26344f','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417'},{c:['#1c2a47','#eceae4','#b04a4a','#101114'],sleeve:0,socks:'#f0efea',shoes:'#f0efea',gloves:'#131417'}];
 export const PATTERNS=['斜紋','蜂巢','流線','裂紋','碎冰','漸層','迷彩','閃電','素色','橫條'],SLEEVES=['短袖','長袖'];
 // what a coloured part can be: 0 the pattern's own colour (on a helmet: as the jersey, or one colour), 1 the bike's, then these
-export const PAINT=[['黑','#131417'],['白','#f0efea'],['灰','#8b9096'],['酒紅','#6d1730'],['紅','#d3202c'],['橘','#f0641e'],['黃','#f6c915'],['螢光黃','#c9f03a'],['綠','#1d8a4e'],['湖綠','#2ab8a6'],['天藍','#5fb4e6'],['藍','#1f5fc4'],['深藍','#16264a'],['紫','#6a35c2'],['粉紅','#f0567a'],['沙','#c9b08a']];
-export const HELMETS=['多孔','空力','空力加面罩','計時長尾','越野帽簷'],VISOR=[2,3],EYES=['大片式','半框','不戴'],HAIRS=['短髮','馬尾','辮子','捲髮','剃光'],BEARDS=['不留','短鬍渣','落腮鬍'],BUILDS=['標準','精瘦','壯碩','窄肩'];
+export const PAINT=[['黑','#131417'],['白','#f0efea'],['灰','#8b9096'],['酒紅','#6d1730'],['紅','#d3202c'],['橘','#f0641e'],['黃','#f6c915'],['螢光黃','#c9f03a'],['綠','#1d8a4e'],['湖綠','#2ab8a6'],['天藍','#5fb4e6'],['藍','#1f5fc4'],['深藍','#16264a'],['紫','#6a35c2'],['粉紅','#f0567a'],['沙','#c9b08a'],['冰河藍','#a8c4d2'],['沙漠玫瑰','#c58a80'],['鼠尾草','#93a287'],['香檳','#d8c7a6']];
+export const HELMETS=['多孔','空力','空力加面罩','計時長尾','越野帽簷','小圓殼','平滑破風','雙稜圓殼'],VISOR=[2,3],SURFACE=['亮光','霧面','珍珠'],HAT=['#132747','#2fb56c'],EYES=['大片式','半框','不戴'],HAIRS=['短髮','馬尾','辮子','捲髮','剃光'],BEARDS=['不留','短鬍渣','落腮鬍'],BUILDS=['標準','精瘦','壯碩','窄肩'];
 export const LENS=[['煙黑','#2b2f36','#6b7079'],['藍紫','#5a35d6','#25c3e8'],['火紅','#e0301e','#ffb12a'],['冰藍','#7fd6ff','#e8fbff'],['翠綠','#0fae6a','#c8f04a'],['玫瑰金','#e58a7c','#ffd9a8']];
 export const SKINS=['#e6b899','#d29a75','#b97f58','#95603f','#6d4229','#43281b'],TONES=[0,.17,.36,.58,.80,1];
 export const HAIR=[['黑','#0f0d0c'],['深棕','#2e1c12'],['棕','#6a4123'],['金','#c79a52'],['紅棕','#8c3518'],['銀','#b9bcc2'],['湖藍','#1f93a8'],['粉','#d8628f']];
 // field and how many choices it has
-const P=PAINT.length+2,FACE=[['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
-export const FIELDS=[['pattern',PATTERNS.length],['c0',P],['c1',P],['c2',P],['sleeve',SLEEVES.length],['helmet',HELMETS.length],['h0',P],['h1',P],...FACE],OLD=[['outfit',OUTFITS.length],['helmet',3],...FACE];
+const P=PAINT.length+2,P2=18,H2=5,FACE=[['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
+export const FIELDS=[['pattern',PATTERNS.length],['c0',P],['c1',P],['c2',P],['sleeve',SLEEVES.length],['helmet',HELMETS.length],['h0',P],['h1',P],...FACE],OLD=[['outfit',OUTFITS.length],['helmet',3],...FACE],
+ // surface: gloss, matt, pearl. seal: 0 a person, 1 the seal in its top hat, 2 the seal in a helmet; it keeps the choices of the person it stands in for
+ NEW=[...FIELDS,['surface',SURFACE.length],['seal',3]],OLDER=FIELDS.map(([f,n])=>[f,f==='helmet'?H2:/^[ch]\d$/.test(f)?P2:n]);
 // a set puts its pattern, colours, sleeves and what the head wears on a rider; face, hair and build stay
 export const fitted=(k,outfit)=>{const o=OUTFITS[outfit],[helmet,eyes,lens]=o.head,c=outfit?0:1;return{...k,pattern:outfit,c0:c,c1:c,c2:c,sleeve:o.sleeve,h0:0,h1:0,helmet,eyes,lens}};
 // the set that jersey and helmet colours still are, or -1 once something about them was changed
 export const setOf=k=>{const o=OUTFITS[k.pattern],c=k.pattern?0:1;return o&&k.c0===c&&k.c1===c&&k.c2===c&&k.sleeve===o.sleeve&&!k.h0&&!k.h1?k.pattern:-1};
 const text=(k,l)=>l.map(([f])=>k[f].toString(36)).join('');
-export const write=k=>{if(k.seal)return'r3'+text(k,FIELDS);const outfit=setOf(k);return outfit>=0&&k.helmet<3?'r1'+text({...k,outfit},OLD):'r2'+text(k,FIELDS)};
+export const write=k=>{if(k.seal||k.surface||OLDER.some(([f,n])=>k[f]>=n))return'r3'+text({surface:0,seal:0,...k},NEW);const outfit=setOf(k);return outfit>=0&&k.helmet<3?'r1'+text({...k,outfit},OLD):'r2'+text(k,FIELDS)};
 // text to rider, or null when anything about it is not right
-export function read(code){const l=typeof code!=='string'?null:code.startsWith('r1')?OLD:/^r[23]/.test(code)?FIELDS:null;if(!l||code.length!==2+l.length)return null;const k={};for(let i=0;i<l.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<l[i][1]))return null;k[l[i][0]]=v}
- if(l===FIELDS)return code[1]==='3'?{...k,seal:1}:k;const{outfit,helmet,eyes,lens,...rest}=k;return{...fitted(rest,outfit),helmet,eyes,lens}}
+export function read(code){const l=typeof code!=='string'?null:code.startsWith('r1')?OLD:code.startsWith('r2')?OLDER:code.startsWith('r3')?NEW:null;if(!l||code.length!==2+l.length)return null;const k={};for(let i=0;i<l.length;i++){const v=parseInt(code[i+2],36);if(!(v>=0&&v<l[i][1]))return null;k[l[i][0]]=v}
+ if(l===NEW)return k;k.surface=k.seal=0;if(l===OLDER)return k;const{outfit,helmet,eyes,lens,...rest}=k;return{...fitted(rest,outfit),helmet,eyes,lens}}
+// the closest rider that a page from before 2026-12-31 can draw
+export const older=code=>{const k=read(code);if(!k)return code;const o={...k,surface:0,seal:0,helmet:[0,1,2,3,4,0,1,0][k.helmet]};for(const f of['c0','c1','c2','h0','h1'])if(o[f]>=P2)o[f]=[12,16,4,17][o[f]-P2];return write(o)};
 const kit=(outfit,skin,hair,dye,beard,build)=>write(fitted({skin,hair,dye,beard,build},outfit));
 export const FIRST=kit(0,1,0,1,0,0);
 // the five riders of the game's own bunch, and for people in a room who have not chosen anything
@@ -51,4 +55,5 @@ export function look(code,bike){const k=read(code)||read(FIRST),o=OUTFITS[k.patt
  // in other colours than the pattern's own, shorts and gloves go black, and socks and shoes follow the jersey
  if(k.c0||k.c1||k.c2){const[a,b]=c;c[3]='#101114';gloves='#131417';shoes=light(a)<.12?a:'#ecebe6';socks=light(a)>.5?'#ecebe6':b}
  const h0=k.h0>1?paint(k.h0):k.h0?B[0]:c[0],h1=k.h1>1?paint(k.h1):k.h1?B[1]:h0;
- return{...k,c,socks,shoes,gloves,hat:k.h0||k.h1?1:0,h:[h0,h1],cap:[k.h0?h0:'',k.h1?h1:''],eyes:VISOR.includes(k.helmet)?2:k.eyes>1?3:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}
+ if(k.seal){const a=k.h0?h0:HAT[0],b=k.h1?h1:HAT[1];return{...k,c,socks,shoes,gloves,hat:1,h:[a,b],eyes:3,hair:4,beard:0,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],sh:1,wa:1,hi:1,gi:1}}
+ return{...k,c,socks,shoes,gloves,hat:k.h0||k.h1?1:0,h:[h0,h1],eyes:VISOR.includes(k.helmet)?2:k.eyes>1?3:k.eyes,tone:TONES[k.skin],hairColour:HAIR[k.dye][1],...[{sh:1,wa:1,hi:1,gi:1},{sh:.97,wa:.92,hi:.95,gi:.92},{sh:1.07,wa:1.10,hi:1.05,gi:1.13},{sh:.89,wa:.88,hi:1.0,gi:.90}][k.build]}}
