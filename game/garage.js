@@ -1,6 +1,7 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=12312211';
+import {Bike,standing,surfaces} from './riders.js?v=12312343';
+import {turns} from './wait.js?v=12312343';
 import {read} from './finish.js?v=12292400';
 import {still} from './human.js?v=12312211';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
@@ -53,7 +54,7 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  // which of the two bikes is seen: the finer one, or the light one, which otherwise only serves the reflection
  show(b){if(b!==this.proxy)this.proxy.vis(false);else this.close?.vis(false);this.bike=b;b.place(this.man?this.man.parts:this.P);b.vis(true)}
  // the finer model of the chosen bike and the surface pictures arrive in the background. models = where finer models come from, surf = the surface pictures on their way
- upgrade(models,surf){this.models2=models;this.surf=surf.then(j=>surfaces(j,this.r));return this.finer(gradeOf(this.prod))}
+ upgrade(models,surf){this.models2=models;this.surf=surf.then(j=>surfaces(j,this.r,turns()));return this.finer(gradeOf(this.prod))}
  async finer(grade){await Promise.all([this.models2.get(grade),this.surf]);if(gradeOf(this.prod)!==grade)return;const b=this.close??=new Bike(this.scene,this.models2,this.models,this.logos,true);if(this.bike!==b)b.vis(false);do{await b.paint(this.prod);if(gradeOf(this.prod)!==grade)return}while(b.prod!==this.prod);
   // the first time its shaders are made ready while the light one is still on the screen
   if(this.bike!==b&&!this.fine){await this.ready?.(b);if(gradeOf(this.prod)!==grade)return}

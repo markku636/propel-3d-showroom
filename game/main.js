@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12312211';
-import {Peloton,Models,rivals} from './riders.js?v=12312211';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=12312343';
 import {NIGHT} from './human.js?v=12312211';
 import {older,read as readKit} from './kits.js?v=12312211';
 import {Wardrobe} from './wardrobe.js?v=12312211';
-import {buildWorld} from './world.js?v=12312211';
+import {buildWorld} from './world.js?v=12312343';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12312211';
+import {Garage} from './garage.js?v=12312343';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -32,7 +32,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,pause as rest_,SIZE,bytes} from './wait.js?v=12312211';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=12312343';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -65,7 +65,7 @@ let wanting=0,folk=null,riders=null,fitting=null;
 const wait=new Wait($('wait'),()=>{const w=innerWidth,h=innerHeight;if($('card').open){const r=$('s-frame').getBoundingClientRect();return[r.left+r.width/2,Math.min(h-60,r.top+Math.max(40,r.height/2))]}if(document.querySelector('dialog[open]'))return[w/2,h-70];if(mode==='garage'){const g=garageFree();return[g.x+g.w/2,g.top+g.h-24]}const id={menu:'menu',result:'res',pause:'pause'}[mode];if(!id)return[w/2,h*.45];const r=(id==='menu'?$(id):$(id).firstElementChild).getBoundingClientRect();return r.width>w*.8?[w/2,Math.max(60,r.top/2)]:[r.left<w-r.right?(r.right+w)/2:r.left/2,h*.5]});
 let laying=null;const goPart=p=>{$('go').style.setProperty('--p',p.toFixed(3));if($('go').disabled)$('go').textContent=`正在準備賽道 ${Math.round(Math.min(.99,p)*100)}%`},lightsOf=g=>{const l=[];g.traverse(o=>o.isLight&&l.push(o));return l};
 // everything that stands on the road besides the road itself
-const crowd=()=>[...scene.children.filter(o=>o!==world?.group&&!o.isLight),...(garage?.bike.all||[]),...(peloton?Object.values(peloton.me.mesh):[])],targets=()=>[tier&&!plain?post.rt:null];
+const crowd=()=>[...scene.children.filter(o=>o!==world?.group&&!o.isLight),...(garage?.bike.all||[]),...(peloton?peloton.mine:[])],targets=()=>[tier&&!plain?post.rt:null];
 // a road: fetched, built, and its shaders made ready while the old picture stays on the screen. Without a line it waits here until the player asks for another try
 async function setTrack(k){const my=++wanting,wanted=()=>my===wanting,p_=place(k),name={mountain:'山路',coast:'海邊',city:'夜景'}[p_];$('r-light').hidden=p_==='city'||tour();$('r-sky').hidden=p_!=='city'&&!tour();$('go').disabled=true;goPart(0);laying?.end();const job=laying=wait.begin(`正在下載${name}`,{seen:()=>mode!=='garage'||$('room').open});
  const part=(t,p,net)=>{if(!wanted())return;job.say(t,p,net);goPart(p)};let w,got=0;
@@ -110,7 +110,10 @@ function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(
 // ---- menu
 const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerHTML=items.map(([v,t,s,sw,off])=>`<button type="button" data-v="${v}" ${off?'disabled':''} ${sw&&key==='prod'?`aria-label="${t}" title="${t}"`:''}>${sw?(key==='prod'?`<i style="background:${sw}"></i>`:sw+`<b>${t}</b>`):t}${s?`<small>${s}</small>`:''}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(pick_[key]))};mark();if(pick_===pick)marks.push(mark);
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=key==='laps'?+b.dataset.v:b.dataset.v;if(String(pick_[key])===String(v))return;pick_[key]=v;mark();if(pick_===pick){store.set('pick',pick);best();room.change(pick);room.tellMe({look:lookCode()})}cb?.(v)}};
-seg('o-track',Object.entries(TRACKS).map(([k,t])=>{const T=new Track(k);return[k,t.name,(T.L/1000).toFixed(1)+' 公里',outline(T)]}),'track',k=>setTrack(k).catch(fail));
+// the lengths are written down here so that nothing has to be worked out before the first picture; tests/routes.test.mjs checks them. The line drawings follow when the page has a moment
+const KM={mountain:'1.5',coast:'1.5',city:'1.2',mountainL:'6.3',coastL:'6.0',cityL:'4.8'};
+seg('o-track',Object.entries(TRACKS).map(([k,t])=>[k,t.name,KM[k]+' 公里','<svg viewBox="0 0 58 46" aria-hidden="true"></svg>']),'track',k=>setTrack(k).catch(fail));
+async function drawRoads(){for(const b of [...$('o-track').children].sort((a,b)=>a.hidden-b.hidden)){await rest_(20);b.querySelector('svg').outerHTML=outline(new Track(b.dataset.v))}}
 // short or long: the same three places. Each length remembers its own number of laps
 {const el=$('o-len'),far=()=>!!TRACKS[pick.track].long,mark=lengths=()=>{for(const b of el.children)b.setAttribute('aria-pressed',(b.dataset.v==='L')===far());for(const b of $('o-track').children)b.hidden=!!TRACKS[b.dataset.v].long!==far()};el.innerHTML=[['','短圈'],['L','長途']].map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');mark();marks.push(mark);
  el.onclick=e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='L')===far())return;const was=pick.laps;pick.track=place(pick.track)+b.dataset.v;pick.laps=[1,2,3].includes(pick.other)?pick.other:b.dataset.v?1:2;pick.other=was;store.set('pick',pick);for(const m of marks)m();best();room.change(pick);setTrack(pick.track).catch(fail)}}
@@ -153,7 +156,7 @@ let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:redu
 const rematch=()=>{if(!duel||!room.in||!room.host||room.state!=='on')return 0;const P=room.players.filter(p=>!p.away&&room.may(p));return P.length>1&&room.players.every(p=>!p.busy||p.away||room.over(p.id))?P.length:0};
 function start(){if(duel){if(mode==='result'){if(rematch()){sound.wake();room.begin()}else toMenu()}return}if(room.in){roomOpen();return}if(!world||mode==='load')return;if(planned()&&!trainer.on&&trainer.state!=='lost'){gearOpen();return}if(trainer.state==='lost'){trainer.hurry();say('訓練台斷線了，正在重新連接。踩幾下可以叫醒它',3500);return}sound.wake();newRace();open('race');race.start();say();if(trial()&&!rival)say('先留下一次成績，下次就能和自己的影子比',5200);if(tour())say(`第 ${leg+1} 站，${TRACKS[race.key].name}`,3200);$('view').focus({preventScroll:true})}
 function toMenu(){if(duel){quit();return}if(tour()&&(race.key!=='mountain'||leg)){leg=0;sums.fill(0);if(race.key!=='mountain'){pick.track='mountain';setTrack('mountain').then(stages).catch(fail)}}newRace();open('menu')}
-$('go').onclick=()=>{sound.wake();if(room.in){roomOpen();return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}tilt.ready(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
+$('go').onclick=async()=>{sound.wake();if(room.in){roomOpen();return}if(sealed()){const b=$('go');b.disabled=true;b.textContent='正在請海豹過來';await Promise.race([Promise.resolve(riders).then(()=>flock),rest_(12000)]).catch(()=>{});b.disabled=false;goText();if(mode!=='menu')return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}tilt.ready(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
 const markView=n=>{for(const b of $('g-views').children)b.setAttribute('aria-pressed',b.dataset.view===n)};markView();$('g-views').onclick=e=>{const v=e.target.closest('button')?.dataset.view;if(v){garage.view(v);markView(v)}};
 $('p-on').onclick=()=>{if(pedals()&&!trainer.on&&!duel){if(trainer.state==='lost')trainer.hurry();else gearOpen();return}open('race');$('view').focus()};$('p-re').onclick=$('r-st').onclick=start;$('r-re').onclick=()=>{if(!tour())return start();if(leg===2)return stage(0).catch(fail);for(const r of race.riders)sums[r.name]+=race.guess(r);stage(leg+1).catch(fail)};$('r-menu').onclick=()=>via(toMenu);
 // a workout that is left on the way still shows what was ridden
@@ -477,14 +480,21 @@ window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.ph
 // the chosen bike opens the choosing screen as soon as it is here; the riders and the road follow while the player looks at it, then its finer model, and the light models of the other bikes come last
 const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null,roadIn=()=>{};const logosIn=()=>logos_??=getJSON('./logos.json?v=12290643').catch(e=>{logos_=null;throw e}),roadCame=new Promise(r=>roadIn=r);
 function folkIn(){return getJSON('./people.json?v=12290643').catch(e=>{folk=null;throw e})}
-function ridersIn(){return(async()=>{const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]),p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>sealIn(p);p.onhelmet=()=>capsIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);p.suit(wardrobe.code);
-  const css=$('fonts');await Promise.race([Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))),rest_(1500)]).catch(()=>{});await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);fx=new Extras(scene,named.length?named.slice(1):NAMES.slice(1));fx.sprint(duel&&race?.track);
-  peloton=garage.crew=p;rims();garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
-// the seal, for whoever chose it: fetched the first time somebody in the group is one. Until it can be drawn, its rider looks like everyone else
-let flock=null;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來');for(;;){let n=0;try{const d=await getJSON('./seal.json?v=12312211',k=>j.say('',.7*(n+=k)/SIZE.seal));p.flock(d);if(mode==='garage')await studio(Object.values(p.me.seal),[null],q=>j.say('',.7+.15*q,false));if(world)await warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
-let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{p.helmets(await getJSON('./helmets.json?v=12312211',k=>j.say('',(n+=k)/SIZE.helmets)));j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
+function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(seal)sealFile();const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]);await unfold(r,turns());const p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>{called=true;sealIn(p)};p.onhelmet=()=>capsIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);
+  await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);
+  // the names above the riders are drawn now and once more when their letters have arrived
+  const names=()=>named.length?named.slice(1):NAMES.slice(1),css=$('fonts');fx=new Extras(scene,names());fx.sprint(duel&&race?.track);Promise.resolve(css&&css.media!=='all'&&new Promise(r=>css.addEventListener('load',r))).then(()=>document.fonts?.load('500 46px "Noto Sans TC"',NAMES.join(''))).then(()=>{fx.said='';fx.names(names())}).catch(()=>{});
+  // what the player has chosen in the meantime counts, not what was chosen when this began
+  peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on)})().catch(e=>{riders=null;throw e})}
+// the seal, for whoever chose it: fetched the first time somebody in the group is one, or quietly beforehand while a new player is still choosing. Until it can be drawn, its rider looks like everyone else; a ride does not begin before it is here (sealed)
+let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=12312211',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
+let flock=null,called=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來',{seen:()=>called});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
+   // in the garage it comes out as soon as it can stand there; the road is made ready for it behind the scenes
+   if(mode==='garage')await studio(Object.values(p.me.seal),undefined,q=>j.say('',.7+.15*q,false));else if(world)await road();p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);if(mode==='garage'&&world)await road();j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
+const sealed=()=>!!readKit(wardrobe.code)?.seal&&!peloton?.flying;
+let caps=null;const capsIn=p=>caps??=(async()=>{const j=wait.begin('正在下載安全帽');for(;;){let n=0;try{const d=await getJSON('./helmets.json?v=12312211',k=>j.say('',(n+=k)/SIZE.helmets));await unfold(d,turns());p.helmets(d);j.end();return}catch(e){console.error(e);await j.fail('安全帽沒有下載成功，看一下網路')}}})();
 // makes things ready to be drawn in the choosing screen
-const studio=(list,to=[null],onto)=>warm(renderer,cam,list,{env:garage.scene.environment,fog:null,lights:lightsOf(garage.scene)},to,{onto});
+const studio=(list,to=[garage.rt,null],onto)=>warm(renderer,cam,list,{env:garage.scene.environment,fog:null,lights:lightsOf(garage.scene)},to,{onto});
 // the finer model of the bike: said in the line under the title, because nobody has to wait for it
 async function finer(){const m=new Models('fine'),of=()=>read(pick.prod)?.bike||'sl';let n=0;const hint=$('g-hint'),was=hint.textContent,all=bytes('fine',of())+SIZE.surface,onto=k=>{n+=k;hint.textContent=n<all*.995?`正在下載細緻版的車 ${Math.round(n/all*100)}%`:was};const get=m.get.bind(m);m.get=(g,f)=>get(g,f??onto);
  garage.ready=b=>studio(b.all);garage.onfine=()=>(riders??=ridersIn()).then(()=>world&&warm(renderer,cam,garage.bike.all,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets())).catch(()=>{});
@@ -494,9 +504,8 @@ async function boot(data){if(data?.pick)Object.assign(pick,data.pick);if(tour())
   bar('正在準備車子',.6);await rest_();garage??=new Garage(renderer,$('view'),light,await logosIn(),touch||tier<1);garage.onhand=()=>markView();count(renderer,cam,garage.scene);await garage.paint(pick.prod);await studio([garage.scene],[garage.rt,null],p=>bar('正在準備車子',.65+.35*p));break}
  catch(e){console.error(e);await sorry('沒有載入成功，看一下網路')}
  $('bar').style.transform='none';open('garage');if(Trainer.supported)trainer.check();last=performance.now();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800)}));if(wardrobe.fresh&&!/[?&](room|dare)=/.test(location.search))wardrobe.open(true);
- folk=folkIn();folk.catch(()=>{});riders??=ridersIn();riders.catch(()=>{});invited();daring();
- roadCame.then(()=>finer()).catch(e=>console.warn('finer model',e));
- setTrack(pick.track).then(()=>{if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
+ folk=folkIn();folk.catch(()=>{});riders??=ridersIn();riders.catch(()=>{});if(wardrobe.fresh)riders.then(()=>sealIn(peloton)).catch(()=>{});invited();daring();
+ setTrack(pick.track).then(()=>{drawRoads().catch(()=>{}).then(finer).catch(e=>console.warn('finer model',e));if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
 window.__ride={scene,set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};

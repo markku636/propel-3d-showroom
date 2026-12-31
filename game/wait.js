@@ -5,8 +5,8 @@ export const SIZE={'light-all':84154,'light-propel':56908,'light-sl':196347,'lig
 export const files=(kind,grade)=>[kind+'-all',...(grade==='tcr'?[]:[kind+'-propel']),kind+'-'+grade];
 export const bytes=(kind,grade)=>files(kind,grade).reduce((s,f)=>s+SIZE[f],0);
 export const pause=(ms=0)=>new Promise(r=>setTimeout(r,ms));
-// hands the page back for a moment every so often. Where drawing one picture takes long, it works for longer in one go, so that waiting for the pictures does not take most of the time
-export const turns=()=>{let t=performance.now(),long=12;return async()=>{if(performance.now()-t<long)return false;const a=performance.now();await pause();t=performance.now();long=Math.min(400,Math.max(12,(t-a)*1.5));return true}};
+// hands the page back for a moment every so often. Where drawing one picture takes long, it works for longer in one go, so that waiting for the pictures does not take most of the time, but never so long that a finger on the screen would notice
+export const turns=()=>{let t=performance.now(),long=12;return async()=>{if(performance.now()-t<long)return false;const a=performance.now();await pause();t=performance.now();long=Math.min(150,Math.max(12,(t-a)*1.5));return true}};
 const QUIET=9000;   // after this long without any progress the line says that it is slow
 // The list of things under way and what to say about them. No page here, so the tests can use it. The newest one that has lasted longer than its `late` is shown, as long as its seen() says that it matters where the player is now
 export class Jobs{
@@ -40,6 +40,8 @@ export async function warm(renderer,cam,list,look,to,{onto=()=>{},go=()=>true}={
  for(const o of near)for(const m of[o.material].flat())for(const rt of to)add(o,m,at,rt);
  const mem=to.find(Boolean);if(mem&&renderer.shadowMap.enabled)for(const o of near)if(o.castShadow){const side=o.material.shadowSide??TURN[o.material.side],m=o.customDepthMaterial||PLAIN[side];m.side=side;add(o,m,dark,mem)}
  const was=renderer.getRenderTarget(),turn=turns();let n=0;
+ // pictures go to the graphics card one at a time, not all with the first frame
+ const sent=new Set();for(const o of near)for(const m of[o.material].flat())for(const v of[...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)])if(v?.isTexture&&!v.isRenderTargetTexture&&v.version>0&&v.image&&!sent.has(v)){sent.add(v);renderer.initTexture(v);if(await turn()&&!go())return}
  // the drawing code only looks at the object's kind, its geometry and its material, so a stand-in with the right material is enough
  for(const[o,m,scene,rt]of work){if(!go())return;const s=Object.create(o,{material:{value:m},children:{value:[]},traverse:{value(f){f(this)}},traverseVisible:{value(){}}});const now=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.compile(s,cam,scene);renderer.setRenderTarget(now);n++;if(await turn())onto(.35*n/work.length)}
  await ready(renderer,p=>onto(.35+.65*p),go);renderer.setRenderTarget(was)}
