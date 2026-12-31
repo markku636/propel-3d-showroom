@@ -48,7 +48,7 @@ const lapText=t=>Number.isFinite(t)?fmt(t,2):'–';   // a lap that was not ridd
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),angle=(a,b,t)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*t};
 
 // ---- picture
-let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch{$('lt').textContent='這個瀏覽器沒有開啟 3D 功能（WebGL），所以不能玩。';throw new Error('no webgl')}
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch{$('lt').textContent='這個瀏覽器沒有開啟 3D 功能（WebGL），所以不能玩。';window.__ride={};throw new Error('no webgl')}   // __ride: so that the page does not blame a slow network later
 renderer.toneMapping=THREE.NeutralToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.debug.checkShaderErrors=false;const post=new Post(renderer);let post2=null;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.12,2500),sound=new Sound();
 const pixels=()=>Math.min(devicePixelRatio||1,[1,touch?1.5:1.5,touch?1.75:2][tier]);let quality=pixels(),world=null,peloton=null,race=null,fx=null,mode='load',view=store.get('view',0)%5,garage=null,peek=0;
