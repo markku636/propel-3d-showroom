@@ -18,7 +18,7 @@ export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p
 export const cleanCode=s=>{const t=String(s??'').trim(),m=/[?&]room=([^&#]+)/.exec(t);return(m?m[1]:t).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)};
 // long routes came on 2026-12-30. A page from before does not know them and would build another road, so it is asked to reload before it can ride one
 const long=o=>/L$/.test(o?.track??'');
-export const cleanSet=o=>({track:['mountain','coast','city','mountainL','coastL','cityL'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race',kind:o?.kind==='watt'?'watt':'play'});
+export const cleanSet=o=>({track:['mountain','coast','city','mountainL','coastL','cityL'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race',kind:o?.kind==='watt'?'watt':'play',...(o?.open===true?{open:true}:{})});   // open: the host has put the room on the public list
 export const cleanLook=s=>typeof s==='string'&&/^[\w:.-]{1,32}$/.test(s)?s:'';   // bike and finish, or the rider's outfit (kit), as one short code; the game decides what an unknown one looks like. A page of before 2026-12-30 sends no kit, and leaves it out when it is the hub
 const cleanKey=s=>typeof s==='string'&&/^[0-9a-f]{0,16}$/.test(s)?s:'',cleanOne=p=>({id:int(p?.id,0,1e6),name:cleanName(p?.name),watt:!!p?.watt,look:cleanLook(p?.look),kit:cleanLook(p?.kit),r:int(p?.r,0,99),busy:!!p?.busy,host:!!p?.host,away:!!p?.away,seat:!!p?.seat,ok:!!p?.ok,wins:int(p?.wins,0,99),k:cleanKey(p?.k)});
 const cleanList=a=>(Array.isArray(a)?a:[]).slice(0,MAX).map(cleanOne);
@@ -61,7 +61,7 @@ export class Room{
   p.on('open',()=>{if(done)return;done=true;stop();ok(p)});p.on('error',e=>end(e.type));p.on('disconnected',()=>this.again(p,0))})}
  // riders who are connected stay so without the server, but new ones need it
  again(p,k){if(p!==this.peer||p.destroyed)return;setTimeout(()=>{if(p!==this.peer||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch{}setTimeout(()=>{if(p.disconnected)this.again(p,k+1)},4000)},Math.min(30000,1000*2**k))}
- async open(mine,set){this.leave();const run=this.run;Object.assign(this,{state:'wait',host:true,set:cleanSet(set),mine});this.on.change();const k=await mark(mine.key);
+ async open(mine,set){this.leave();const run=this.run;Object.assign(this,{state:'wait',host:true,set:cleanSet({...set,open:false}),mine});this.on.change();const k=await mark(mine.key);
   for(let i=0;i<3;i++){const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%ABC.length]).join('');let p;try{p=await this.dial(PRE+code)}catch(e){if(run!==this.run)return;if(e.message==='unavailable-id')continue;return this.fail(WHY[e.message]||WHY.network)}
    if(run!==this.run){p.destroy();return}this.code=code;this.id=0;this.players=[{id:0,name:cleanName(mine.name),watt:!!mine.watt,look:cleanLook(mine.look),kit:cleanLook(mine.kit),r:1,busy:false,host:true,away:false,k}];return this.serve(p)}
   if(run===this.run)this.fail(WHY['server-error'])}
@@ -91,7 +91,7 @@ export class Room{
    if(dead){const i=heirs.indexOf(this.id);if(i>=0&&i<=(now()-dead)/TIME.turn&&await this.takeOver(next,run,gone))return;const r=await this.knock(p,next,TIME.redial);if(run!==this.run||r==='in'||r==='no')return;await wait(400);if(run!==this.run)return}}
   this.fail('和大家的連線中斷了，重試幾次都沒有連上。')}
  async takeOver(g,run,gone){let p;try{p=await this.dial(this.name(g))}catch{return run!==this.run}if(run!==this.run){p.destroy();return true}
-  this.peer?.destroy();const was=this.players.find(p=>p.host);this.gen=g;for(const q of this.players){q.host=q.id===this.id;if(q.host)q.r=1;else{q.away=true;this.keep(q.id)}}this.serve(p);if(was&&gone)this.part(was.id,true);
+  this.peer?.destroy();const was=this.players.find(p=>p.host);this.gen=g;this.set=cleanSet({...this.set,open:false});for(const q of this.players){q.host=q.id===this.id;if(q.host)q.r=1;else{q.away=true;this.keep(q.id)}}this.serve(p);if(was&&gone)this.part(was.id,true);
   if(this.race&&!this.began){this.ready=new Set();this.late=setTimeout(()=>this.check(true),Math.min(TIME.load,TIME.redial*2))}this.on.news('房主離開了，現在由你當房主');return true}
  // the hub was asleep (a phone in a pocket) and the others may have moved on without it
  async regain(){const run=this.run;let p;try{p=await this.dial()}catch{return}if(run!==this.run||!this.host){p.destroy();return}if(await this.knock(p,(this.gen+1)%NAMES,TIME.redial)!=='in')p.destroy()}
@@ -164,7 +164,9 @@ export class Room{
  award(){const R=this.race;if(!this.host||!R||R.set.ride!=='race'||this.won===R.n||!this.began)return;const t=new Map(this.log.filter(o=>o.t==='fin').map(o=>[o.id,o.time]));if(t.size<1||R.field.length<2||!R.field.every(q=>t.has(q.id)||this.log.some(o=>o.t==='out'&&o.id===q.id)))return;this.won=R.n;const w=[...t].sort((a,b)=>a[1]-b[1])[0][0],p=this.players.find(o=>o.id===w);if(p)p.wins=(p.wins||0)+1;this.share()}
  pulse(){let t0=now();const beat=()=>{const t=now(),slept=t-t0>TIME.beat+3000;const long=t-t0>TIME.silent;t0=t;if(this.host){for(const c of[...this.links.values()])slept?c.seen=t:t-c.seen>TIME.silent&&this.lost(c);if(long)this.regain()}
    else if(this.hub){const c=this.hub;if(slept)c.seen=t;else if(t-c.seen>TIME.silent){this.hub=null;c.close();this.adrift();return}if(c.open)c.send({t:'ping',at:t})}};clearInterval(this.beat);this.beat=setInterval(beat,TIME.beat);beat()}
- change(set){if(!this.host||!this.in)return;const s=cleanSet({...set,kind:this.set.kind});if(JSON.stringify(s)!==JSON.stringify(this.set)){this.set=s;this.share()}}
+ // on or off the public list; everyone in the room is told, and a new host starts off the list
+ list(on){if(!this.host||!this.in||!!this.set.open===on)return;this.set=cleanSet({...this.set,open:on});this.share();this.on.change()}
+ change(set){if(!this.host||!this.in)return;const s=cleanSet({...set,kind:this.set.kind,open:this.set.open});if(JSON.stringify(s)!==JSON.stringify(this.set)){this.set=s;this.share()}}
  up(m){if(this.host)return;if(this.hub?.open)this.hub.send(m)}
  // on a trainer or not, and which bike
  tellMe(o){if(!this.mine)return;Object.assign(this.mine,o);const p=this.me,{watt,look,kit}=this.mine;if(!p||o.name===undefined&&p.watt===!!watt&&p.look===cleanLook(look)&&p.kit===cleanLook(kit))return;if(o.name!==undefined)this.host?this.call(p,o.name):0;p.watt=!!watt;p.look=cleanLook(look);p.kit=cleanLook(kit);this.host?this.share():this.up({t:'me',watt:!!watt,look,kit,...(o.name===undefined?{}:{name:cleanName(o.name)})})}

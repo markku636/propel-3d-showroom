@@ -1,0 +1,19 @@
+name = "ride-rooms"
+main = "src/worker.js"
+compatibility_date = "2026-08-01"
+workers_dev = true
+
+[vars]
+# pages that may use the list
+ORIGINS = "https://markku636.github.io"
+
+[[durable_objects.bindings]]
+name = "BOOK"
+class_name = "RoomBook"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomBook"]
+
+[observability]
+enabled = false
