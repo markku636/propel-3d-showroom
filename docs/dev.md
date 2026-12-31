@@ -1,0 +1,63 @@
+# 技術說明
+
+這是靜態網頁，沒有打包步驟，也沒有自己的伺服器。3D 用 three.js，其他都是這個專案自己寫的。
+
+## 在自己的電腦上看
+
+    python3 -m http.server 8000
+
+再打開 http://localhost:8000 。整個資料夾是靜態檔案，不用安裝或編譯。直接點兩下 `index.html` 不會動，要用上面的方式開。
+
+連線規則和多人比賽規則有自動測試，只要有 Node.js 22 就能跑，不用安裝別的東西：
+
+    node --test --test-force-exit tests/*.test.mjs
+
+## 多人連線怎麼運作
+
+- 網站沒有自己的伺服器。大家的瀏覽器用 WebRTC 直接連到房主的瀏覽器，再由它把每個人的位置轉給其他人。沒有開房間時，不會載入連線程式，也不會連到任何配對服務。
+- 找到彼此靠兩種免費的公開服務：PeerJS 的配對伺服器（`0.peerjs.com`）看得到房號和網路位址，Google 和 Cloudflare 的 STUN 伺服器看得到網路位址。它們都看不到騎乘資料。
+- 同房的人看得到你的名字、車款和塗裝、騎士造型、位置和車速，訓練台版還有功率和踏頻（可以在房間裡關掉），技術上也看得到你的網路位址。連結只傳給認識的人。
+- 沒有中繼伺服器，所以有些公司、學校或行動網路之間會連不上，這時換個網路或手機熱點再試。配對伺服器是別人免費提供的，它停擺時不能開新房間、加入或換房主，已經連上的人可以繼續騎。
+- 每個人的位置由自己的瀏覽器決定。收到的資料會檢查格式、範圍和速度，但這是給朋友玩的，沒有防作弊。
+
+## 檔案
+
+- `index.html`：頁面版面和文字
+- `viewer.js`：3D 畫面、客製步驟和價格小計
+- `paint.js`：色卡、版型和塗裝紋理
+- `game/finish.js`：遊戲的塗裝代碼和官網車色的代號。每種塗裝都是一段短文字，例如 `pro-3g-BK003-BU003-GY001` 是 Propel Advanced Pro、TYPE 3、亮光、主色、第二個顏色、商標顏色
+- `game/dare.js`：把一次騎乘壓成連結裡的短文字，再還原成影子
+- `game/podium.js`：比完賽的頒獎台
+- `game/card.js`：成績圖的版面、尺寸和分享
+- `game/qr.js`：把邀請連結畫成 QR 碼
+- `game/tilt.js`：傾斜轉向的計算、授權和開關
+- `game/kits.js`：騎士造型的清單和代碼，例如 `r1220310100`（整套）或 `r29e7104730110100`（自己搭配），每個字代表一項選擇
+- `game/wardrobe.js`：選車畫面的「騎士造型」面板
+- `game/human.js`：騎士的車衣圖案、配件和動作
+- `game/rider.json`：騎士和裝備的 3D 模型，由 `rider-src/` 的程式算出來，沒有用掃描或別人的素材。重新產生：`npm i meshoptimizer` 後執行 `node rider-src/pack.mjs`
+- `game/bikes/*.bin`：遊戲用的三台車模型。每台車一個檔，選到才下載。`light-*` 是一進來先看到的輕量版，也是比賽用的，`fine-*` 是選車畫面近看用的細緻版。三台共用的零件在 `*-all.bin`，兩台 Propel 共用的車架在 `*-propel.bin`，`rivals.bin` 是對手的車
+- `game/mesh.js`：解開上面這些檔案，每個點、法線和標記都和壓縮前一模一樣。解壓縮在背景做，不會卡住畫面
+- `bike-src/`：壓縮前的模型 `light.json` 和 `fine.json`。改過模型後執行 `node bike-src/pack.mjs`，會重新產生 `game/bikes/`，並先確認解開後一樣才寫檔。改了 `game/bikes/` 要一起換掉 `riders.js` 和 `index.html` 裡 `.bin?v=` 後面的數字
+- `game/trainer.js`：藍牙裝置的搜尋、分類、重新連接、讀數和阻力控制
+- `game/ride.js`：前方坡度圖、騎乘紀錄、統計和 TCX 檔
+- `game/plan.js`、`game/coach.js`：訓練課表的內容和計時、選課表的畫面和騎乘中的提示
+- `game/progress.js`：每次騎乘的簡短紀錄、每週統計和「進步紀錄」畫面
+- `game/shop.js`：選車畫面的塗裝選單和「自己配色」
+- `game/looks.js`：官網車色的畫法，一款一段，顯示時只執行正在用的那一款
+- `game/patterns.js`：火焰、點陣和等高線三種圖案的外形座標，選到那一款才下載
+- `game/paint.js`：官網車色清單，還有遊戲裡車架上色的程式。TCR 的上管是斜的，所以 TYPE 2 和 TYPE 3 換色的位置另外對過
+- `bike.json`：3D 模型
+- `logos.json`：商標檔。GIANT 字樣和車頭標誌來自捷安特官網，PROPEL 來自捷安特台灣官網 2026 車款單張的向量字樣，形狀都沒有改。輪框的 CADEX 字樣還沒有官方檔，先空著
+- `scenes.js`：山路、海邊和夜景的地面、草木、護欄和光線
+- `scene-*.json`：各場景的遠景和地面材質，由 `scenes-src/` 的程式畫出來，沒有用照片或別人的素材，都是虛構的地點
+- `far-*.json`：大螢幕用的高解析度遠景，同樣由 `scenes-src/` 的程式畫出來
+- `hd.js`、`hd-mesh.json`：高精細版的程式和模型
+- `hd-a.json`、`hd-b.json`、`hd-c.json`（電腦）和 `hd-s-*.json`（手機）：高精細版的貼圖，由 `hd-src/` 的程式算出來，沒有用照片或別人的素材
+- `game/track.js`：六條賽道的路線、坡度和爬坡路段。`game/world.js` 把路和周圍畫出來，長途只畫看得到的範圍，遠處用比較粗的地形
+- `game/net.js`：多人房間、連線和資料檢查。`game/vendor/peerjs.min.js` 是 PeerJS 1.5.5，MIT 授權，見 `game/vendor/LICENSE.txt`
+- `game/lobby.js`：公開房間清單的前端。清單服務沒有設定或沒有回應時，畫面上不會出現清單，其他功能照常
+- `rooms/`：公開房間清單的後端，見 `rooms/README.md`
+- `tests/`：載入的檔案和模型、塗裝代碼、騎士造型、感測器、訓練課表、進步紀錄、長途賽道、多人連線和比賽規則的自動測試
+- `vendor/`：three.js 和 meshoptimizer 的解碼器，MIT 授權，見 `vendor/LICENSE.txt`
+
+要更新網站，把改好的檔案推到 `main`，GitHub Pages 會自動更新。

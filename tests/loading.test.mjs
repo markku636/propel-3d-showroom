@@ -11,4 +11,4 @@ test('the page asks ahead for exactly the modules the game loads, each in one ve
  assert.deepEqual([...ahead].sort(),[...need].sort());const files=[...need].map(u=>u.split('?')[0]);assert.equal(new Set(files).size,files.length,'one file in two versions')});
 test('the files asked for ahead are the ones the game fetches',()=>{const page=text('index.html'),riders=text('riders.js'),stamp=page.match(/\.bin\?v=(\d+)/)[1];for(const m of riders.matchAll(/\.bin\?v=(\d+)/g))assert.equal(m[1],stamp);assert(text('main.js').includes(page.match(/'(\.\/logos\.json\?v=\d+)'/)[1]))});
 
-test('every name in the page belongs to one element only',()=>{const ids=[...readFileSync(new URL('../game/index.html',import.meta.url),'utf8').matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids.filter((x,i)=>ids.indexOf(x)!==i),[])});
+test('every name in the page belongs to one element only',()=>{const ids=[...fs.readFileSync(new URL('../game/index.html',import.meta.url),'utf8').matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids.filter((x,i)=>ids.indexOf(x)!==i),[])});
