@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import {Race,LEVELS,tell,prizes,close} from './physics.js?v=12301900';
-import {Peloton,Models,rivals} from './riders.js?v=12311101';
-import {NIGHT} from './human.js?v=12292600';
-import {Wardrobe} from './wardrobe.js?v=12292600';
-import {buildWorld} from './world.js?v=12311101';
+import {Peloton,Models,rivals} from './riders.js?v=12311126';
+import {NIGHT} from './human.js?v=12311126';
+import {Wardrobe} from './wardrobe.js?v=12311126';
+import {buildWorld} from './world.js?v=12311126';
 import {BIKES} from './paint.js?v=12292400';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=12311101';
+import {Garage} from './garage.js?v=12311126';
 import {Sound} from './audio.js?v=12311101';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12290900';
@@ -348,7 +348,7 @@ let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=f
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
 // the chosen bike opens the choosing screen as soon as it is here; its finer model, the riders and the road follow while the player looks at it, and the light models of the other bikes come last
-async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();const light=new Models('light'),logos=getJSON('./logos.json?v=12290643');let n=0;await light.get(pick.bike,k=>{n+=k;$('bar').style.width=Math.min(90,10+n/3.4e5*80)+'%'});const people=getJSON('./rider.json?v=12292600'),others=rivals();for(const p of[people,others])p.catch(()=>{});
+async function boot(data){try{if(data?.pick)Object.assign(pick,data.pick);if(tour())pick.track='mountain';stages();const light=new Models('light'),logos=getJSON('./logos.json?v=12290643');let n=0;await light.get(pick.bike,k=>{n+=k;$('bar').style.width=Math.min(90,10+n/3.4e5*80)+'%'});const people=getJSON('./rider.json?v=12311126'),others=rivals();for(const p of[people,others])p.catch(()=>{});
  garage=new Garage(renderer,$('view'),light,await logos,touch||tier<1);garage.onhand=()=>markView();await garage.paint(pick.prod);$('bar').style.width='100%';open('garage');if(Trainer.supported)trainer.check();last=performance.now();requestAnimationFrame(frame);$('load').classList.add('gone');setTimeout(()=>$('load').hidden=true,800);
  garage.onfine=()=>riders.then(()=>{if(tier>0&&world)return renderer.compileAsync?.(garage.bike.all.reduce((g,m)=>(g.children.push(m),g),new THREE.Group()),cam,scene)}).catch(()=>{});garage.upgrade(new Models('fine'),getJSON('./surface.json?v=12290643')).catch(e=>console.warn('finer model',e));
  folk=getJSON('./people.json?v=12290643');riders=(async()=>{const l=await logos,p=new Peloton(scene,{light,rivals:await others,rider:await people},6,l);p.suit(wardrobe.code);await p.paint(pick.prod);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);p.suit(wardrobe.code);peloton=garage.crew=p;garage.rider(wardrobe.on);
