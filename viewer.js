@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.js';
+import {pull,SIZE} from './load.js?v=12311350';
 import {PAINTS,GROUPS,TYPES,PRODS,extra,chip,patch} from './paint.js?v=0dbe80c4';
 // An old copy of the page kept by the browser has no frame colour row: ask once for the new page.
 if(!document.getElementById('placeset')){const u=new URL(location.href);if(!u.searchParams.has('new')){u.searchParams.set('new','1');location.replace(u)}}
@@ -15,8 +16,15 @@ $('spec').innerHTML=[['Stack（五通到頭管頂的高度）','546 mm'],['Reach
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false})}
-catch{$('load').textContent='這個瀏覽器無法顯示 3D（WebGL 沒有開啟）'}
+catch{$('lt').textContent='這個瀏覽器無法顯示 3D（WebGL 沒有開啟）';$('load').classList.add('stuck')}
+window.__bikeUp=true;
 if(renderer){
+renderer.debug.checkShaderErrors=false;
+// what is being prepared and how far it is, first over the empty stage and later in the note at the top left
+const coming=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('lb').style.transform=`scaleX(${p})`};
+const sorry=t=>new Promise(r=>{$('lt').textContent=t;$('load').classList.add('stuck');const b=$('lr');b.hidden=false;b.onclick=()=>{b.hidden=true;$('load').classList.remove('stuck');r()}});
+// the graphics driver translates the shaders beside the page before the thing is drawn for the first time, so that nothing stands still
+const warm=async o=>{try{await Promise.race([renderer.compileAsync(o,cam,scene),new Promise(r=>setTimeout(r,20000))])}catch(e){console.warn('shaders',e)}};
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.VSMShadowMap;
@@ -72,7 +80,7 @@ live.n=0;
 let world=null,place_='studio',want='studio';const studioSun=[sun.position.clone(),sun.color.clone(),sun.intensity,sun.shadow.radius],lowest=ctl.maxPolarAngle;
 function light(p,c,i,r,wide=0){Object.assign(sun.shadow.camera,{left:-900-wide,right:900+wide,top:700+wide,bottom:-700-wide,far:wide?5200:3000});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(p);sun.color.copy(c);sun.intensity=i;sun.shadow.radius=r;renderer.shadowMap.needsUpdate=true}
 async function setPlace(k,quiet){if(!Object.hasOwn(SCENES,k))k='studio';want=k;marks();if(k===place_)return;let w=null;
- if(k!=='studio'){if(!quiet)note(`正在載入${SCENES[k][0]}場景`,true);try{const{buildScene}=await import('./scenes.js?v=0dbe80c4');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=0dbe80c4`})}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
+ if(k!=='studio'){let got=0;const say_=(t,p)=>{if(!quiet&&want===k)note(t,true,p)};say_(`正在下載${SCENES[k][0]}場景`,0);try{const{buildScene}=await import('./scenes.js?v=12311350');if(want!==k)return;w=await buildScene(k,{renderer,floor,contacts:[rx,fx],url:`./scene-${k}.json?v=0dbe80c4`,onto:n=>say_(`正在下載${SCENES[k][0]}場景`,.7*(got+=n)/SIZE['scene-'+k]),step:()=>say_('正在佈置場景',.72)});if(want===k){say_('正在準備畫面',.88);await warm(w.group)}}catch(e){console.error(e);if(want===k){want=place_;marks();note(`${SCENES[k][0]}場景沒有載入成功，請再點一次。`)}return}
   if(want!==k){w.dispose();return}}
  world?.dispose();world=w;place_=k;rested();ground.visible=!w;scene.environment=w?w.env:studioEnv;scene.environmentIntensity=w?w.envI:1;
  if(w){scene.add(w.group);light(new THREE.Vector3(...w.sun).normalize().multiplyScalar(2300).add(sun.target.position),new THREE.Color(w.sunC),w.sunI,w.shadow,450)}else light(...studioSun);cam.far=w?450000:12000;cam.updateProjectionMatrix();
@@ -120,7 +128,7 @@ const LOGOS=[['giant','GIANT','下管兩側'],['symbol','車頭標誌','頭管�
 // The chainstays carry the name on the Advanced SL 1 Force only; the Advanced SL 0 RED and Advanced Pro 0 photos show it on the top tube alone.
 const files=fetch('./logos.json?v=0dbe80c4').then(r=>r.json()).then(j=>Object.fromEntries(Object.entries(j).map(([k,s])=>[k,'data:image/svg+xml,'+encodeURIComponent(s)]))).catch(()=>({}));
 const areas={},img={};let say=0,open=false;const KEY=k=>k==='giant'?'bike-logo-file':'bike-logo-file-'+k;
-const note=(t,hold)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say);if(!hold)say=setTimeout(()=>$('msg').hidden=true,4200)};
+const note=(t,hold,part)=>{$('mt').textContent=t+(part===undefined?'':` ${Math.round(Math.min(.99,part)*100)}%`);$('mr').hidden=!hold;$('mb').style.transform=`scaleX(${part||0})`;$('msg').hidden=false;clearTimeout(say);if(!hold)say=setTimeout(()=>$('msg').hidden=true,4200)};
 function paint(k){const list=k==='giant'?[...(areas.giant||[]),...(areas.fork||[]),...(areas.forklow||[])]:k==='cadex'?[...(areas.cadex50||[]),...(areas.cadex40||[])]:areas[k]||[];
  for(const m of list){const[,slot,n]=m.name.split('_'),im=img[k],hide=(slot==='fork'&&cfg.type!==2||slot==='forklow'&&prod()!=='miami')||slot.startsWith('fork')&&!im||slot==='propel'&&+n<2&&!cfg.type&&(cfg.grade==='PRO'||prod()!=='day')||slot.startsWith('cadex')&&(slot!=='cadex'+cfg.rim||cfg.grade==='PRO');m.visible=!hide&&(!!im||open);if(!m.visible)continue;
  const[aw,ah]=m.userData.size,W=aw>150?2048:1024,H=Math.round(W*ah/aw),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
@@ -257,8 +265,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 // ---- model
 // bike.json holds the binary glTF as base64, so the model also loads where .glb files are not served.
 const url='./bike.json?v=0dbe80c4';
-try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('load').textContent=`正在載入模型，已下載 ${(n/1e6).toFixed(1)} MB`}
- const bin=atob(JSON.parse(await new Blob(bits).text()).glb),buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;
+try{let bin;for(;;)try{let n=0;coming('正在下載車子',0);bin=atob((await pull(url,k=>coming('正在下載車子',.7*(n+=k)/SIZE.bike))).glb);break}catch(e){console.error(e);await sorry('車子沒有下載成功，看一下網路')}
+ coming('正在組合車子',.72);await new Promise(r=>setTimeout(r));const buf=Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer;bin=null;
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
  gltf.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
   if(m.name.startsWith('logo_')){o.material=new THREE.MeshStandardMaterial({roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-120});if(/logo_(giant|symbol)/.test(m.name))foilOn(o.material);o.name=m.name;o.visible=false;(areas[m.name.split('_')[1]]??=[]).push(o);return}
@@ -272,19 +280,19 @@ try{const res=await fetch(url);if(!res.ok)throw res.status;const rd=res.body.get
  for(const o of cockpit){const src=o.geometry.attributes.position,b=new Float32Array(src.count*3),w=new THREE.Vector3();for(let i=0;i<src.count;i++){w.fromBufferAttribute(src,i).applyMatrix4(o.matrixWorld);b.set([w.x,w.y,w.z],i*3)}
   const g=o.geometry=o.geometry.clone();g.setAttribute('position',new THREE.BufferAttribute(b.slice(),3));o.userData.base=b;o.removeFromParent();o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);o.frustumCulled=false;scene.add(o)}
  applyPaint();applyParts();
- scene.add(gltf.scene);$('load').hidden=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ coming('正在準備畫面',.85);await warm(gltf.scene);scene.add(gltf.scene);$('load').hidden=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  const FILES=await files;for(const[k]of LOGOS){let s=FILES[k];try{s=localStorage.getItem(KEY(k))||s}catch{}if(s)await setLogo(k,s,true)}
  document.body.dataset.ready=1;let p0='studio';try{p0=localStorage.getItem('bike-place-1')||p0}catch{}if(p0!=='studio')await setPlace(p0,true)
-}catch(e){console.error(e);$('load').textContent='模型沒有載入成功，請重新整理頁面。'}
+}catch(e){console.error(e);$('load').hidden=false;sorry('這裡出了問題，沒有準備好').then(()=>location.reload())}
 
 // ---- light or high-detail bike. The light one is always there; the other is downloaded the first time it is asked for.
 const SMALL=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<=500||renderer.capabilities.maxTextureSize<8192,MB=SMALL?HDMB[1]:HDMB[0];let hd=null,lite=null,fine=false,busy=false;
 const label=()=>{const b=$('hd');b.setAttribute('aria-pressed',fine);b.innerHTML=fine?'高精細':`高精細<small>${hd?'已下載':MB+' MB'}</small>`};label();
 function swap(on){lite??={parts:{...parts},cockpit:[...cockpit],coats:[...coats]};const a=on?hd:lite,b=on?lite:hd;for(const o of Object.values(b.parts))o.visible=false;for(const[k,o]of Object.entries(a.parts)){o.visible=true;parts[k]=o}
  cockpit.splice(0,9e9,...a.cockpit);coats.splice(0,9e9,...a.coats);if(on&&!hd.group.parent)scene.add(hd.group);fine=on;label();applyPaint();applyParts()}
-async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=0dbe80c4');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=769092e9`,get=async n=>{const q=await fetch(url(n));if(!q.ok)throw q.status;const rd=q.body.getReader(),bits=[];for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;note(`正在下載高精細版，${(got/1e6).toFixed(0)} / ${MB} MB`,true)}return JSON.parse(await new Blob(bits).text())};
- return loadHD({renderer,lite:parts,U,small:SMALL,get,step:t=>note(t,true),parse:b=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b,'')})}
-async function setFine(on){if(busy||on===fine)return;if(on&&!hd){if(!document.body.dataset.ready)return note('車子還在載入，等一下再點。');busy=true;$('hd').disabled=true;try{hd=await getHD();swap(true);note('換成高精細版了，放大看漆面、輪胎和把帶最明顯。')}catch(e){console.error(e);note('高精細版沒有載入成功，請再點一次。')}busy=false;$('hd').disabled=false;label();return}
+async function getHD(){const{loadHD,FILES:F}=await import('./hd.js?v=12311350');let got=0;const files=F(SMALL),url=n=>`./${n}.json?v=769092e9`,all=files.reduce((t,n)=>t+SIZE[n],0),get=n=>pull(url(n),k=>{got+=k;note(`正在下載高精細版，約 ${MB} MB`,true,.8*got/all)});
+ return loadHD({renderer,lite:parts,U,small:SMALL,get,step:(t,p=.8)=>note(t,true,p),parse:b=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b,'')})}
+async function setFine(on){if(busy||on===fine)return;if(on&&!hd){if(!document.body.dataset.ready)return note('車子還在載入，等一下再點。');busy=true;$('hd').disabled=true;try{hd=await getHD();note('正在準備畫面',true,.96);await warm(hd.group);swap(true);note('換成高精細版了，放大看漆面、輪胎和把帶最明顯。')}catch(e){console.error(e);note('高精細版沒有載入成功，請再點一次。')}busy=false;$('hd').disabled=false;label();return}
  swap(on);note(on?'換成高精細版了。':'換回輕量版了。')}
 $('hd').onclick=()=>setFine(!fine);
 

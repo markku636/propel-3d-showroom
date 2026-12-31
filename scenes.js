@@ -1,6 +1,7 @@
 // Places the bike can stand in. Loaded only when a scene other than the studio is picked.
 // Far background: a picture we rendered ourselves from noise functions (source: scenes/*.cpp). Near ground, plants and railings: real 3D, so they move correctly as you turn the bike.
 import * as THREE from 'three';
+import {pull} from './load.js?v=12311350';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
@@ -44,11 +45,12 @@ const DEF={
    float ed=sst(-2.28,-2.32,p.y)*(1.-uBack);col=mix(col,vec3(.14,.14,.15)*(.8+.4*ff(p*6.)),ed);`,
   tiles:['p']}};
 
-export async function buildScene(name,{renderer,floor,contacts,url}){
- const D=DEF[name],res=await fetch(url);if(!res.ok)throw res.status;const P=await res.json(),group=new THREE.Group(),trash=[];const keep=o=>(trash.push(o),o);
+export async function buildScene(name,{renderer,floor,contacts,url,onto,step=()=>{}}){
+ const D=DEF[name],P=await pull(url,onto),group=new THREE.Group(),trash=[];const keep=o=>(trash.push(o),o);
  const load=async(b,o={})=>{const im=new Image();im.src='data:image/webp;base64,'+b;await im.decode();const t=keep(new THREE.Texture(im));Object.assign(t,o);t.needsUpdate=true;return t};
  const far={generateMipmaps:false,minFilter:THREE.LinearFilter,colorSpace:THREE.NoColorSpace},rep={wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy()),colorSpace:THREE.SRGBColorSpace};
  const [pa,pb,plants,...tiles]=await Promise.all([load(P.pano[0],far),load(P.pano[1],far),load(P.plants,{anisotropy:4,colorSpace:THREE.NoColorSpace,premultiplyAlpha:false}),...D.tiles.map(k=>load(P[k],rep))]);
+ step();await new Promise(r=>setTimeout(r));
  // ---- background: always centred on the camera, so it never gets nearer
  const time={value:0},domeU={t:time,fa:{value:pa},fb:{value:pb},fk:{value:0},a:{value:pa},b:{value:pb},env:{value:0},k:{value:D.sky}};
  const dome=(env)=>new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:!!env,depthWrite:!!env,toneMapped:false,uniforms:{...domeU,env:{value:env?1:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

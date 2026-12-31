@@ -1,6 +1,6 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces,BIKE} from './riders.js?v=12311204';
+import {Bike,standing,surfaces,BIKE} from './riders.js?v=12311358';
 import {read} from './finish.js?v=12292400';
 import {pose,still} from './human.js?v=12311204';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
@@ -46,7 +46,8 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  look(near){this.spin=false;this.rate=3.1;let d=(near?66:52)*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:(near?4:6)*D,k:1}}
  view(n){const[a,e,k]=VIEWS[n];this.spin=false;this.near=false;this.rate=3.1;let d=a*D-this.az;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.to={az:this.az+d,el:e*D,k}}
  // live = a colour tried out in the paint shop, which shows at once without dimming the light
- async paint(prod){const first=!this.prod;this.prod=prod;if(!first&&this.active&&!this.live){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}
+ async paint(prod){const first=!this.prod,own=gradeOf(prod);this.prod=prod;if(!first&&!this.models.has(own)){await this.models.get(own);if(this.prod!==prod)return}   // the old bike stays in the light until the new one is here
+  if(!first&&this.active&&!this.live){this.down=true;await new Promise(r=>setTimeout(r,190));if(this.prod!==prod)return}
   const grade=gradeOf(prod),fine=this.close?.models.has(grade)?this.close:null;try{if(fine)await fine.paint(prod);await this.proxy.paint(prod);if(this.prod!==prod)return;this.show(fine??this.proxy);if(!this.live)this.shade()}finally{if(this.prod===prod)this.down=false}
   if(!fine&&this.models2)this.finer(grade).catch(e=>console.warn('finer model',e))}
  // which of the two bikes is seen: the finer one, or the light one, which otherwise only serves the reflection
@@ -54,6 +55,8 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  // the finer model of the chosen bike and the surface pictures arrive in the background. models = where finer models come from, surf = the surface pictures on their way
  upgrade(models,surf){this.models2=models;this.surf=surf.then(j=>surfaces(j,this.r));return this.finer(gradeOf(this.prod))}
  async finer(grade){await Promise.all([this.models2.get(grade),this.surf]);if(gradeOf(this.prod)!==grade)return;const b=this.close??=new Bike(this.scene,this.models2,this.models,this.logos,true);if(this.bike!==b)b.vis(false);do{await b.paint(this.prod);if(gradeOf(this.prod)!==grade)return}while(b.prod!==this.prod);
+  // the first time its shaders are made ready while the light one is still on the screen
+  if(this.bike!==b&&!this.fine){await this.ready?.(b);if(gradeOf(this.prod)!==grade)return}
   if(this.bike!==b){this.show(b);if(!this.fine)this.onfine?.()}this.fine=true}
  // soft contact shadow: the bike seen from below, darker the closer it is to the floor, then blurred; red = touching, green = overall
  shade(){const r=this.r,s=this.scene,o=new THREE.OrthographicCamera(-1.2,1.2,.6,-.6,.0,2);o.position.set(0,-.001,0);o.up.set(0,0,1);o.lookAt(0,1,0);o.updateMatrixWorld();const both=this.bike!==this.proxy,man=this.man?Object.values(this.crew.me.mesh):[];for(const m of man)m.visible=false;this.bike.vis(false);this.proxy.vis(true);this.bg.visible=this.floor.visible=false;

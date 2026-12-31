@@ -5,7 +5,7 @@ import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=12292400';
 import {table,visible,wear,people,trim,cloth as clothes,pose,still,TIME} from './human.js?v=12311204';
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=12311137';
-import {fetchModels} from './mesh.js?v=12311101';
+import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -21,8 +21,8 @@ export class Models{
  has(grade){return this.done.has(grade)}
  // onto(n) hears how many bytes have come
  async get(grade,onto){await Promise.all([this.kind+'-all',...(grade==='tcr'?[]:[this.kind+'-propel']),this.kind+'-'+grade].map(f=>this.files[f]??=this.file(f,onto).catch(e=>{delete this.files[f];throw e})));this.done.add(grade)}
- async file(f,onto){const url=`./bikes/${f}.bin?v=12302200`,got=await fetchModels(url,onto).catch(()=>new Promise(r=>setTimeout(r,800)).then(()=>fetchModels(url,onto)));for(const k in got){const[a,b]=k.split('/');if(b)(this.parts[a]??={})[b]=got[k];else this.parts[a]=got[k]}return this.parts}}
-export const rivals=()=>fetchModels('./bikes/rivals.bin?v=12302200');
+ async file(f,onto){const url=`./bikes/${f}.bin?v=12302200`,got=await fetchModels(url,onto);for(const k in got){const[a,b]=k.split('/');if(b)(this.parts[a]??={})[b]=got[k];else this.parts[a]=got[k]}return this.parts}}
+export const rivals=onto=>fetchModels('./bikes/rivals.bin?v=12302200',onto);
 // a mark laid on one side of a tube: the tube's own triangles under it, with the picture wrapped round. c = middle, d = direction of the words, size = length and height, r = how round the tube is across the words and m where its middle lies
 function wrap(g,{c,d,size:[w,h],r=0,m=0,s0=0},side){const p=g.attributes.position,q=g.attributes.normal,ix=g.index.array,at=new Map(),P=[],N=[],U=[],I=[],n=[-d[1],d[0]];
  const uv=i=>{const x=p.getX(i)-c[0],y=p.getY(i)-c[1],a=x*d[0]+y*d[1],b=x*n[0]+y*n[1];return[a/w*side+.5,(r?r*Math.asin(Math.max(-1,Math.min(1,(b-m)/r)))-s0:b)/h+.5]};

@@ -1,0 +1,13 @@
+// What is said while something is being prepared, and fetching over a bad line: node --test tests/wait.test.mjs
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../game/wait.js',import.meta.url),'utf8').replace(/import \* as THREE[^\n]*\n/,'const THREE={FrontSide:0,BackSide:1,DoubleSide:2,MeshDepthMaterial:class{}};\n'),{Jobs}=await import('data:text/javascript,'+encodeURIComponent(src));
+const {pull}=await import('../game/mesh.js');
+test('a short wait stays quiet, a longer one shows how far it is',()=>{let t=0;const q=new Jobs(()=>{},()=>t),j=q.begin('正在下載海邊');assert.equal(q.text,'');t=300;assert.equal(q.text,'正在下載海邊');j.say('正在下載海邊',.414);assert.equal(q.text,'正在下載海邊 41%');j.say('正在鋪路',.2);assert.equal(q.text,'正在鋪路 41%','it never goes back');j.say('',1);assert.equal(q.text,'正在鋪路 99%');j.end();assert.equal(q.text,'')});
+test('without progress it says that it is slow, and why',()=>{let t=0;const q=new Jobs(()=>{},()=>t),j=q.begin('x');t=9500;assert.match(q.text,/網路比較慢/);j.say('正在準備畫面',.6,false);assert.equal(q.text,'正在準備畫面 60%');t=20000;assert.match(q.text,/這個裝置/)});
+test('a failure stays until the player asks for another try',async()=>{let t=0;const q=new Jobs(()=>{},()=>t),j=q.begin('a');let again=false;const w=j.fail('沒有載入成功').then(()=>again=true);t=60000;assert.equal(q.text,'沒有載入成功');q.now_.again();await w;assert(again);assert.equal(q.now_.part,0)});
+test('what does not matter here is not shown',()=>{let t=0,here=false;const q=new Jobs(()=>{},()=>t);q.begin('road',{seen:()=>here});const b=q.begin('bike');t=999;assert.equal(q.text,'bike');b.end();assert.equal(q.text,'');here=true;assert.equal(q.text,'road')});
+test('a file is tried twice, and the count is taken back when a try is given up',async()=>{const real=globalThis.fetch;let calls=0;const body=(l,bad)=>new ReadableStream({async start(c){for(const x of l)c.enqueue(new Uint8Array(x));bad?c.error(new Error('line gone')):c.close()}});
+ try{globalThis.fetch=async()=>new Response(body([3,4],++calls===1));let n=0,most=0;const b=await pull('x',k=>{n+=k;most=Math.max(most,n)});assert.equal(b.byteLength,7);assert.equal(n,7);assert.equal(most,7);assert.equal(calls,2);
+  globalThis.fetch=async()=>{calls++;return new Response('',{status:503})};calls=0;await assert.rejects(pull('y'));assert.equal(calls,2);
+  // a line that says nothing at all is given up
+  globalThis.fetch=async(u,{signal})=>{calls++;return new Promise((ok,no)=>signal.addEventListener('abort',()=>no(new Error('aborted'))))};calls=0;await assert.rejects(pull('z',()=>{},60));assert.equal(calls,2)}finally{globalThis.fetch=real}});

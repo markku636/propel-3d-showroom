@@ -22,13 +22,13 @@ const WHAT=[[/^frame/,'paint'],[/^tyre/,'tyre'],[/^rim_/,'ud'],[/^crank_/,'gloss
 
 export async function loadHD({renderer,lite,U,small,get,parse,step}){
  const names=FILES(small),J={};for(const n of names)J[n]=await get(n);
- step('正在準備貼圖');const max=renderer.capabilities.getMaxAnisotropy(),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),tex={},trash=[];
+ step('正在準備貼圖',.82);const max=renderer.capabilities.getMaxAnisotropy(),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),tex={},trash=[];
  // four grey pictures become one texture: normal x, normal y, roughness, tint (the sheet: open space, outer edges)
  const pack=async(name,list)=>{let out,W,H;const ch=list.length>2?4:2;for(let k=0;k<list.length;k++){const im=await createImageBitmap(new Blob([bytes(list[k])],{type:'image/webp'}),{colorSpaceConversion:'none'});if(!out){W=im.width;H=im.height;out=new Uint8Array(W*H*ch);cv.width=W;cv.height=H}cx.drawImage(im,0,0);im.close();const d=cx.getImageData(0,0,W,H).data;for(let i=k,j=0;j<d.length;i+=ch,j+=4)out[i]=d[j]}
   const t=new THREE.DataTexture(out,W,H,ch===4?THREE.RGBAFormat:THREE.RGFormat);Object.assign(t,{wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:Math.min(name==='tyre'?16:8,max),needsUpdate:true});renderer.initTexture(t);t.image={data:null,width:W,height:H};tex[name]=t;trash.push(t);await new Promise(r=>setTimeout(r))};
  const mm=J[names[1]].mm;for(const n of names.slice(1)){for(const[k,l]of Object.entries(J[n]))if(Array.isArray(l))await pack(k,l);J[n]=null}
  cv.width=cv.height=1;
- step('正在組合模型');const g=await parse(bytes(J['hd-mesh'].glb).buffer);J['hd-mesh']=null;g.scene.updateMatrixWorld(true);
+ step('正在組合模型',.92);const g=await parse(bytes(J['hd-mesh'].glb).buffer);J['hd-mesh']=null;g.scene.updateMatrixWorld(true);
  const parts={},cockpit=[],coats=[],group=new THREE.Group(),list=[];g.scene.traverse(o=>o.isMesh&&list.push(o));
  for(const o of list){const n=o.material.name,L=lite[n];if(!L)continue;const K=KIND[WHAT.find(w=>w[0].test(n))[1]],ge=o.geometry,sheet=!ge.attributes._hd,l=L.material;let m;
   if(n.startsWith('frame')){m=patch(new THREE.MeshPhysicalMaterial({roughness:.45,metalness:0,clearcoat:1,clearcoatRoughness:.06}),n==='frame_fork',U);coats.push(m)}

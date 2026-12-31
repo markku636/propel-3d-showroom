@@ -118,7 +118,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(orientation:landscape){.planned.touch #plan{left:calc(14px + var(--sl));width:min(43vw,460px);bottom:calc(8px + var(--sb));padding:6px 12px 0;gap:4px}.touch #n-w{font-size:36px}.touch #n-pic svg{height:24px}.planned.touch #ahead{bottom:calc(8px + var(--sb))}.touch #n-say{font-size:17px}.touch #n-left{font-size:20px}}
 /* room */
 #room,#dare{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#room[open],#dare[open]{display:flex;flex-direction:column;gap:20px}#room::backdrop,#dare::backdrop{background:rgba(8,9,10,.5)}
-#card{width:min(900px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#card::backdrop{background:rgba(8,9,10,.6)}#card h2{font-size:32px;font-weight:300;outline:0}#s-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}#s-frame{display:grid;place-items:center;background:#0c0d0e}#s-pic{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 150px);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}#s-side{display:grid;gap:16px}#card .acts{margin:0;align-items:center;flex-wrap:wrap}#s-go:disabled,#s-copy:disabled{opacity:.45}#card input:not([type=checkbox]){width:120px;min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#card .set>button{white-space:nowrap}@media(max-width:700px){#s-in{grid-template-columns:1fr;gap:18px;margin-top:16px}#s-pic{max-height:58dvh}#card h2{font-size:26px}}
+#card{width:min(900px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#card::backdrop{background:rgba(8,9,10,.6)}#card h2{font-size:32px;font-weight:300;outline:0}#s-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}#s-frame{min-height:46dvh;display:grid;place-items:center;background:#0c0d0e}#s-pic{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 150px);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}#s-side{display:grid;gap:16px}#card .acts{margin:0;align-items:center;flex-wrap:wrap}#s-go:disabled,#s-copy:disabled{opacity:.45}#card input:not([type=checkbox]){width:120px;min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#card .set>button{white-space:nowrap}@media(max-width:700px){#s-in{grid-template-columns:1fr;gap:18px;margin-top:16px}#s-pic{max-height:58dvh}#card h2{font-size:26px}}
 #room h2,#dare h2{font-size:32px;font-weight:300}#room .acts{margin:0;gap:8px 24px;position:sticky;bottom:calc(-24px - var(--sb));background:var(--ground);padding:8px 0 calc(24px + var(--sb))}#m-err{color:#e08374}#room input,#dare input{min-height:44px;padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid var(--line);user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:1.5px solid var(--mark);outline-offset:3px}#m-name,#d-name{width:150px}#d-text b{display:block;font-size:54px;font-weight:300;margin-top:6px}#d-how{line-height:1.7}#d-in{display:grid;gap:6px;justify-items:center}#d-go{width:100%}#d-out{display:grid;gap:22px}#dare .acts{margin:0;align-items:center}#d-title:focus{outline:none}#m-code{width:120px;text-transform:uppercase}
 .m-top{display:flex;justify-content:space-between;align-items:center;gap:16px}#m-title{outline:0}#m-state{color:var(--mark);font-size:15px}#m-state:empty{display:none}
 #m-out{display:contents}#m-lead{line-height:1.6;color:var(--ink)}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kinds button{text-align:left;padding:14px 14px 16px;border:1px solid var(--line);display:grid;gap:6px;align-content:start;transition:border-color .2s,background .2s}.kinds svg{width:34px;height:34px;fill:none;stroke:var(--dim);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.kinds b{font-size:18px;font-weight:500}.kinds small{font-size:13px;line-height:1.5;color:var(--dim)}.kinds button[aria-pressed=true]{border-color:var(--ink);background:rgba(238,237,234,.07)}.kinds button[aria-pressed=true] svg{stroke:var(--ink)}
@@ -141,7 +141,12 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #pause .acts{margin-top:0}#pause>div{justify-content:center}
 #res ol{list-style:none}#res li{display:grid;grid-template-columns:28px 1fr auto;padding:9px 0;border-top:1px solid var(--line);color:var(--dim)}#res li:last-child{border-bottom:1px solid var(--line)}#res li.me{color:var(--ink);font-weight:500}#res li .n{align-self:center;font-weight:inherit}
 #res .sum{display:flex;gap:20px 40px;flex-wrap:wrap}#res .sum div{font-size:14px;color:var(--dim)}#res .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin-top:6px}
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;background:var(--ground);z-index:5;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load h1{font-size:24px;font-weight:400}#load div{width:min(260px,70vw);height:1px;background:var(--line)}#load i{display:block;height:1px;width:0;background:var(--ink);transition:width .2s}#load span{font-size:14px;color:var(--dim)}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;background:var(--ground);z-index:5;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load h1{font-size:24px;font-weight:400}#load span{font-size:14px;color:var(--dim)}
+/* the line fills with what has really arrived. The light that runs along it is moved by the compositor, so it keeps moving while the page itself is busy */
+.run{position:relative;overflow:hidden;height:2px;background:var(--line)}#load .run{width:min(260px,70vw)}.run i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .25s}.run::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(169,203,216,.95),transparent);animation:run 1.5s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}.stuck .run::after{display:none}
+#load button,#wait button{min-height:44px;padding:0 18px;border:1px solid var(--dim);justify-self:start}
+#wait{position:fixed;z-index:4;transform:translate(-50%,-50%);display:grid;gap:9px;justify-items:center;width:max-content;min-width:190px;max-width:calc(100vw - 28px);padding:12px 18px 14px;background:rgba(16,17,19,.88);font-size:15px;pointer-events:none}#wait[hidden]{display:none}#wait .run{width:100%}#wait button{justify-self:center;pointer-events:auto}#wait.stuck .run{display:none}
+#go:disabled{position:relative;overflow:hidden}#go:disabled::before{content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor;transform:scaleX(var(--p,0));transform-origin:left;transition:transform .25s}
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
 @media(max-width:1000px){#g-panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px}#g-go{grid-column:2;flex-direction:row}#g-stats{grid-row:2;grid-column:1}#bars+p{margin-top:5px}}
@@ -157,25 +162,26 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=12311321">
+<link rel="modulepreload" href="./main.js?v=12311358">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./wait.js?v=12311336">
 <link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=12301900">
-<link rel="modulepreload" href="./riders.js?v=12311204">
+<link rel="modulepreload" href="./riders.js?v=12311358">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
 <link rel="modulepreload" href="./finish.js?v=12292400">
 <link rel="modulepreload" href="./human.js?v=12311204">
 <link rel="modulepreload" href="./kits.js?v=12311137">
-<link rel="modulepreload" href="./mesh.js?v=12311101">
+<link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
 <link rel="modulepreload" href="./wardrobe.js?v=12311137">
-<link rel="modulepreload" href="./world.js?v=12311249">
-<link rel="modulepreload" href="./post.js?v=12290900">
+<link rel="modulepreload" href="./world.js?v=12311358">
+<link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=12311204">
+<link rel="modulepreload" href="./garage.js?v=12311358">
 <link rel="modulepreload" href="./audio.js?v=12311101">
 <link rel="modulepreload" href="./fx.js?v=12311101">
 <link rel="modulepreload" href="./dare.js?v=12311158">
@@ -191,7 +197,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./qr.js?v=12311112">
 <link rel="modulepreload" href="./lobby.js?v=12311143">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
-<link rel="modulepreload" href="./card.js?v=12311308">
+<link rel="modulepreload" href="./card.js?v=12311358">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -331,7 +337,10 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div class="acts" id="m-acts" hidden><button type="button" class="main" id="m-hop" hidden>加入這場團騎</button><button type="button" class="main" id="m-go">開始</button><button type="button" class="text" id="m-leave">離開房間</button></div>
   <details id="m-pri"><summary>朋友和其他人看得到什麼？</summary><p class="lab">同房的人看得到你的名字、車款、位置和車速，訓練台版還有功率和踏頻。資料在大家的瀏覽器之間直接傳送，所以他們在技術上也看得到你的網路位址。牽線靠公開的 PeerJS 配對服務，它看得到房號和網路位址，看不到騎乘資料。連結只傳給認識的人。<span id="m-prit" hidden>房主把房間放上公開清單時，清單會顯示房主的名字、賽道、玩法和人數，不認識的人也能加入。清單不會存檔，房間關掉就消失。</span></p></details></dialog>
 <div id="veil"></div>
-<div id="load"><h1>三景公路賽</h1><div><i id="bar"></i></div><span id="lt">正在載入車子</span></div>
-<script type="module" src="./main.js?v=12311321"></script>
+<div id="load"><h1>三景公路賽</h1><div class="run"><i id="bar"></i></div><span id="lt" role="status">正在載入</span><button type="button" id="l-re" hidden>再試一次</button></div>
+<div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
+<script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
+{const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
+<script type="module" src="./main.js?v=12311358"></script>
 </body>
 </html>

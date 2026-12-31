@@ -36,7 +36,8 @@ export class Card{
   $('s-name').onchange=()=>{this.on.name($('s-name').value);$('s-name').value=this.on.name();this.make()};
   $('s-go').onclick=()=>this.send();$('s-copy').onclick=()=>this.copy();$('s-dare').onclick=()=>{$('card').close();this.on.dare()};$('s-close').onclick=()=>$('card').close()}
  async open(){const f=this.on.facts();this.shot=0;$('s-name').value=this.on.name();$('s-watts').checked=this.show.watts=false;$('s-pulse').checked=this.show.pulse=false;$('s-wr').hidden=!f.watts;$('s-pr').hidden=!f.pulse;$('s-dr').hidden=!this.on.canDare();$('card').showModal();await this.make()}
- async make(){const run=this.run=(this.run||0)+1,s=SIZES[this.size],f={...this.on.facts(),name:this.on.name()};this.file=null;for(const b of $('s-size').children)b.setAttribute('aria-pressed',b.dataset.v===this.size);$('s-go').disabled=$('s-copy').disabled=true;this.words();
+ async make(){const run=this.run=(this.run||0)+1,s=SIZES[this.size],f={...this.on.facts(),name:this.on.name()};this.file=null;for(const b of $('s-size').children)b.setAttribute('aria-pressed',b.dataset.v===this.size);$('s-go').disabled=$('s-copy').disabled=true;this.words();const busy=this.on.wait?.('正在拍照');try{await this.shoot(run,s,f)}finally{busy?.end()}}
+ async shoot(run,s,f){
   // let the dialog show itself before the browser is busy
   await new Promise(r=>setTimeout(r,30));await Promise.race([Promise.all([200,300,400].map(w=>document.fonts?.load(`${w} 40px "Noto Sans TC"`,f.title+f.where+f.bike+(f.name||'')+'三景公路賽設計討論用雛形非官方產品最快單圈平均時速功率心率達標時間一起騎').catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);if(run!==this.run)return;
   const cv=this.cv??=document.createElement('canvas');draw(cv,this.on.photo(s.w,s.h,this.shot),f,this.show,s);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(run!==this.run||!blob)return;
