@@ -4,16 +4,16 @@
 import {colours} from './finish.js?v=12292400';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
- {name:'跟車同色',note:'顏色跟著車架走',c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
- {name:'夜行',note:'全黑，線條會隨角度變色',c:['#0c0d10','#1b1d22','#8d7bd8','#0b0c0e'],sleeve:1,socks:'#0d0e11',shoes:'#0d0e11',gloves:'#0b0c0e',head:[2,0,1]},
- {name:'霓虹',note:'晚上會發光',c:['#14103a','#ff2e93','#22e0ff','#0d0b22'],sleeve:1,socks:'#14103a',shoes:'#15123a',gloves:'#0d0b22',head:[2,0,3]},
- {name:'熔岩',note:'黑岩底，橘紅裂紋',c:['#141012','#e8431a','#ffb02e','#0f0d0e'],sleeve:0,socks:'#141012',shoes:'#e4481f',gloves:'#120f10',head:[1,0,2]},
- {name:'冰川',note:'白底，碎冰切面',c:['#eef2f5','#2f7fc4','#9fd4ee','#0f1c33'],sleeve:0,socks:'#f0f3f5',shoes:'#f0f3f5',gloves:'#14233d',head:[1,0,3]},
- {name:'夕暮',note:'紫到橘的漸層',c:['#3b1c6b','#f0567a','#ffb45c','#20103c'],sleeve:0,socks:'#f0567a',shoes:'#f3ede6',gloves:'#20103c',head:[0,1,5]},
- {name:'林道',note:'迷彩，螢光收邊',c:['#4b5a3c','#232b20','#c9f03a','#171b15'],sleeve:0,socks:'#c9f03a',shoes:'#1a1e17',gloves:'#1a1e17',head:[0,1,4]},
- {name:'閃電',note:'黃底，黑色閃電',c:['#f6c915','#131313','#f4f1e8','#111111'],sleeve:0,socks:'#131313',shoes:'#f6c915',gloves:'#131313',head:[1,0,0]}];
+ {name:'跟車同色',note:'顏色跟著車架走，胸口斜斜分成兩色',c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
+ {name:'夜行',note:'全黑，一條線會隨角度變色',c:['#0d0e11','#2a2d35','#a3a8b8','#0b0c0e'],sleeve:1,socks:'#0d0e11',shoes:'#0d0e11',gloves:'#0b0c0e',head:[2,0,1]},
+ {name:'霓虹',note:'像地形圖的細線，晚上會發光',c:['#121524','#c4507f','#58b4c6','#0d0f19'],sleeve:1,socks:'#121524',shoes:'#121524',gloves:'#0d0f19',head:[2,0,3]},
+ {name:'熔岩',note:'深灰石紋，下擺透出暗紅',c:['#1a191c','#a63a20','#e09a4c','#101011'],sleeve:0,socks:'#141012',shoes:'#1a191c',gloves:'#101011',head:[1,0,2]},
+ {name:'冰川',note:'白到灰藍的小切面',c:['#eceff1','#4f7f9f','#b4cdd9','#172436'],sleeve:0,socks:'#f0f3f5',shoes:'#f0f3f5',gloves:'#14233d',head:[1,0,3]},
+ {name:'夕暮',note:'深紫到淡橘的漸層',c:['#3b2850','#a8566e','#dcab84','#1f1629'],sleeve:0,socks:'#ece6df',shoes:'#ece6df',gloves:'#1f1629',head:[0,1,5]},
+ {name:'林道',note:'低調的灰綠迷彩',c:['#5d6652','#363d33','#c3cb8c','#1b1f1a'],sleeve:0,socks:'#363d33',shoes:'#1b1f1a',gloves:'#1b1f1a',head:[0,1,4]},
+ {name:'閃電',note:'黃黑兩色，一道鋸齒',c:['#e3bd36','#17181a','#efece3','#111214'],sleeve:0,socks:'#131313',shoes:'#17181a',gloves:'#131313',head:[1,0,0]}];
 // patterns that belong to no set
-const MORE=[{c:['#e6e3da','#e6e3da','#26344f','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417'},{c:['#16264a','#f0efea','#d3202c','#101114'],sleeve:0,socks:'#f0efea',shoes:'#f0efea',gloves:'#131417'}];
+const MORE=[{c:['#e6e3da','#e6e3da','#26344f','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417'},{c:['#1c2a47','#eceae4','#b04a4a','#101114'],sleeve:0,socks:'#f0efea',shoes:'#f0efea',gloves:'#131417'}];
 export const PATTERNS=['斜紋','蜂巢','流線','裂紋','碎冰','漸層','迷彩','閃電','素色','橫條'],SLEEVES=['短袖','長袖'];
 // what a coloured part can be: 0 the pattern's own colour (on a helmet: as the jersey, or one colour), 1 the bike's, then these
 export const PAINT=[['黑','#131417'],['白','#f0efea'],['灰','#8b9096'],['酒紅','#6d1730'],['紅','#d3202c'],['橘','#f0641e'],['黃','#f6c915'],['螢光黃','#c9f03a'],['綠','#1d8a4e'],['湖綠','#2ab8a6'],['天藍','#5fb4e6'],['藍','#1f5fc4'],['深藍','#16264a'],['紫','#6a35c2'],['粉紅','#f0567a'],['沙','#c9b08a']];
