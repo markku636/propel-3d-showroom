@@ -180,8 +180,21 @@ const near=(a,b)=>{const d=(b-a)%TAU;return a+(d>Math.PI?d-TAU:d<-Math.PI?d+TAU:
 // the hand that closes round the lower part of the bar: x of the hand points along the fingers, y out of the back of the hand
 const DROP=[1,-1].map(s=>new THREE.Quaternion().setFromRotationMatrix(M().makeBasis(V(.77,-.64,0),V(0,0,s),V(-.64,-.77,0).multiplyScalar(s))));
 export const still=()=>({stand:0,cheer:0,rest:0,drop:0,low:0,turn:0,parts:{},bend:{},way:0});
+// off the bike, standing up: r.feet is the place on the podium. The first throws both arms up, the second waves, the third has a fist in the air
+function onFeet(p,r,time,body){const P=p.parts,t=r.since,n=r.feet,up=Math.min(1,Math.max(0,(t-.5-n*.22)/.7)),u=up*up*(3-2*up),br=Math.sin(time*1.7+n*2.1),shift=Math.sin(time*.8+n)*14;
+ for(const q of['body','steer','wf','wr','crank','handR','handL'])(P[q]??=M()).copy(NONE);p.stand=p.cheer=p.rest=p.drop=p.low=p.turn=0;
+ const root=R0.makeBasis(X.set(Math.cos(r.h),0,Math.sin(r.h)),Y.set(0,1,0),Z.set(-Math.sin(r.h),0,Math.cos(r.h)));root.setPosition(r.x,r.y,r.z);root.multiply(A.makeScale(.001,.001,.001));
+ const pitch=1.02+.012*br+u*.05,hy=1035+2*br,tor=T0.makeTranslation(-26,hy,shift).multiply(A.makeRotationX(-shift*.0011)).multiply(A.makeRotationZ(pitch)).multiply(A.makeTranslation(212,-868,0));
+ (P.torso??=M()).multiplyMatrices(root,tor);const turn=(n===1?.10:n===2?-.22:.22)*Math.sin(time*.55+n);(P.head??=M()).copy(P.torso).multiply(A.makeTranslation(398,1180,0)).multiply(A.makeRotationZ(-pitch+.08+u*.05)).multiply(A.makeRotationY(-turn)).multiply(A.makeScale(1.05,1.05,1.05)).multiply(A.makeTranslation(-420,-1205,0));
+ for(const[side,s]of[[1,'R'],[-1,'L']]){const an=V(-34,112,128*side),hp=V(-205,865,88*side*body.hi).applyMatrix4(tor);
+  p.bend['leg'+s]=limb(P['leg'+s]??=M(),root,hp,an,LEG[0],LEG[1],V(1,0,side*.22),body.gi);(P['shoe'+s]??=M()).copy(root).multiply(A.makeTranslation(an.x,an.y,an.z)).multiply(A.makeRotationY(-side*.24));
+  const sh=V(322,1128,170*side*body.sh).applyMatrix4(tor),high=n===1||side===(n===2?1:-1),w=time*(n===2?6.5:5)+side*.4,wr=V(42,1038,292*side);
+  if(high)wr.lerp(n===1?P2.set(70+16*Math.sin(w),1985+26*Math.abs(Math.sin(w)),400*side):n===2?P2.set(150,1800,(360+70*Math.sin(w))*side):P2.set(90,1900+70*Math.abs(Math.sin(w)),300*side),u);
+  p.bend['arm'+s]=limb(P['arm'+s]??=M(),root,sh,wr,ARM[0],ARM[1],V(high?-.35*u-.6*(1-u):-.7,-.2,side*(.45+.5*u)),body.gi);
+  // the fist goes on from the forearm
+  const fx=P0.copy(wr).sub(P2).normalize(),fy=P1.set(high?-.35:.1,.2,side).addScaledVector(fx,-(fx.x*(high?-.35:.1)+fx.y*.2+fx.z*side)).normalize();Q1.setFromRotationMatrix(A.makeBasis(fx,fy,V().crossVectors(fx,fy)));P1.copy(WRIST).applyQuaternion(Q1);P0.copy(wr).sub(P1);(P['fist'+s]??=M()).compose(P0,Q1,ONE).premultiply(root)}}
 // k = the bike's fixed points {RX, FX, AY, FLOOR, MID, HEAD, AX}; body = the build of this rider; own = seen through the rider's own eyes
-export function pose(p,r,dt,time,k,body={sh:1,gi:1,hi:1},own=false){const P=p.parts,ease=(n,to,rate)=>p[n]+=(to-p[n])*(1-Math.exp(-dt*rate)),{RX,FX,AY,FLOOR,MID,HEAD,AX}=k,stopped=r.v<.3&&!r.pedal&&!r.cheer&&!r.seat;
+export function pose(p,r,dt,time,k,body={sh:1,gi:1,hi:1},own=false){if(r.feet)return onFeet(p,r,time,body);const P=p.parts,ease=(n,to,rate)=>p[n]+=(to-p[n])*(1-Math.exp(-dt*rate)),{RX,FX,AY,FLOOR,MID,HEAD,AX}=k,stopped=r.v<.3&&!r.pedal&&!r.cheer&&!r.seat;
  if(r.cheer&&p.cheer<.02)p.way=Math.floor(time*7.3)%3;ease('stand',r.sprint>.5&&r.v>3&&!r.cheer?1:0,5);ease('drop',(r.sprint>.5&&r.v>3||(r.tuck||0)>.5)&&!r.cheer?1:0,6);ease('cheer',r.cheer?1:0,3.4);ease('rest',stopped?1:0,stopped?3.5:7);ease('low',Math.min(1,Math.max(0,(r.v-7)/8)),1.5);
  // pedals: level when rolling straight, the outer one down in a bend
  {const to=r.pedal||stopped||r.v<2?0:near(r.crank,r.lean>.2?-Math.PI/2:r.lean<-.2?Math.PI/2:Math.cos(r.crank)>0?0:Math.PI)-r.crank;p.turn+=(to-p.turn)*(1-Math.exp(-dt*(r.pedal?7:4)))}
