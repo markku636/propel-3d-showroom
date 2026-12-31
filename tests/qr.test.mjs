@@ -1,0 +1,4 @@
+// The invitation as a QR code: size, the three corner squares, and a fixed picture that was read back with a scanner when it was made
+import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {qr,qrPath} from '../game/qr.js';
+test('a QR code has its corners and stays as it was when a scanner read it',()=>{const M=qr('https://markku636.github.io/propel-3d-showroom/game/?room=k7m2pq&kind=watt');assert.equal(M.length,37);for(const[x,y]of[[0,0],[30,0],[0,30]])for(let i=0;i<7;i++)assert(M[y][x+i]&&M[y+i][x]&&M[y+6][x+i]);assert(M.every(r=>r.every(v=>typeof v==='boolean')));assert.equal(createHash('sha1').update(M.map(r=>r.map(Number).join('')).join()).digest('hex').slice(0,12),'71161402239d');assert.equal(qrPath(M).size,45)});
+test('a link that is too long gives no code',()=>assert.equal(qr('x'.repeat(107)),null));
