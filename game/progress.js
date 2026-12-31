@@ -38,7 +38,7 @@ export function verdict(a,kind,now=Date.now()){const[x,y]=spans(a,kind,now);if(!
 // for the result page, once the line is in: the week so far, and any stretch that was never ridden harder
 export function after(e,now=Date.now()){const all=diary().filter(o=>o.kind===e.kind),w=total(all.filter(o=>o.at>=monday(now))),old=all.filter(o=>o.at<e.at),best=SECS.filter(n=>e.best[n]).map(n=>[n,top(old,n)?.best[n]||0]).filter(([n,b])=>b&&e.best[n]>b).reverse().slice(0,2);
  return`本週${KIND[e.kind]} ${w.n} 次，共 ${km(w.dist)} 公里，${span(w.secs)}。`+best.map(([n,b])=>`${NAMES[n]}功率新高 ${e.best[n]} W，之前是 ${b} W。`).join('')}
-export function menuText(now=Date.now()){const a=diary();if(!a.length)return'還沒有，騎滿一分鐘就會留下來';const k=a[0].kind,w=a.filter(e=>e.kind===k&&e.at>=monday(now));return w.length?`本週${KIND[k]} ${w.length} 次，${km(sum(w,e=>e.dist))} 公里`:`上次 ${date(a[0].at)}，${km(a[0].dist)} 公里`}
+export function menuText(now=Date.now()){const a=diary();if(!a.length)return'還沒有紀錄';const k=a[0].kind,w=a.filter(e=>e.kind===k&&e.at>=monday(now));return w.length?`本週${KIND[k]} ${w.length} 次，${km(sum(w,e=>e.dist))} 公里`:`上次 ${date(a[0].at)}，${km(a[0].dist)} 公里`}
 
 // ---- the screen
 const WHAT={dist:'里程',secs:'時間',best:'最佳功率'};
