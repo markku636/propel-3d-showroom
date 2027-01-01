@@ -2,6 +2,7 @@
 // Only the first handshake goes through a public PeerJS server (0.peerjs.com); the room code is part of the name under which the hub can be found there.
 // When the hub goes away, the rider who has been in the room longest becomes the new hub under the next name, and the others move over while they keep riding.
 // Everything that arrives comes from someone else's browser, so it is checked here before the game sees it.
+import {tr,later} from './i18n.js?v=01020100';
 export const MAX=6,PROTO=3;
 export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:7000,second:1500,turn:9000,search:40000,load:45000,find:90000,again:1500};   // ms; the tests shorten these
 // kind 'play': everyone on keys, touch or a game controller. kind 'watt': only riders with a real power source ride. It is chosen when the room is opened and stays
@@ -14,7 +15,9 @@ const now=()=>performance.now(),wait=ms=>new Promise(r=>setTimeout(r,ms)),num=(x
 const limit=(ms,f)=>{const step=Math.min(250,ms/8);let n=0;const t=setInterval(()=>{if(++n>=ms/step){clearInterval(t);f()}},step);return()=>clearInterval(t)};
 
 // ---- checking what others send
-export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`]/gu,'').trim()].slice(0,8).join('').trim()||'車友';
+// who gave no name. Two riders may read different languages, so a Chinese page's word for it is turned here
+export const NOBODY=tr('車友');
+export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`]/gu,'').trim()].slice(0,8).join('').trim().replace(/^車友(?=\d*$)/,()=>NOBODY)||NOBODY;
 export const cleanCode=s=>{const t=String(s??'').trim(),m=/[?&]room=([^&#]+)/.exec(t);return(m?m[1]:t).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)};
 // long routes came on 2026-12-30. A page from before does not know them and would build another road, so it is asked to reload before it can ride one
 const long=o=>/L$/.test(o?.track??'');
@@ -42,8 +45,8 @@ const mark=async key=>{if(!key||!globalThis.crypto?.subtle)return'';const d=awai
 
 let lib=null;const load=()=>globalThis.Peer?Promise.resolve():lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='./vendor/peerjs.min.js?v=155';s.onload=ok;s.onerror=()=>{lib=null;s.remove();no(new Error('network'))};document.head.append(s)});
 // the room was not found: the code may be wrong, but a phone that has just switched to another app to send the link cannot answer either
-const SEEK='還沒找到這個房間，會繼續試。請確認房號，也請房主把遊戲留在畫面上。';
-const WHY={'peer-unavailable':'找不到這個房間。請確認房號，或請朋友重新開一間。','browser-incompatible':'這個瀏覽器不支援多人連線。',network:'連不上配對服務，請檢查網路後再試一次。','server-error':'配對服務暫時沒有回應，請稍後再試。',far:'找到房間了，但是連不過去。可能是其中一方的網路擋住直接連線，換個網路或改用手機熱點再試。'};
+const SEEK=tr('還沒找到這個房間，會繼續試。請確認房號，也請房主把遊戲留在畫面上。');
+const WHY={'peer-unavailable':tr('找不到這個房間。請確認房號，或請朋友重新開一間。'),'browser-incompatible':tr('這個瀏覽器不支援多人連線。'),network:tr('連不上配對服務，請檢查網路後再試一次。'),'server-error':tr('配對服務暫時沒有回應，請稍後再試。'),far:tr('找到房間了，但是連不過去。可能是其中一方的網路擋住直接連線，換個網路或改用手機熱點再試。')};
 
 export class Room{
  // on: {change(), load(race, late), go(n, seconds since the start), state(n,id,values), fin(n,id,time,tally), shout(n,id,which), hit(n,id,{by,who,k,p}), sprint(n,id,point,time), out(n,id), away(n,id), in(n,id,who), news(text), closed(text)}
@@ -67,7 +70,7 @@ export class Room{
   for(let i=0;i<3;i++){const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%ABC.length]).join('');let p;try{p=await this.dial(PRE+code)}catch(e){if(run!==this.run)return;if(e.message==='unavailable-id')continue;return this.fail(WHY[e.message]||WHY.network)}
    if(run!==this.run){p.destroy();return}this.code=code;this.id=0;this.players=[{id:0,name:cleanName(mine.name),watt:!!mine.watt,look:cleanLook(mine.look),kit:cleanLook(mine.kit),suit:cleanLook(mine.suit),r:1,busy:false,host:true,away:false,k}];return this.serve(p)}
   if(run===this.run)this.fail(WHY['server-error'])}
- async join(code,mine,n=0){this.leave();const run=this.run;code=cleanCode(code);if(code.length!==6){this.error='房號是六個英文字母或數字。';this.on.change();return}
+ async join(code,mine,n=0){this.leave();const run=this.run;code=cleanCode(code);if(code.length!==6){this.error=tr('房號是六個英文字母或數字。');this.on.change();return}
   Object.assign(this,{state:'wait',code,mine});this.was=n;this.on.change();let p;try{p=await this.dial()}catch(e){if(run===this.run)this.fail(WHY[e.message]||WHY.network);return}
   if(run!==this.run){p.destroy();return}this.peer=p;// the server takes about five seconds to say that a name is not in use, so the later names are tried side by side
   for(const end=now()+TIME.find;;){const got=await Promise.all(Array.from({length:NAMES},async(_,g)=>{if(g)await wait(TIME.second);return run!==this.run||this.state!=='wait'?'':this.knock(p,g,TIME.dial)}));if(run!==this.run||this.state!=='wait')return;
@@ -80,7 +83,7 @@ export class Room{
   c.on('open',()=>{this.quick(c,m=>this.hub===c&&this.told(m));c.send({t:'hello',v:PROTO,r:1,name:this.mine.name,watt:!!this.mine.watt,look:this.mine.look||'',kit:this.mine.kit||'',suit:this.mine.suit||'',key:this.mine.key||'',n:this.riding?this.n:this.was||0,live:this.riding})});
   c.on('data',m=>{if(run!==this.run||!m||typeof m!=='object')return;c.seen=now();if(this.hub===c)return this.told(m);if(done)return;
    if(m.t==='hi'){if(this.hub)return end('silent');if(this.host){for(const l of this.links.values()){l.pid=null;l.close()}this.links.clear();this.host=false}if(this.peer!==p)this.peer?.destroy();this.peer=p;this.hub=c;this.gen=g;this.id=int(m.id,0,1e6);this.state='on';this.error=this.note='';this.was=0;this.pulse();for(const o of this.own)c.send(o);this.on.change();end('in')}
-   else if(m.t==='no'){end('no');this.fail(String(m.text).replace(/[<>&]/g,'').slice(0,60))}});
+   else if(m.t==='no'){end('no');this.fail(tr(String(m.text).replace(/[<>&]/g,'').slice(0,60)))}});
   const shut=()=>{if(this.hub===c){this.hub=null;this.adrift()}else end('silent')};c.on('close',shut);c.on('error',shut)})}
  // a second lane for positions: a late one is worthless, so it is never sent twice and never holds up the next
  quick(c,f){try{const d=c.fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:200,ordered:false,maxRetransmits:0});d.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>400)return;c.seen=now();try{f(JSON.parse(e.data))}catch{}}}catch{}}
@@ -91,10 +94,10 @@ export class Room{
   while(now()-t0<TIME.search){let p=this.peer;if(!p||p.destroyed||p.disconnected)try{p=await this.dial();if(run!==this.run){p.destroy();return}this.peer?.destroy();this.peer=p}catch{if(run!==this.run)return;await wait(1000);if(run!==this.run)return;continue}
    if(!dead){const r=await this.knock(p,old,TIME.redial);if(run!==this.run||r==='in'||r==='no')return;if(r==='gone'||++tries>1)dead=now()}
    if(dead){const i=heirs.indexOf(this.id);if(i>=0&&i<=(now()-dead)/TIME.turn&&await this.takeOver(next,run,gone))return;const r=await this.knock(p,next,TIME.redial);if(run!==this.run||r==='in'||r==='no')return;await wait(400);if(run!==this.run)return}}
-  this.fail('和大家的連線中斷了，重試幾次都沒有連上。')}
+  this.fail(tr('和大家的連線中斷了，重試幾次都沒有連上。'))}
  async takeOver(g,run,gone){let p;try{p=await this.dial(this.name(g))}catch{return run!==this.run}if(run!==this.run){p.destroy();return true}
   this.peer?.destroy();const was=this.players.find(p=>p.host);this.gen=g;this.set=cleanSet({...this.set,open:false});for(const q of this.players){q.host=q.id===this.id;if(q.host)q.r=1;else{q.away=true;this.keep(q.id)}}this.serve(p);if(was&&gone)this.part(was.id,true);
-  if(this.race&&!this.began){this.ready=new Set();this.late=setTimeout(()=>this.check(true),Math.min(TIME.load,TIME.redial*2))}this.on.news('房主離開了，現在由你當房主');return true}
+  if(this.race&&!this.began){this.ready=new Set();this.late=setTimeout(()=>this.check(true),Math.min(TIME.load,TIME.redial*2))}this.on.news(tr('房主離開了，現在由你當房主'));return true}
  // the hub was asleep (a phone in a pocket) and the others may have moved on without it
  async regain(){const run=this.run;let p;try{p=await this.dial()}catch{return}if(run!==this.run||!this.host){p.destroy();return}if(await this.knock(p,(this.gen+1)%NAMES,TIME.redial)!=='in')p.destroy()}
 
@@ -105,9 +108,9 @@ export class Room{
  serve(p){this.peer=p;this.host=true;this.hub=null;this.state='on';this.error='';p.on('connection',c=>this.guest(c));this.pulse();this.on.change()}
  guest(c){c.seen=c.fill=now();c.left=120;c.pid=null;const drop=()=>this.lost(c),hear=m=>{if(!this.host)return;const t=now();c.left=Math.min(120,c.left+(t-c.fill)*.06);c.fill=t;if(c.left<1)return;c.left--;c.seen=t;if(m&&typeof m==='object')this.hear(c,m)};   // at most 60 messages a second from one rider
   c.on('open',()=>this.quick(c,m=>c.pid!=null&&hear(m)));c.on('data',hear);c.on('close',drop);c.on('error',drop);setTimeout(()=>{if(c.pid==null)c.close()},TIME.dial*2)}
- async hello(c,m){const run=this.run,no=text=>{c.send({t:'no',text});setTimeout(()=>c.close(),400)};if(m.v!==PROTO)return no('版本不同，請大家都重新整理頁面。');if(!m.r&&(long(this.set)||long(this.race?.set)))return no('這個房間選了長途賽道，請重新整理頁面再加入。');const k=await mark(typeof m.key==='string'?m.key:'');if(run!==this.run||!this.host||!c.open)return;
-  const seat=k&&this.race?.field.find(o=>o.k===k),same=!!seat&&m.n===this.n&&(!!m.live||!this.over(seat.id)&&this.may(m));let p=k&&this.players.find(o=>o.k===k);if(p?.host)return no('這個房間已經在你的另一個分頁開著。');
-  if(p){const o=this.links.get(p.id);if(o){o.pid=null;o.close()}}else{if(this.players.length>=MAX)return no('房間滿了，最多六個人。');
+ async hello(c,m){const run=this.run,no=text=>{c.send({t:'no',text});setTimeout(()=>c.close(),400)};if(m.v!==PROTO)return no(later('版本不同，請大家都重新整理頁面。'));if(!m.r&&(long(this.set)||long(this.race?.set)))return no(later('這個房間選了長途賽道，請重新整理頁面再加入。'));const k=await mark(typeof m.key==='string'?m.key:'');if(run!==this.run||!this.host||!c.open)return;
+  const seat=k&&this.race?.field.find(o=>o.k===k),same=!!seat&&m.n===this.n&&(!!m.live||!this.over(seat.id)&&this.may(m));let p=k&&this.players.find(o=>o.k===k);if(p?.host)return no(later('這個房間已經在你的另一個分頁開著。'));
+  if(p){const o=this.links.get(p.id);if(o){o.pid=null;o.close()}}else{if(this.players.length>=MAX)return no(later('房間滿了，最多六個人。'));
    const name=seat?.name??this.unique(cleanName(m.name));p={id:seat?.id??this.fresh(),name,watt:false,look:'',kit:'',suit:'',busy:false,host:false,away:false,k};this.players.push(p)}
   this.free(p.id);p.away=false;p.watt=!!m.watt;p.look=cleanLook(m.look);p.kit=cleanLook(m.kit);p.suit=cleanLook(m.suit);p.r=int(m.r,0,99);c.pid=p.id;this.links.set(p.id,c);c.send({t:'hi',id:p.id});const riding=p.busy;p.busy=same;this.share();
   if(!same){if(riding)this.cast({t:'out',n:this.n,id:p.id});if(this.race)c.send({t:'load',watch:true,race:this.race,late:this.sofar()});return}
@@ -146,7 +149,7 @@ export class Room{
 
  // ---- guest
  told(m){if(m.t==='pong'){const r=now()-num(m.at,0,1e12);if(r>=0&&r<4000)this.rtt=this.rtt?Math.min(r,this.rtt*1.1):r}
-  else if(m.t==='room'){const was=this.players.find(p=>p.host)?.id;this.players=cleanList(m.players);this.set=cleanSet(m.set);this.opening=int(m.open,0,1e6);this.won=int(m.won,0,1e6);const h=this.players.find(p=>p.host);if(was!==undefined&&h&&h.id!==was)this.on.news(`${h.name} 接手當房主`);this.on.change()}
+  else if(m.t==='room'){const was=this.players.find(p=>p.host)?.id;this.players=cleanList(m.players);this.set=cleanSet(m.set);this.opening=int(m.open,0,1e6);this.won=int(m.won,0,1e6);const h=this.players.find(p=>p.host);if(was!==undefined&&h&&h.id!==was)this.on.news(tr`${h.name} 接手當房主`);this.on.change()}
   else if(m.t==='load'){const r=m.race,field=(Array.isArray(r?.field)?r.field:[]).slice(0,MAX).map(cleanSeat);const ride=!m.watch&&field.some(p=>p.id===this.id),race={n:int(r.n,1,1e6),seed:int(r.seed,0,1e6),set:cleanSet(r.set),field},l=m.late;if(m.watch&&this.riding&&race.n===this.n)return;this.forget(race.n,race);this.riding=ride;
    if(l){const clock=num(l.clock,-1,1e5);if(clock>=0)this.began=now()-clock*1000-this.rtt/2;for(const e of(Array.isArray(l.states)?l.states:[]).slice(0,MAX)){const a=cleanState(e?.[1]);if(a)this.last.set(int(e[0],0,1e6),a)}this.relog(l.log,true);if(ride)this.on.load(race,{clock:this.clock})}else if(ride)this.on.load(race,null)}
   else if(m.t==='go'&&m.n===this.n&&!this.began)this.go(num(m.at,0,1e5)+this.rtt/2000);   // at: how long the race is under way, for a rider who lost the hub before the start

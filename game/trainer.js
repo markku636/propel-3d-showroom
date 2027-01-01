@@ -1,5 +1,6 @@
 // Bluetooth: a smart trainer, a power meter, a cadence sensor and a heart rate strap or watch, each found, read and kept connected on its own, and the slope of the road for the trainer.
 // Standard services only: Cycling Power (0x1818), Fitness Machine (0x1826) for numbers and resistance, Cycling Speed and Cadence (0x1816), Heart Rate (0x180D), Battery (0x180F).
+import {tr} from './i18n.js?v=01020100';
 const CPS=0x1818,FTMS=0x1826,CSC=0x1816,HRS=0x180d,BATTERY=0x180f,INFO=0x180a,POWER=0x2a63,BIKE=0x2ad2,CONTROL=0x2ad9,STATUS=0x2ada,FEATURE=0x2acc,TURNS=0x2a5b,CAN=0x2a5c,PULSE=0x2a37,LEVEL=0x2a19,RANGE=0x2ad8;
 // Two makers' own ways to set the resistance: CycleOps' service, and Wahoo's characteristic inside Cycling Power. Only looked for and reported, never written to: nobody here has seen them work on this trainer.
 const OWN='c0f4013a-a837-4165-bab9-654ef70747c6',WAHOO='a026e005-0a7d-4ab3-97fa-f1500f9feb8b';
@@ -24,23 +25,23 @@ export function slopeBytes(percent){const b=new DataView(new ArrayBuffer(7));b.s
 export function wattBytes(w,[lo,hi]=[0,2000]){const b=new DataView(new ArrayBuffer(3));b.setUint8(0,5);b.setInt16(1,clamp(Math.round(w),lo,hi),true);return b}
 
 // how to wake each kind of device, and who may be holding on to it
-export const TIPS={trainer:'確認訓練台插了電，踩幾下，再關掉手機和電腦上的 Zwift、Saris 等 App。訓練台通常一次只能連一個 App。',power:'轉幾圈曲柄喚醒功率計，再關掉其他正在連它的 App。',cadence:'轉幾圈曲柄喚醒感測器，再關掉其他正在連它的 App。',heart:'手錶要先打開「廣播心率」；心率帶要戴好，電極沾一點水。',any:'先踩幾下叫醒它，再關掉 Zwift、原廠 App 和車錶，它通常一次只能連一個。'};
-const NONE={'no power':'這個裝置沒有提供功率資料，請換一個裝置。','no cadence':'這個裝置沒有踏頻資料，它可能只量車速。請換一個裝置。','no heart':'這個裝置沒有提供心率資料。手錶要先打開「廣播心率」。','no use':'這個裝置沒有功率、踏頻或心率資料。它可能只量車速，或不是單車用的，請換一個。'};
+export const TIPS={trainer:tr('確認訓練台插了電，踩幾下，再關掉手機和電腦上的 Zwift、Saris 等 App。訓練台通常一次只能連一個 App。'),power:tr('轉幾圈曲柄喚醒功率計，再關掉其他正在連它的 App。'),cadence:tr('轉幾圈曲柄喚醒感測器，再關掉其他正在連它的 App。'),heart:tr('手錶要先打開「廣播心率」；心率帶要戴好，電極沾一點水。'),any:tr('先踩幾下叫醒它，再關掉 Zwift、原廠 App 和車錶，它通常一次只能連一個。')};
+const NONE={'no power':tr('這個裝置沒有提供功率資料，請換一個裝置。'),'no cadence':tr('這個裝置沒有踏頻資料，它可能只量車速。請換一個裝置。'),'no heart':tr('這個裝置沒有提供心率資料。手錶要先打開「廣播心率」。'),'no use':tr('這個裝置沒有功率、踏頻或心率資料。它可能只量車速，或不是單車用的，請換一個。')};
 // the reason in words that say what to do next
 export function why(e,slot,name=''){const m=String(e?.message||''),tip=TIPS[slot]||'';if(NONE[m])return NONE[m];
- if(e?.name==='SecurityError'||/authenti|authoriz|insufficient|encrypt|permitted/i.test(m))return`${name?name+' ':'這個裝置'}要先同意配對。看看電腦或手機，還有裝置本身，有沒有跳出配對提示，同意後再按一次。`;
- if(/no longer in range|doesn't exist/i.test(m))return`找不到${name?` ${name} `:'它'}，可能睡著了或離太遠。`+tip;if(m==='timeout')return'等了很久都沒有回應。'+tip;if(m==='cut off')return'連上後馬上又斷了，可能離太遠，或被別的 App 占住。'+tip;return'沒有連上。'+tip}
+ if(e?.name==='SecurityError'||/authenti|authoriz|insufficient|encrypt|permitted/i.test(m))return tr`${name?name+' ':tr('這個裝置')}要先同意配對。看看電腦或手機，還有裝置本身，有沒有跳出配對提示，同意後再按一次。`;
+ if(/no longer in range|doesn't exist/i.test(m))return tr`找不到${name?` ${name} `:tr('它')}，可能睡著了或離太遠。`+tip;if(m==='timeout')return tr('等了很久都沒有回應。')+tip;if(m==='cut off')return tr('連上後馬上又斷了，可能離太遠，或被別的 App 占住。')+tip;return tr('沒有連上。')+tip}
 
 // where each system keeps its switch for Bluetooth in the browser
-const PLACE=()=>{const u=navigator.userAgent||'';return/Android/.test(u)?'請到手機的「設定」，在 Chrome 的權限裡允許「附近的裝置」（較舊的手機是「位置」），再試一次。':/Mac/.test(u)?'請到「系統設定」的「隱私權與安全性」，在「藍牙」裡打開這個瀏覽器，重開瀏覽器後再試一次。':/Windows/.test(u)?'請到 Windows「設定」的「藍牙與裝置」確認藍牙已打開，再試一次。':'請在系統和瀏覽器的設定裡允許藍牙，再試一次。'};
+const PLACE=()=>{const u=navigator.userAgent||'';return/Android/.test(u)?tr('請到手機的「設定」，在 Chrome 的權限裡允許「附近的裝置」（較舊的手機是「位置」），再試一次。'):/Mac/.test(u)?tr('請到「系統設定」的「隱私權與安全性」，在「藍牙」裡打開這個瀏覽器，重開瀏覽器後再試一次。'):/Windows/.test(u)?tr('請到 Windows「設定」的「藍牙與裝置」確認藍牙已打開，再試一次。'):tr('請在系統和瀏覽器的設定裡允許藍牙，再試一次。')};
 // why the browser's list did not open. Chrome gives them all the same name, NotFoundError, so only the words tell a closed list from a refusal. '' = the rider closed it
 export function refusal(e){const m=String(e?.message||'');
- if(/adapter|low energy/i.test(m))return'找不到可以用的藍牙，可能沒有打開。'+PLACE();if(/denied/i.test(m)||e?.name==='SecurityError'||e?.name==='NotAllowedError')return'瀏覽器沒有使用藍牙的權限。'+PLACE();
- if(/disabled/i.test(m))return'這個瀏覽器的藍牙功能被關掉了，可能是瀏覽器設定或公司的規定。請換一台裝置，或改用 Chrome 或 Edge。';return e?.name==='NotFoundError'?'':'瀏覽器沒有打開裝置清單。'+PLACE()}
+ if(/adapter|low energy/i.test(m))return tr('找不到可以用的藍牙，可能沒有打開。')+PLACE();if(/denied/i.test(m)||e?.name==='SecurityError'||e?.name==='NotAllowedError')return tr('瀏覽器沒有使用藍牙的權限。')+PLACE();
+ if(/disabled/i.test(m))return tr('這個瀏覽器的藍牙功能被關掉了，可能是瀏覽器設定或公司的規定。請換一台裝置，或改用 Chrome 或 Edge。');return e?.name==='NotFoundError'?'':tr('瀏覽器沒有打開裝置清單。')+PLACE()}
 
 // one Bluetooth device. What it can do is found out by listening: watts, cadence, resistance
 export class Link{
- constructor(dev,onchange=()=>{}){this.dev=dev;this.name=dev.name||'感測器';this.onchange=onchange;this.state='off';this.error='';this.facts=null;this.tested='';this.clear()}
+ constructor(dev,onchange=()=>{}){this.dev=dev;this.name=dev.name||tr('感測器');this.onchange=onchange;this.state='off';this.error='';this.facts=null;this.tested='';this.clear()}
  clear(){this.w=0;this.rpm=0;this.bpm=0;this.beat=0;this.got=0;this.since=0;this.battery=null;this.seen=0;this.turned=0;this.heard=0;this.moved=0;this.crank=null;this.fromPower=false;this.control=null;this.ready=false;this.sent=null;this.held=null;this.range=undefined;this.goal=0;this.now=0}
  get on(){return this.state==='on'}
  // a trainer that has gone quiet counts as not pedalling, so the bike never rides on by itself
@@ -75,8 +76,8 @@ export class Link{
   const maker=await text(0x2a29),model=await text(0x2a24),firmware=await text(0x2a26),wahoo=!!(cps&&await char(cps,WAHOO));ok();this.since=performance.now();
   this.facts={maker,model,firmware,a,b,c,h,csc:!!csc,ftms:!!ftms,can,own:!!own,wahoo};this.set('on')}
  // everything that helps to find out why a device does not do what it should
- get notes(){const f=this.facts;if(!f||!this.on)return[];const yes=x=>x?'有':'沒有',secs=(performance.now()-this.since)/1000;return[['裝置',[f.maker,this.name,f.model&&`(${f.model})`].filter(Boolean).join(' ')],['韌體',f.firmware||'沒有提供'],['電量',this.battery===null?'沒有提供':this.battery+'%'],['功率 1818',yes(f.a)],['踏頻 1816',f.c?'有':f.csc?'只有車速':'沒有'],['心率 180D',yes(f.h)],['健身器材 1826',yes(f.ftms)],
-  ...(this.slot==='trainer'?[['FTMS 阻力控制 2AD9',yes(this.control)],...(f.can?[['自稱能模擬坡度',f.can.slope?'能':'不能'],['自稱能固定瓦數',f.can.watts?'能':'不能']]:[]),['CycleOps 專用控制',f.own?'有':'沒有找到'],['Wahoo 專用控制',f.wahoo?'有':'沒有找到'],['阻力測試',this.tested||'還沒測']]:[]),['收到的資料',`${this.got} 筆${secs>2?`，每秒 ${(this.got/secs).toFixed(1)} 筆`:''}`]]}
+ get notes(){const f=this.facts;if(!f||!this.on)return[];const yes=x=>x?tr('有'):tr('沒有'),secs=(performance.now()-this.since)/1000;return[[tr('裝置'),[f.maker,this.name,f.model&&`(${f.model})`].filter(Boolean).join(' ')],[tr('韌體'),f.firmware||tr('沒有提供')],[tr('電量'),this.battery===null?tr('沒有提供'):this.battery+'%'],[tr('功率 1818'),yes(f.a)],[tr('踏頻 1816'),f.c?tr('有'):f.csc?tr('只有車速'):tr('沒有')],[tr('心率 180D'),yes(f.h)],[tr('健身器材 1826'),yes(f.ftms)],
+  ...(this.slot==='trainer'?[[tr('FTMS 阻力控制 2AD9'),yes(this.control)],...(f.can?[[tr('自稱能模擬坡度'),f.can.slope?tr('能'):tr('不能')],[tr('自稱能固定瓦數'),f.can.watts?tr('能'):tr('不能')]]:[]),[tr('CycleOps 專用控制'),f.own?tr('有'):tr('沒有找到')],[tr('Wahoo 專用控制'),f.wahoo?tr('有'):tr('沒有找到')],[tr('阻力測試'),this.tested||tr('還沒測')]]:[]),[tr('收到的資料'),tr`${this.got} 筆${secs>2?tr`，每秒 ${(this.got/secs).toFixed(1)} 筆`:''}`]]}
  pulse(n){if(n){this.bpm=n;this.beat=performance.now()}}
  power(o){this.fromPower=true;this.w=o.watts;this.seen=performance.now();if(o.crank&&!this.cadence_)this.turns(o)}
  // the counter and its clock (1/1024 s) both start again from 0 after 65535; the same count twice means that the crank stands still
@@ -88,7 +89,7 @@ export class Link{
   this.tries=0;
   // about ten minutes in all: long enough to change a battery or to pull out the wrong plug
   for(const s of[1,2,3,5,5,8,8,10,10,15,15,...Array(17).fill(30)]){this.next=performance.now()+s*1000;await Promise.race([wait(s*1000),new Promise(r=>this.wake=r)]);this.wake=null;if(my!==this.run)return;this.next=0;this.tries++;this.onchange(this);if(my!==this.run)return;try{await this.link(my);return}catch(e){if(my!==this.run)return;try{d.gatt.disconnect()}catch{}}}
-  this.leave();this.set('off',`${this.name} 斷線了，試了十分鐘都沒有連上。請喚醒它，再按「重新連接」。`)}
+  this.leave();this.set('off',tr`${this.name} 斷線了，試了十分鐘都沒有連上。請喚醒它，再按「重新連接」。`)}
  // do not wait for the next try
  hurry(){this.wake?.()}
  // seconds until the next try, 0 while one is under way
@@ -103,23 +104,23 @@ export class Link{
  // a number of watts to hold, whatever the gear and the cadence. Called often: sends only a new number, at most once a second
  get holds(){return!!this.control&&!!this.facts?.can?.watts}
  hold(w){if(!this.on||!this.holds||this.busy)return;const t=performance.now();w=Math.round(w);if(t-(this.at||0)<1000||this.held!==null&&Math.abs(w-this.held)<2)return;this.at=t;this.busy=this.fix(w).finally(()=>this.busy=null)}
- async fix(w){if(!await this.begin())return;if(await this.send(wattBytes(w,this.range))){this.held=w;this.sent=null;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused('訓練台沒有照課表調整阻力，這次請自己換檔。')}
- async begin(){if(this.ready)return true;if(!await this.send(Uint8Array.of(0))){this.refused('訓練台不接受阻力控制，這次只讀功率。');return false}await this.send(Uint8Array.of(7));return this.ready=true}
+ async fix(w){if(!await this.begin())return;if(await this.send(wattBytes(w,this.range))){this.held=w;this.sent=null;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused(tr('訓練台沒有照課表調整阻力，這次請自己換檔。'))}
+ async begin(){if(this.ready)return true;if(!await this.send(Uint8Array.of(0))){this.refused(tr('訓練台不接受阻力控制，這次只讀功率。'));return false}await this.send(Uint8Array.of(7));return this.ready=true}
  async push(p){if(!await this.begin())return
-  if(await this.send(slopeBytes(p))){this.now=this.sent=p;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused('訓練台沒有回應坡度指令，已停止調整阻力。')}
+  if(await this.send(slopeBytes(p))){this.now=this.sent=p;this.miss=0}else if((this.miss=(this.miss||0)+1)>3)this.refused(tr('訓練台沒有回應坡度指令，已停止調整阻力。'))}
  refused(why){this.control=null;this.ready=false;if(this.on)this.set('on',why)}
  // back to a level road, and hand the resistance back
  async flat(){while(this.busy)await this.busy;if(!this.ready||!this.control)return;this.busy=(async()=>{await this.send(slopeBytes(0));await this.send(Uint8Array.of(1));this.ready=false;this.now=this.goal=0;this.sent=this.held=null})().finally(()=>this.busy=null);await this.busy}
  // six seconds of a 5 % climb while the rider pedals on, then level again: shows whether this trainer lets a web page set its resistance
  async trial(hold=6000){if(!this.on||!this.control)return false;while(this.busy)await this.busy;let good=false;
-  this.busy=(async()=>{const bad=what=>{this.tested=`不接受${what}（${{0:'沒有回應',2:'不支援',3:'數值不對',4:'執行失敗',5:'沒有權限'}[this.code]||'代碼 '+this.code}）`};
-   if(!await this.send(Uint8Array.of(0)))return bad('阻力控制');await this.send(Uint8Array.of(7));this.ready=true;if(!await this.send(slopeBytes(5)))bad('坡度指令');else{good=true;this.tested='接受坡度指令'}
+  this.busy=(async()=>{const bad=what=>{this.tested=tr`不接受${what}（${{0:tr('沒有回應'),2:tr('不支援'),3:tr('數值不對'),4:tr('執行失敗'),5:tr('沒有權限')}[this.code]||tr`代碼 ${this.code}`}）`};
+   if(!await this.send(Uint8Array.of(0)))return bad(tr('阻力控制'));await this.send(Uint8Array.of(7));this.ready=true;if(!await this.send(slopeBytes(5)))bad(tr('坡度指令'));else{good=true;this.tested=tr('接受坡度指令')}
    if(good)await wait(hold);await this.send(slopeBytes(0));await this.send(Uint8Array.of(1));this.ready=false;this.now=this.goal=0;this.sent=null})().finally(()=>this.busy=null);await this.busy;return good}
 }
 
 // The rider's sensors: four places, any of which may be empty, and one device may fill several of them.
 // Watts come from the power meter before the trainer, cadence from its own sensor before the others, unless the rider chooses. When a source fails the next one steps in.
-export const SLOTS={trainer:'訓練台',power:'功率計',cadence:'踏頻感測器',heart:'心率'};
+export const SLOTS={trainer:tr('訓練台'),power:tr('功率計'),cadence:tr('踏頻感測器'),heart:tr('心率')};
 const FIRST={watts:['power','trainer'],rpm:['cadence','power','trainer'],bpm:['heart','trainer','power']},NEED={trainer:'power',power:'power',cadence:'cadence',heart:'heart'};
 const FILTERS={trainer:[{services:[CPS]},{services:[FTMS]},...NAMES.map(namePrefix=>({namePrefix}))],power:[{services:[CPS]}],cadence:[{services:[CSC]},{services:[CPS]}],heart:[{services:[HRS]}]};
 const ANY=[...FILTERS.trainer,{services:[CSC]},{services:[HRS]}];
@@ -138,14 +139,14 @@ export class Trainer{
   try{if(b?.getDevices)for(const d of await b.getDevices())for(const k in this.known)if(!this.last[k]&&this.known[k].id===d.id)this.last[k]=d}catch{}this.onchange(this)}
  // must be called from a click. all: list every device, for one that does not say what it is. name: only the device of last time
  async pick(slot='trainer',all=false,name=''){const b=navigator.bluetooth;let d;this.hints[slot]='';
-  try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:name?[{name}]:FILTERS[slot],optionalServices:EXTRA})}catch(e){const no=refusal(e);if(no)this.errors[slot]=this.error=no;else{this.errors[slot]='';this.hints[slot]=`清單裡沒有${name||'它'}？${TIPS[slot]}`+(all?'':name?'還是沒有，就按「換一個」。':'還是沒有，就按「列出所有藍牙裝置」。')}this.onchange(this);return false}
+  try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:name?[{name}]:FILTERS[slot],optionalServices:EXTRA})}catch(e){const no=refusal(e);if(no)this.errors[slot]=this.error=no;else{this.errors[slot]='';this.hints[slot]=tr`清單裡沒有${name||tr('它')}？${TIPS[slot]}`+(all?'':name?tr('還是沒有，就按「換一個」。'):tr('還是沒有，就按「列出所有藍牙裝置」。'))}this.onchange(this);return false}
   this.errors[slot]=this.error='';return this.take(slot,d)}
  // one list for every kind of device; what it turns out to be decides its place. all: also devices that do not say what they are
  async find(all=false){const b=navigator.bluetooth;let d;this.problem=null;this.asking=true;this.onchange(this);
   try{d=await b.requestDevice(all?{acceptAllDevices:true,optionalServices:EXTRA}:{filters:ANY,optionalServices:EXTRA})}catch(e){const text=refusal(e);this.problem=text?{text}:{closed:true,all}}finally{this.asking=false}
   if(!d){this.onchange(this);return false}return this.join(d)}
  // connects to a device and only then sees where it belongs
- async join(d){this.problem=null;const old=this.links.find(l=>l.dev===d||l.dev?.id===d.id);if(old){this.problem={text:`${old.name} 已經連著了。`,mild:true};old.hurry();this.onchange(this);return true}
+ async join(d){this.problem=null;const old=this.links.find(l=>l.dev===d||l.dev?.id===d.id);if(old){this.problem={text:tr`${old.name} 已經連著了。`,mild:true};old.hurry();this.onchange(this);return true}
   const l=this.finding=new Link(d,x=>this.heard(x)),ok=await l.open('any','any');if(this.finding!==l)return false;this.finding=null;if(!ok){this.onchange(this);return false}
   const k=this.place(l);this.drop(k);this.slots[k]=l;l.slot=k;l.need=NEED[k];this.errors[k]=this.hints[k]='';this.keep(k,d);this.newest=k;this.onchange(this);return true}
  place(l){if(!l.power_)return l.cadence_?'cadence':'heart';const k=l.control||l.facts?.ftms||TRAINERS.test(l.name)?'trainer':'power',o=k==='power'?'trainer':'power';return this.slots[k]&&!this.slots[o]?o:k}
@@ -184,7 +185,7 @@ export class Trainer{
  get watts(){const k=this.source('watts');return k?this.slots[k].watts:0}
  get cadence(){const k=this.source('rpm');return k?this.slots[k].cadence:0}
  get heart(){const k=this.source('bpm');return k?this.slots[k].heart:0}
- get name(){return this.links.map(l=>l.name).join('、')}
+ get name(){return this.links.map(l=>l.name).join(tr('、'))}
  get notes(){return this.links.flatMap((l,i)=>[...(i?[['','']]:[]),...l.notes])}
  get control(){return this.slots.trainer?.control}
  slope(p){this.slots.trainer?.slope(p)}

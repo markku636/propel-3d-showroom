@@ -1,8 +1,9 @@
 // Steering by tilting the phone: the maths, the permission that iPhone asks for, and the switch in the menu and on the pause screen.
+import {tr} from './i18n.js?v=01020100';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 export const DEAD=2.5;                                   // degrees around the middle that do nothing
 export const FULL={low:34,mid:25,high:17};               // degrees for the bars all the way over; below the angle at which a phone turns its picture
-const LEVEL=[['low','低'],['mid','中'],['high','高']];
+const LEVEL=[['low',tr('低')],['mid',tr('中')],['high',tr('高')]];
 
 // which way is up, seen from the phone: x to the right edge, y to the top edge, z out of the glass. The compass angle plays no part, and holding the phone upright is no special case
 export const up=(beta,gamma)=>{const b=beta*RAD,g=gamma*RAD,c=Math.cos(b);return[-c*Math.sin(g),Math.sin(b),c*Math.cos(g)]};
@@ -42,13 +43,13 @@ export class Aim{
 const turned=()=>{const a=typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0;return(a%360+360)%360};
 const APPLE=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const SAY={
- off:'打開後，左右傾斜手機就能轉彎。',
- on:'左右傾斜手機就能轉彎，左右按鈕也能用。',
- wait:'正在等手機的傾斜資料。',
- ask:'每次重新打開這一頁，iPhone 都可能再問一次。點「開」或開始騎，再按「允許」。',
- denied:'沒有拿到動作感測的權限，請先用左右按鈕轉彎。要再試，先把瀏覽器完全關掉再打開這一頁，再點「開」，出現詢問時按「允許」。',
- none:'這支手機沒有傳來傾斜資料，請用左右按鈕轉彎。可能是瀏覽器關掉了動作感測。',
- never:'這個瀏覽器讀不到手機的傾斜，請用左右按鈕轉彎。'};
+ off:tr('打開後，左右傾斜手機就能轉彎。'),
+ on:tr('左右傾斜手機就能轉彎，左右按鈕也能用。'),
+ wait:tr('正在等手機的傾斜資料。'),
+ ask:tr('每次重新打開這一頁，iPhone 都可能再問一次。點「開」或開始騎，再按「允許」。'),
+ denied:tr('沒有拿到動作感測的權限，請先用左右按鈕轉彎。要再試，先把瀏覽器完全關掉再打開這一頁，再點「開」，出現詢問時按「允許」。'),
+ none:tr('這支手機沒有傳來傾斜資料，請用左右按鈕轉彎。可能是瀏覽器關掉了動作感測。'),
+ never:tr('這個瀏覽器讀不到手機的傾斜，請用左右按鈕轉彎。')};
 
 export class Tilt{
  // state: off, ask (needs a tap), wait (for the first reading), on, none (no readings come), denied, never
@@ -72,7 +73,7 @@ export class Tilt{
  // adds the tilt to what the keys, buttons and controller say. Whoever presses left or right means it
  steer(k,dt,{settle,live}){if(this.state!=='on'||this.watts()||!live)return k;const t=this.aim.steer(dt,performance.now(),{turn:turned(),full:FULL[this.level],settle});if(!k.left&&!k.right)k[t<0?'left':'right']=Math.abs(t);return k}
  // once for each new state: what the rider has to know on the road
- note(){const s=this.watts()||this.state===this.told?'':this.state;if(s!=='ask'&&s!=='none'&&s!=='denied')return'';this.told=s;return s==='ask'?'傾斜轉向還沒打開，請按暫停再點「開」':'傾斜不能用，請用左右按鈕轉彎'}
+ note(){const s=this.watts()||this.state===this.told?'':this.state;if(s!=='ask'&&s!=='none'&&s!=='denied')return'';this.told=s;return s==='ask'?tr('傾斜轉向還沒打開，請按暫停再點「開」'):tr('傾斜不能用，請用左右按鈕轉彎')}
  // the picture stays the way it is while riding. Only in full screen, and not at all on iPhone and iPad
  async hold(mode){this.show();if(mode==='menu'||mode==='garage')return this.free();if(mode!=='race'||!this.wanted||this.watts()||this.locked&&document.fullscreenElement||APPLE()||!screen.orientation?.lock)return;
   this.locked=true;try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen({navigationUI:'hide'});this.full=true}await screen.orientation.lock(screen.orientation.type)}catch{}
@@ -80,9 +81,9 @@ export class Tilt{
  free(force){if(!this.locked&&!force)return;this.locked=false;try{screen.orientation.unlock()}catch{}if(this.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.full=false}
  // the switch, the same in the menu and on the pause screen
  panel(el,middle){if(!this.touch){el.hidden=true;return}
-  el.innerHTML=`<div class="row"><span class="lab">傾斜</span><div class="pick" role="group" aria-label="傾斜轉向"><button type="button" data-on="0">關</button><button type="button" data-on="1">開</button></div>${middle?'<button type="button" class="text" data-mid>重新置中</button>':''}</div><div class="row" data-fine><span class="lab">靈敏度</span><div class="pick" role="group" aria-label="傾斜靈敏度">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level){this.level=d.level;this.keep();this.show()}else if('mid'in d){this.aim.centre();this.show('按「繼續」時，手機怎麼拿就是正中間。')}});
+  el.innerHTML=`<div class="row"><span class="lab">${tr('傾斜')}</span><div class="pick" role="group" aria-label="${tr('傾斜轉向')}"><button type="button" data-on="0">${tr('關')}</button><button type="button" data-on="1">${tr('開')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:''}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level){this.level=d.level;this.keep();this.show()}else if('mid'in d){this.aim.centre();this.show(tr('按「繼續」時，手機怎麼拿就是正中間。'))}});
   this.panels.push(el);this.show()}
  show(extra){const s=this.state,on=this.wanted&&s!=='ask';for(const el of this.panels){const q=x=>el.querySelector(x);q('[data-on="1"]').setAttribute('aria-pressed',on);q('[data-on="0"]').setAttribute('aria-pressed',!on);q('[data-on="1"]').disabled=s==='never';q('[data-fine]').hidden=!on;for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.level);const m=q('[data-mid]');if(m)m.hidden=s!=='on';
-   q('p').textContent=extra||(s!=='off'&&this.watts()?'用真實功率騎時，車子會自己轉彎，傾斜不會作用。':SAY[s]+(s!=='on'?'':APPLE()?'iPhone 不能鎖定畫面方向，轉太斜時畫面會跟著轉。':screen.orientation?.lock?'騎的時候會用全螢幕，畫面才不會跟著轉。':''))}}
+   q('p').textContent=extra||(s!=='off'&&this.watts()?tr('用真實功率騎時，車子會自己轉彎，傾斜不會作用。'):SAY[s]+(s!=='on'?'':APPLE()?tr('iPhone 不能鎖定畫面方向，轉太斜時畫面會跟著轉。'):screen.orientation?.lock?tr('騎的時候會用全螢幕，畫面才不會跟著轉。'):''))}}
 }

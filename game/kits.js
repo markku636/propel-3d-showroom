@@ -2,26 +2,27 @@
 // A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
 // r3 is for everything that came on 2026-12-31: the seal, three helmets, four colours, matt and pearl. It has two more fields, and pages from before cannot read it, so the others in a room get the closest older rider beside it (older).
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
-import {colours} from './finish.js?v=12292400';
+import {tr} from './i18n.js?v=01020100';
+import {colours} from './finish.js?v=01020100';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
- {name:'跟車同色',note:'顏色跟著車架走，胸口斜斜分成兩色',c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
- {name:'夜行',note:'全黑，一條線會隨角度變色',c:['#0d0e11','#2a2d35','#a3a8b8','#0b0c0e'],sleeve:1,socks:'#0d0e11',shoes:'#0d0e11',gloves:'#0b0c0e',head:[2,0,1]},
- {name:'霓虹',note:'像地形圖的細線，晚上會發光',c:['#121524','#c4507f','#58b4c6','#0d0f19'],sleeve:1,socks:'#121524',shoes:'#121524',gloves:'#0d0f19',head:[2,0,3]},
- {name:'熔岩',note:'深灰石紋，下擺透出暗紅',c:['#1a191c','#a63a20','#e09a4c','#101011'],sleeve:0,socks:'#141012',shoes:'#1a191c',gloves:'#101011',head:[1,0,2]},
- {name:'冰川',note:'白到灰藍的小切面',c:['#eceff1','#4f7f9f','#b4cdd9','#172436'],sleeve:0,socks:'#f0f3f5',shoes:'#f0f3f5',gloves:'#14233d',head:[1,0,3]},
- {name:'夕暮',note:'深紫到淡橘的漸層',c:['#3b2850','#a8566e','#dcab84','#1f1629'],sleeve:0,socks:'#ece6df',shoes:'#ece6df',gloves:'#1f1629',head:[0,1,5]},
- {name:'林道',note:'低調的灰綠迷彩',c:['#5d6652','#363d33','#c3cb8c','#1b1f1a'],sleeve:0,socks:'#363d33',shoes:'#1b1f1a',gloves:'#1b1f1a',head:[0,1,4]},
- {name:'閃電',note:'黃黑兩色，一道鋸齒',c:['#e3bd36','#17181a','#efece3','#111214'],sleeve:0,socks:'#131313',shoes:'#17181a',gloves:'#131313',head:[1,0,0]}];
+ {name:tr('跟車同色'),note:tr('顏色跟著車架走，胸口斜斜分成兩色'),c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
+ {name:tr('夜行'),note:tr('全黑，一條線會隨角度變色'),c:['#0d0e11','#2a2d35','#a3a8b8','#0b0c0e'],sleeve:1,socks:'#0d0e11',shoes:'#0d0e11',gloves:'#0b0c0e',head:[2,0,1]},
+ {name:tr('霓虹'),note:tr('像地形圖的細線，晚上會發光'),c:['#121524','#c4507f','#58b4c6','#0d0f19'],sleeve:1,socks:'#121524',shoes:'#121524',gloves:'#0d0f19',head:[2,0,3]},
+ {name:tr('熔岩'),note:tr('深灰石紋，下擺透出暗紅'),c:['#1a191c','#a63a20','#e09a4c','#101011'],sleeve:0,socks:'#141012',shoes:'#1a191c',gloves:'#101011',head:[1,0,2]},
+ {name:tr('冰川'),note:tr('白到灰藍的小切面'),c:['#eceff1','#4f7f9f','#b4cdd9','#172436'],sleeve:0,socks:'#f0f3f5',shoes:'#f0f3f5',gloves:'#14233d',head:[1,0,3]},
+ {name:tr('夕暮'),note:tr('深紫到淡橘的漸層'),c:['#3b2850','#a8566e','#dcab84','#1f1629'],sleeve:0,socks:'#ece6df',shoes:'#ece6df',gloves:'#1f1629',head:[0,1,5]},
+ {name:tr('林道'),note:tr('低調的灰綠迷彩'),c:['#5d6652','#363d33','#c3cb8c','#1b1f1a'],sleeve:0,socks:'#363d33',shoes:'#1b1f1a',gloves:'#1b1f1a',head:[0,1,4]},
+ {name:tr('閃電'),note:tr('黃黑兩色，一道鋸齒'),c:['#e3bd36','#17181a','#efece3','#111214'],sleeve:0,socks:'#131313',shoes:'#17181a',gloves:'#131313',head:[1,0,0]}];
 // patterns that belong to no set
 const MORE=[{c:['#e6e3da','#e6e3da','#26344f','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417'},{c:['#1c2a47','#eceae4','#b04a4a','#101114'],sleeve:0,socks:'#f0efea',shoes:'#f0efea',gloves:'#131417'}];
-export const PATTERNS=['斜紋','蜂巢','流線','裂紋','碎冰','漸層','迷彩','閃電','素色','橫條'],SLEEVES=['短袖','長袖'];
+export const PATTERNS=[tr('斜紋'),tr('蜂巢'),tr('流線'),tr('裂紋'),tr('碎冰'),tr('漸層'),tr('迷彩'),tr('閃電'),tr('素色'),tr('橫條')],SLEEVES=[tr('短袖'),tr('長袖')];
 // what a coloured part can be: 0 the pattern's own colour (on a helmet: as the jersey, or one colour), 1 the bike's, then these
-export const PAINT=[['黑','#131417'],['白','#f0efea'],['灰','#8b9096'],['酒紅','#6d1730'],['紅','#d3202c'],['橘','#f0641e'],['黃','#f6c915'],['螢光黃','#c9f03a'],['綠','#1d8a4e'],['湖綠','#2ab8a6'],['天藍','#5fb4e6'],['藍','#1f5fc4'],['深藍','#16264a'],['紫','#6a35c2'],['粉紅','#f0567a'],['沙','#c9b08a'],['冰河藍','#a8c4d2'],['沙漠玫瑰','#c58a80'],['鼠尾草','#93a287'],['香檳','#d8c7a6']];
-export const HELMETS=['通風款','流線款','面罩款','長尾款','帽簷款','輕便款','光滑款','圓頂款','高帽'],VISOR=[2,3],SURFACE=['亮光','霧面','珍珠'],HAT=['#132747','#2fb56c'],EYES=['大片式','半框','不戴'],HAIRS=['短髮','馬尾','辮子','捲髮','剃光'],BEARDS=['不留','短鬍渣','落腮鬍'],BUILDS=['標準','精瘦','壯碩','窄肩'];
-export const LENS=[['煙黑','#2b2f36','#6b7079'],['藍紫','#5a35d6','#25c3e8'],['火紅','#e0301e','#ffb12a'],['冰藍','#7fd6ff','#e8fbff'],['翠綠','#0fae6a','#c8f04a'],['玫瑰金','#e58a7c','#ffd9a8']];
+export const PAINT=[[tr('黑'),'#131417'],[tr('白'),'#f0efea'],[tr('灰'),'#8b9096'],[tr('酒紅'),'#6d1730'],[tr('紅'),'#d3202c'],[tr('橘'),'#f0641e'],[tr('黃'),'#f6c915'],[tr('螢光黃'),'#c9f03a'],[tr('綠'),'#1d8a4e'],[tr('湖綠'),'#2ab8a6'],[tr('天藍'),'#5fb4e6'],[tr('藍'),'#1f5fc4'],[tr('深藍'),'#16264a'],[tr('紫'),'#6a35c2'],[tr('粉紅'),'#f0567a'],[tr('沙'),'#c9b08a'],[tr('冰河藍'),'#a8c4d2'],[tr('沙漠玫瑰'),'#c58a80'],[tr('鼠尾草'),'#93a287'],[tr('香檳'),'#d8c7a6']];
+export const HELMETS=[tr('通風款'),tr('流線款'),tr('面罩款'),tr('長尾款'),tr('帽簷款'),tr('輕便款'),tr('光滑款'),tr('圓頂款'),tr('高帽')],VISOR=[2,3],SURFACE=[tr('亮光'),tr('霧面'),tr('珍珠')],HAT=['#132747','#2fb56c'],EYES=[tr('大片式'),tr('半框'),tr('不戴')],HAIRS=[tr('短髮'),tr('馬尾'),tr('辮子'),tr('捲髮'),tr('剃光')],BEARDS=[tr('不留'),tr('短鬍渣'),tr('落腮鬍')],BUILDS=[tr('標準'),tr('精瘦'),tr('壯碩'),tr('窄肩')];
+export const LENS=[[tr('煙黑'),'#2b2f36','#6b7079'],[tr('藍紫'),'#5a35d6','#25c3e8'],[tr('火紅'),'#e0301e','#ffb12a'],[tr('冰藍'),'#7fd6ff','#e8fbff'],[tr('翠綠'),'#0fae6a','#c8f04a'],[tr('玫瑰金'),'#e58a7c','#ffd9a8']];
 export const SKINS=['#e6b899','#d29a75','#b97f58','#95603f','#6d4229','#43281b'],TONES=[0,.17,.36,.58,.80,1];
-export const HAIR=[['黑','#0f0d0c'],['深棕','#2e1c12'],['棕','#6a4123'],['金','#c79a52'],['紅棕','#8c3518'],['銀','#b9bcc2'],['湖藍','#1f93a8'],['粉','#d8628f']];
+export const HAIR=[[tr('黑'),'#0f0d0c'],[tr('深棕'),'#2e1c12'],[tr('棕'),'#6a4123'],[tr('金~hair'),'#c79a52'],[tr('紅棕'),'#8c3518'],[tr('銀'),'#b9bcc2'],[tr('湖藍'),'#1f93a8'],[tr('粉'),'#d8628f']];
 // field and how many choices it has
 const P=PAINT.length+2,P2=18,H2=5,FACE=[['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
 export const FIELDS=[['pattern',PATTERNS.length],['c0',P],['c1',P],['c2',P],['sleeve',SLEEVES.length],['helmet',HELMETS.length],['h0',P],['h1',P],...FACE],OLD=[['outfit',OUTFITS.length],['helmet',3],...FACE],

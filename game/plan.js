@@ -1,25 +1,27 @@
 // Structured workouts for riders on real watts: what each one asks for, the clock that runs through it, how well it was held, and the pictures of it. No page here, so a whole workout can also be run without a screen.
 // Every step is a share of the watts the rider can hold for an hour. kind: warm, work, rest, ride (long and even), cool, test (as hard as the rider can, so without a number)
+import {tr,later} from './i18n.js?v=01020100';
 const step=(kind,min,from,to=from,o={})=>({kind,secs:Math.round(min*60),from,to,...o});
 // n efforts with easy pedalling between them. set: many short efforts are counted and told as one block
-const sets=(n,on,hard,off,easy=.5,set=0)=>Array.from({length:n},(_,i)=>[step('work',on,hard,hard,{n:i+1,of:n,row:set?`第 ${set} 組，${n} 趟`:`第 ${i+1} 趟`}),...(i<n-1||set?[step('rest',off,easy)]:[])]).flat();
+const sets=(n,on,hard,off,easy=.5,set=0)=>Array.from({length:n},(_,i)=>[step('work',on,hard,hard,{n:i+1,of:n,row:set?tr`第 ${set} 組，${n} 趟`:tr`第 ${i+1} 趟`}),...(i<n-1||set?[step('rest',off,easy)]:[])]).flat();
 export const PLANS={
- easy:{name:'輕鬆騎',goal:'恢復或打底，全程能講話',steps:[step('warm',5,.45,.6),step('ride',20,.65,.65,{row:'輕鬆騎'}),step('cool',5,.55,.4)]},
- quick:{name:'二十分鐘快練',goal:'時間不多的日子',steps:[step('warm',6,.45,.75),...sets(5,1,1.1,1),step('cool',5,.55,.4)]},
- steady:{name:'穩定強度',goal:'練長時間穩穩出力，有點喘',steps:[step('warm',8,.45,.75),...sets(3,8,.88,4,.55),step('cool',5,.55,.4)]},
- limit:{name:'門檻',goal:'練能維持一小時的功率',steps:[step('warm',10,.45,.8),...sets(4,5,1,3),step('cool',6,.55,.4)]},
- high:{name:'高強度',goal:'練心肺的上限，很喘',steps:[step('warm',10,.45,.8),...sets(5,3,1.15,3),step('cool',8,.55,.4)]},
- burst:{name:'短衝',goal:'三十秒用力，三十秒放鬆',steps:[step('warm',10,.45,.8),...sets(10,.5,1.25,.5,.5,1),step('rest',5,.5),...sets(10,.5,1.25,.5,.5,2),step('cool',5,.55,.4)]},
- test:{name:'功率測試',goal:'盡全力騎二十分鐘，算出你的功率',steps:[step('warm',10,.45,.75),...sets(3,1,1,1,.5).map(s=>({...s,row:''})),step('rest',5,.5),step('test',20,null,null,{row:'全力二十分鐘'}),step('cool',5,.55,.4)]}};
+ easy:{name:later('輕鬆騎'),goal:tr('恢復或打底，全程能講話'),steps:[step('warm',5,.45,.6),step('ride',20,.65,.65,{row:tr('輕鬆騎')}),step('cool',5,.55,.4)]},
+ quick:{name:later('二十分鐘快練'),goal:tr('時間不多的日子'),steps:[step('warm',6,.45,.75),...sets(5,1,1.1,1),step('cool',5,.55,.4)]},
+ steady:{name:later('穩定強度'),goal:tr('練長時間穩穩出力，有點喘'),steps:[step('warm',8,.45,.75),...sets(3,8,.88,4,.55),step('cool',5,.55,.4)]},
+ limit:{name:later('門檻'),goal:tr('練能維持一小時的功率'),steps:[step('warm',10,.45,.8),...sets(4,5,1,3),step('cool',6,.55,.4)]},
+ high:{name:later('高強度'),goal:tr('練心肺的上限，很喘'),steps:[step('warm',10,.45,.8),...sets(5,3,1.15,3),step('cool',8,.55,.4)]},
+ burst:{name:later('短衝'),goal:tr('三十秒用力，三十秒放鬆'),steps:[step('warm',10,.45,.8),...sets(10,.5,1.25,.5,.5,1),step('rest',5,.5),...sets(10,.5,1.25,.5,.5,2),step('cool',5,.55,.4)]},
+ test:{name:later('功率測試'),goal:tr('盡全力騎二十分鐘，算出你的功率'),steps:[step('warm',10,.45,.75),...sets(3,1,1,1,.5).map(s=>({...s,row:''})),step('rest',5,.5),step('test',20,null,null,{row:tr('全力二十分鐘')}),step('cool',5,.55,.4)]}};
+for(const P of Object.values(PLANS)){P.zh=P.name;P.name=tr(P.name)}   // zh: as the records keep it
 export const TEST=.95;   // the hour that belongs to twenty minutes flat out, as commonly reckoned
 const lasts=p=>p.steps.reduce((s,x)=>s+x.secs,0);
 export const minutes=p=>Math.round(lasts(p)/60);
-const span=t=>t<60?`${t} 秒`:t%60?`${Math.floor(t/60)} 分 ${t%60} 秒`:`${t/60} 分鐘`;
+const span=t=>t<60?tr`${t} 秒`:t%60?tr`${Math.floor(t/60)} 分 ${t%60} 秒`:tr`${t/60} 分鐘`;
 const clock=t=>{t=Math.max(0,Math.ceil(t-1e-6));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
 // the hard part in a few words, in this rider's own watts
-export function gist(p,ftp){const w=p.steps.filter(s=>s.row&&s.kind!=='rest'),a=w[0],n=w.length;return a.kind==='test'?'20 分鐘，盡全力':`${n>1?n+' 趟 ':''}${span(a.secs)}，${Math.round(a.from*ftp)} W`}
-export const KIND={warm:'暖身',work:'出力',rest:'放鬆',ride:'穩穩騎',cool:'緩和',test:'盡全力'};
-export const label=s=>s.of?`第 ${s.n} 趟，共 ${s.of} 趟`:KIND[s.kind];
+export function gist(p,ftp){const w=p.steps.filter(s=>s.row&&s.kind!=='rest'),a=w[0],n=w.length;return a.kind==='test'?tr('20 分鐘，盡全力'):tr`${n>1?n+tr(' 趟 '):''}${span(a.secs)}，${Math.round(a.from*ftp)} W`}
+export const KIND={warm:tr('暖身'),work:tr('出力'),rest:tr('放鬆'),ride:tr('穩穩騎'),cool:tr('緩和'),test:tr('盡全力')};
+export const label=s=>s.of?tr`第 ${s.n} 趟，共 ${s.of} 趟`:KIND[s.kind];
 // how far from the number still counts as holding it: easy pedalling need not be exact
 export const slack=(w,kind)=>['work','ride'].includes(kind)?Math.max(10,w*.06):Math.max(20,w*.2);
 
@@ -67,6 +69,6 @@ export function picture(p,H=56,s=null){const all=lasts(p),X=t=>(t/all*W).toFixed
 // brings the line and the place up to date in a picture made with a session
 export function trace(el,s,H=56,end=false){const f=s.ftp(),Y=w=>(H-1-Math.min(TOP,w/f)/TOP*(H-3)).toFixed(1),x=s.t/s.total*W;let d='',pen=false;s.trace.forEach(([w,t],i)=>{if(!t){pen=false;return}d+=(pen?'L':'M')+((i+.5)/TRACE*W).toFixed(1)+' '+Y(w/t);pen=true});el.querySelector('.rode').setAttribute('d',d||'M0 0');el.querySelector('.gone').setAttribute('width',end?0:x.toFixed(2));el.querySelector('.here').setAttribute('d',end?'M0 0':`M${x.toFixed(2)} 0V${H}`)}
 // what is told when a step begins
-export const told=s=>{const w=s.want(),q=s.step;return`${label(q)}，${w===null?'盡你所能，配速要撐得完':q.from===q.to?w+' W':`${s.want(s.i,0)} 到 ${s.want(s.i,q.secs)} W`}，${span(q.secs)}`};
-export const coming=s=>{const q=s.plan.steps[s.i+1];if(!q)return'這是最後一段';const w=s.want(s.i+1,0);return`接下來 ${KIND[q.kind]} ${clock(q.secs)}${w===null?'':`，${w} W`}`};
+export const told=s=>{const w=s.want(),q=s.step;return tr`${label(q)}，${w===null?tr('盡你所能，配速要撐得完'):q.from===q.to?w+' W':tr`${s.want(s.i,0)} 到 ${s.want(s.i,q.secs)} W`}，${span(q.secs)}`};
+export const coming=s=>{const q=s.plan.steps[s.i+1];if(!q)return tr('這是最後一段');const w=s.want(s.i+1,0);return tr`接下來 ${KIND[q.kind]} ${clock(q.secs)}${w===null?'':tr`，${w} W`}`};
 export{clock as short,span};

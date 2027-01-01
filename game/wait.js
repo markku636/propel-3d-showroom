@@ -1,4 +1,5 @@
 // What the player sees while something is being prepared, and the preparing itself where the graphics chip needs time.
+import {tr} from './i18n.js?v=01020100';
 import * as THREE from 'three';
 // how big the files are once unpacked, in bytes, so that a download can be shown as a share. tests/loading.test.mjs keeps the list true
 export const SIZE={'light-all':84154,'light-propel':56908,'light-sl':196347,'light-pro':198613,'light-tcr':259605,'fine-all':198042,'fine-propel':179764,'fine-sl':623304,'fine-pro':630362,'fine-tcr':828376,rivals:27011,rider:553692,surface:609835,seal:170604,helmets:174438,people:100391,walkers:153050,'scene-mountain':605122,'scene-coast':799523,'scene-city':486790};
@@ -19,7 +20,7 @@ export class Jobs{
    // resolves when the player asks for another try
    fail:t=>new Promise(r=>{j.text=t;j.late=0;j.again=()=>{j.again=null;j.part=0;j.moved=this.now();r()};this.show()})}}
  get now_(){const t=this.now(),l=this.list.filter(j=>j.seen());return l.findLast(j=>j.again)||l.findLast(j=>t-j.t0>=j.late)||null}
- get text(){const j=this.now_;if(!j)return'';return j.again?j.text:this.now()-j.moved>QUIET?j.net?'網路比較慢，還在下載':'這個裝置要多一點時間，還在準備':`${j.text}${j.part>.005?` ${Math.round(Math.min(.99,j.part)*100)}%`:''}`}}
+ get text(){const j=this.now_;if(!j)return'';return j.again?j.text:this.now()-j.moved>QUIET?j.net?tr('網路比較慢，還在下載'):tr('這個裝置要多一點時間，還在準備'):`${j.text}${j.part>.005?` ${Math.round(Math.min(.99,j.part)*100)}%`:''}`}}
 // The small panel, always in the middle of the screen
 export class Wait extends Jobs{
  constructor(el){super();this.el=el;this.show=()=>this.paint();el.querySelector('button').onclick=()=>this.now_?.again?.();setInterval(()=>this.list.length&&this.paint(),240)}

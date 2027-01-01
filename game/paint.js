@@ -1,39 +1,40 @@
+import {tr} from './i18n.js?v=01020100';
 import {LOOKS} from './looks.js?v=12292400';
 // Frame paint: five factory colours and the buyer's own TYPE 1 to 3 taken from the showroom page, and Giant Taiwan's other production colours for these bikes, drawn by the shader in bike millimetres.
 // The production colours of Giant Taiwan's site, read on 2026-12-29 (list with page addresses in README.md). code: [name, bike, year and version, layout, matt?, paints, word mark, all word marks shown?]
 // Names are the site's. How each one is drawn on the bike is in looks.js; the layout and paints here, sampled from the product pictures, serve the round picture in the shop and the simpler bikes of the other riders. Paints are [colour, companion, kind], kind: 0 solid, 1 metallic, 3 colour-shifting, 4 polished, 5 speckled, 6 flakes.
 const COATS={
- carbon:['碳纖黑','sl','2027 SL 1',1,1,[['#29292b']],['#b8955a','',4]],
- sunset:['賽博落日','sl','2027 SL 車架組',4,0,[['#565b83','#8d5ba6',3],['#b23a26','',1]],['#cf9f50','',1]],
- chameleon:['極光變色龍','sl','2027 SL 車架組',8,0,[['#0d0f11'],['#0c6a61','#0b69a4',3]],['#d5e0df']],
- quartz:['電漿石英白','sl','2027 SL 特仕車架組',1,0,[['#dfe1e1','#f6f8f9',6]],['#21406f','',1],1],
- aurared:['電漿紅極光','sl','2027 SL 特仕車架組',5,0,[['#b9bcbd','#eef2f4',6],['#a50507','',1]],['#cdbf82','',4],1],
- aurablue:['電漿藍極光','sl','2027 SL 特仕車架組',5,0,[['#b9bcbd','#eef2f4',6],['#0560cc','#25b2f0',3]],['#d9dee4','',4],1],
- nitro:['Nitro Purple 車隊版','sl','2027 SL Team 車架組',5,0,[['#c3c7ca','',1],['#4d1f9a','#7a4bd0',1]],['#cfd6d8']],
- goldsilver:['流金曜銀','pro','2027 Pro 0 Dura-Ace',6,1,[['#b4b6b9','',1],['#b27b55','',1]],['#dccbea','#7fc0dc',3],1],
- greensilver:['幻綠曜銀','pro','2027 Pro 0 Di2',6,0,[['#86878a','',1],['#72dcdb']],['#fb48a2'],1],
- violetsilver:['紫光曜銀','pro','2027 Pro 0 Di2',6,0,[['#77787b','',1],['#e4eaea','',1]],['#b0868f','#d9b3bd',3],1],
- racing:['古典賽車綠','pro','2027 Pro 0 Di2',4,0,[['#07534d','',1],['#45cb8d']],['#d6e6e4']],
- frost:['冷霜藍','pro','2027 Pro 1 AXS',1,1,[['#8db3bf','',1]],['#3f6679','',1]],
- glacier:['冰川藍綠','pro','2027 Pro 車架組',4,1,[['#2590b8','#7ccad6',3],['#0764a6','',1]],['#d3dcdf']],
- plasma:['電漿藍','pro','2027 Pro 車架組',8,0,[['#0d0f11'],['#1c86c8','#5a7fe0',3]],['#d5e0e0']],
- tcrsunset:['賽博落日','tcr','2027 SL 車架組',1,0,[['#545c86','#a07ac6',3]],['#cf98aa','#d6a75c',3]],
- graphite:['石墨闇流','tcr','2027 SL 車架組',5,0,[['#868b98','',1],['#17181b','#666a72',5]],['#6fb2d6','#d9cf9c',3]],
- tcrmiami:['邁阿密霓彩','tcr','2027 SL 1',9,0,[['#e6e8ea'],['#ea5f88'],['#189fe6']],['#f1f2f3']],
- purple:['Purple Storm 車隊版','tcr','2026 SL 0 Team',5,0,[['#b7babd','',4],['#2b0c63','#8f1263',3]],['#f0f1f3']],
- kom:['等高線圖騰','tcr','2026 SL 1 KOM SE',1,0,[['#e6e9e6']],['#111214']],
- turboteal:['Turbo Teal 淺藍','tcr','2026 SL 0 RED',7,1,[['#4fa6d0','',1],['#0fa09c','',1],['#a5b548','',1]],['#d8a748','#7d93b4',3]],
- lava:['Black Lava 黑熔岩紅','tcr','2025 SL 0 RED',1,0,[['#17131a','#a2401f',3]],['#3b86c0','#56bccb',3]],
- dragonfly:['Blue Dragonfly / Iris 飛翔藍','tcr','2025 SL 1 AXS',1,0,[['#315a6b','#6f5590',3]],['#2a86a8','#74477f',3]]};
+ carbon:[tr('碳纖黑'),'sl','2027 SL 1',1,1,[['#29292b']],['#b8955a','',4]],
+ sunset:[tr('賽博落日'),'sl',tr('2027 SL 車架組'),4,0,[['#565b83','#8d5ba6',3],['#b23a26','',1]],['#cf9f50','',1]],
+ chameleon:[tr('極光變色龍'),'sl',tr('2027 SL 車架組'),8,0,[['#0d0f11'],['#0c6a61','#0b69a4',3]],['#d5e0df']],
+ quartz:[tr('電漿石英白'),'sl',tr('2027 SL 特仕車架組'),1,0,[['#dfe1e1','#f6f8f9',6]],['#21406f','',1],1],
+ aurared:[tr('電漿紅極光'),'sl',tr('2027 SL 特仕車架組'),5,0,[['#b9bcbd','#eef2f4',6],['#a50507','',1]],['#cdbf82','',4],1],
+ aurablue:[tr('電漿藍極光'),'sl',tr('2027 SL 特仕車架組'),5,0,[['#b9bcbd','#eef2f4',6],['#0560cc','#25b2f0',3]],['#d9dee4','',4],1],
+ nitro:[tr('Nitro Purple 車隊版'),'sl',tr('2027 SL Team 車架組'),5,0,[['#c3c7ca','',1],['#4d1f9a','#7a4bd0',1]],['#cfd6d8']],
+ goldsilver:[tr('流金曜銀'),'pro','2027 Pro 0 Dura-Ace',6,1,[['#b4b6b9','',1],['#b27b55','',1]],['#dccbea','#7fc0dc',3],1],
+ greensilver:[tr('幻綠曜銀'),'pro','2027 Pro 0 Di2',6,0,[['#86878a','',1],['#72dcdb']],['#fb48a2'],1],
+ violetsilver:[tr('紫光曜銀'),'pro','2027 Pro 0 Di2',6,0,[['#77787b','',1],['#e4eaea','',1]],['#b0868f','#d9b3bd',3],1],
+ racing:[tr('古典賽車綠'),'pro','2027 Pro 0 Di2',4,0,[['#07534d','',1],['#45cb8d']],['#d6e6e4']],
+ frost:[tr('冷霜藍'),'pro','2027 Pro 1 AXS',1,1,[['#8db3bf','',1]],['#3f6679','',1]],
+ glacier:[tr('冰川藍綠'),'pro',tr('2027 Pro 車架組'),4,1,[['#2590b8','#7ccad6',3],['#0764a6','',1]],['#d3dcdf']],
+ plasma:[tr('電漿藍'),'pro',tr('2027 Pro 車架組'),8,0,[['#0d0f11'],['#1c86c8','#5a7fe0',3]],['#d5e0e0']],
+ tcrsunset:[tr('賽博落日'),'tcr',tr('2027 SL 車架組'),1,0,[['#545c86','#a07ac6',3]],['#cf98aa','#d6a75c',3]],
+ graphite:[tr('石墨闇流'),'tcr',tr('2027 SL 車架組'),5,0,[['#868b98','',1],['#17181b','#666a72',5]],['#6fb2d6','#d9cf9c',3]],
+ tcrmiami:[tr('邁阿密霓彩'),'tcr','2027 SL 1',9,0,[['#e6e8ea'],['#ea5f88'],['#189fe6']],['#f1f2f3']],
+ purple:[tr('Purple Storm 車隊版'),'tcr','2026 SL 0 Team',5,0,[['#b7babd','',4],['#2b0c63','#8f1263',3]],['#f0f1f3']],
+ kom:[tr('等高線圖騰'),'tcr','2026 SL 1 KOM SE',1,0,[['#e6e9e6']],['#111214']],
+ turboteal:[tr('Turbo Teal 淺藍'),'tcr','2026 SL 0 RED',7,1,[['#4fa6d0','',1],['#0fa09c','',1],['#a5b548','',1]],['#d8a748','#7d93b4',3]],
+ lava:[tr('Black Lava 黑熔岩紅'),'tcr','2025 SL 0 RED',1,0,[['#17131a','#a2401f',3]],['#3b86c0','#56bccb',3]],
+ dragonfly:[tr('Blue Dragonfly / Iris 飛翔藍'),'tcr','2025 SL 1 AXS',1,0,[['#315a6b','#6f5590',3]],['#2a86a8','#74477f',3]]};
 const paint=([c,c2,kind=0])=>({c,c2:c2||c,kind});
 export const FACTORY=Object.fromEntries(Object.entries(COATS).map(([code,[name,bike,from,type,matte,paints,logo,words]])=>[code,{name,bike,from,type,matte:!!matte,paints:paints.map(paint),logo:paint(logo),words:!!words}]));
 const two=({type,paints:[a,b,c]})=>type===1?`linear-gradient(135deg,${a.c} 45%,${a.c2})`:type===4?`linear-gradient(120deg,${a.c} 58%,${b.c} 58%)`:`linear-gradient(120deg,${a.c} 30%,${b.c} ${c?60:80}%${c?','+c.c+' 88%':''})`;
 // name, round picture, year and version on the site
-export const PRODS={day:['白晝流星','linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)','2027 SL 1 Force'],miami:['邁阿密霓彩','linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)','2027 SL 0 RED'],silver:['銀／綠','linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)','2027 SL 0 RED'],prism:['稜鏡珍珠','linear-gradient(120deg,#f2f3f1 30%,#d9ebe4 48%,#eadfee 64%,#5a49b8 88%)','2027 SL 0 RED'],black:['黑','linear-gradient(135deg,#3a3230 30%,#1d1816 70%,#5a4f4b)','2027 Pro 0 AXS'],
+export const PRODS={day:[tr('白晝流星'),'linear-gradient(135deg,#efefee 55%,#9cc3cf 70%,#d9b98a 85%,#8d86a8)','2027 SL 1 Force'],miami:[tr('邁阿密霓彩'),'linear-gradient(115deg,#f3f3f3 18%,#e2689a 38%,#8a62c4 58%,#35a8ee 78%)','2027 SL 0 RED'],silver:[tr('銀／綠'),'linear-gradient(115deg,#c3c7ca 35%,#33cfc9 62%,#0fb4b2)','2027 SL 0 RED'],prism:[tr('稜鏡珍珠'),'linear-gradient(120deg,#f2f3f1 30%,#d9ebe4 48%,#eadfee 64%,#5a49b8 88%)','2027 SL 0 RED'],black:[tr('黑'),'linear-gradient(135deg,#3a3230 30%,#1d1816 70%,#5a4f4b)','2027 Pro 0 AXS'],
  ...Object.fromEntries(Object.entries(FACTORY).map(([k,f])=>[k,[f.name,two(f),f.from]]))};
 const more=b=>Object.keys(FACTORY).filter(k=>FACTORY[k].bike===b);
 // The bikes to choose from. The four figures are settings of this game, not measured data.
-export const BIKES={sl:{name:'Propel Advanced SL',spec:'一體式座桿、CADEX 輪組，46/33T',prods:['day','miami','silver',...more('sl')],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},tcr:{name:'TCR Advanced SL',spec:'一體式座桿、CADEX Max 40 輪組，46/33T',prods:['prism',...more('tcr')],ride:{top:.998,push:1.09,grip:1.04,rest:1.02},bars:[78,95,84,78]},pro:{name:'Propel Advanced Pro',spec:'Vector 座桿、Giant SLR 輪組，48/35T',prods:['black',...more('pro')],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
+export const BIKES={sl:{name:'Propel Advanced SL',spec:tr('一體式座桿、CADEX 輪組，46/33T'),prods:['day','miami','silver',...more('sl')],ride:{top:1.009,push:1,grip:.97,rest:.95},bars:[95,80,72,70]},tcr:{name:'TCR Advanced SL',spec:tr('一體式座桿、CADEX Max 40 輪組，46/33T'),prods:['prism',...more('tcr')],ride:{top:.998,push:1.09,grip:1.04,rest:1.02},bars:[78,95,84,78]},pro:{name:'Propel Advanced Pro',spec:tr('Vector 座桿、Giant SLR 輪組，48/35T'),prods:['black',...more('pro')],ride:{top:.997,push:1.06,grip:1.06,rest:1.16},bars:[82,88,90,86]}};
 // Layouts 1 to 3 are the TYPEs of the chart, 4 to 9 those of the production colours: 4 seat tube band and fork tips, 5 front, 6 front and rear ends, 7 low parts, 8 glow on black, 9 three colours.
 // Where the second colour of TYPE 2 (cut ends) and TYPE 3 (fade) sits: 0 = main colour, 1 = second colour at the front and rear ends. The Propel borders are the showroom's; the TCR has a sloping top tube, so its own are moved to the same places on that frame.
 export const ZONE=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}

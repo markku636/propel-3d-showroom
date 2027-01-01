@@ -1,4 +1,5 @@
-import {NAME} from './name.js?v=12311405';
+import {tr,rideName} from './i18n.js?v=01020100';
+import {NAME} from './name.js?v=01020100';
 // A ride on real watts: the road ahead, a record of every second, what it adds up to, a file for other training sites, and the list of earlier rides. Everything stays in this browser.
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,most=a=>a.reduce((m,v)=>Math.max(m,v),0),esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 export const clock=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`};
@@ -10,7 +11,7 @@ export const hilly=T=>{let a=1e9,b=-1e9;for(let i=0;i<T.n;i+=5){a=Math.min(a,T.y
 // the climb under the wheels, or the next one within reach: metres until it starts, metres left, average percent. null when the road stays easy
 export function climb(T,s,reach=400,min=2){const step=10;let from=null,to=0,rise=0,gap=0;for(let d=0;d<reach||from!==null&&d<from+3000;d+=step){const g=slopeAt(T,s+d+step/2);if(g>=min){if(from===null){from=d;rise=0}gap=0;to=d+step;rise=T.at(s+to,0).y-T.at(s+from,0).y}else if(from!==null){gap+=step;if(gap>30){if(to-from>=40)break;from=null;gap=0;if(d>=reach)break}}}
  return from===null||to-from<40?null:{start:from,left:to-from,avg:rise/(to-from)*100}}
-export const climbText=c=>!c?'':c.start<5?`上坡還有 ${Math.round(c.left/10)*10} 公尺，${c.avg.toFixed(1)}%`:`${Math.round(c.start/10)*10} 公尺後上坡，${c.avg.toFixed(1)}%`;
+export const climbText=c=>!c?'':c.start<5?tr`上坡還有 ${Math.round(c.left/10)*10} 公尺，${c.avg.toFixed(1)}%`:tr`${Math.round(c.start/10)*10} 公尺後上坡，${c.avg.toFixed(1)}%`;
 // one hue, stronger where the road is steeper; going down stays quiet
 const shade=g=>g<1?'rgba(238,237,234,.30)':g<3?'#6f97a8':g<6?'#a9cbd8':'#e6f6fc';
 const BACK=60,AHEAD=600;
@@ -41,7 +42,7 @@ export class Recorder{
 export function bestOver(w,n){if(w.length<n)return 0;let s=0,b=0;for(let i=0;i<w.length;i++){s+=w[i];if(i>=n)s-=w[i-n];if(i>=n-1&&s>b)b=s}return Math.round(b/n)}
 export function sums(rows){const w=rows.map(r=>r[4]),c=rows.map(r=>r[5]).filter(Boolean),h=rows.map(r=>r[6]).filter(Boolean),roll=[];let s=0;for(let i=0;i<w.length;i++){s+=w[i];if(i>=30)s-=w[i-30];if(i>=29)roll.push((s/30)**4)}
  return{dist:rows.at(-1)?.[1]||0,w:Math.round(mean(w)),wmax:most(w),np:w.length>=600?Math.round(mean(roll)**.25):0,kj:Math.round(w.reduce((s,v)=>s+v,0)/1000),best:Object.fromEntries([5,60,300,1200].filter(n=>w.length>=n).map(n=>[n,bestOver(w,n)])),rpm:Math.round(mean(c)),rpmmax:most(c),bpm:Math.round(mean(h)),bpmmax:most(h)}}
-export const BESTS={5:'5 秒',60:'1 分鐘',300:'5 分鐘',1200:'20 分鐘'};
+export const BESTS={5:tr('5 秒'),60:tr('1 分鐘'),300:tr('5 分鐘'),1200:tr('20 分鐘')};
 
 // ---- a file that Strava, Garmin Connect and the like can read: Training Center XML, watts in Garmin's own extension
 export function tcx(r){const at=s=>new Date(r.at+s*1000).toISOString(),q=r.sum,n=(t,v)=>v?`<${t}><Value>${v}</Value></${t}>`:'';
@@ -51,7 +52,7 @@ export function tcx(r){const at=s=>new Date(r.at+s*1000).toISOString(),q=r.sum,n
 ${r.rows.map(([t,d,y,v,w,c,h])=>`<Trackpoint><Time>${at(t)}</Time><AltitudeMeters>${y}</AltitudeMeters><DistanceMeters>${d}</DistanceMeters>${n('HeartRateBpm',h)}${c?`<Cadence>${Math.min(254,c)}</Cadence>`:''}<Extensions><x:TPX><x:Speed>${v}</x:Speed><x:Watts>${w}</x:Watts></x:TPX></Extensions></Trackpoint>`).join('\n')}
 </Track></Lap><Notes>${esc(title(r))}</Notes></Activity></Activities></TrainingCenterDatabase>
 `}
-export const title=r=>`${NAME} ${r.name}${r.done?'':'（沒騎完）'}`;
+export const title=r=>`${NAME} ${rideName(r.name)}${r.done?'':tr('（沒騎完）')}`;
 export const day=r=>{const d=new Date(r.at),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 export function download(r){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(r)],{type:'application/vnd.garmin.tcx+xml'}));a.download=`ride-${day(r).replace(/[: ]/g,'-')}.tcx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 
@@ -67,8 +68,8 @@ export const forget=at=>{const a=rides().filter(r=>r.at!==at);if(a.length)write(
 function strip(rows,k,color,unit,low){const W=360,H=64,n=rows.length,step=Math.max(1,Math.ceil(n/180)),v=[];for(let i=0;i<n;i+=step){const a=rows.slice(i,i+step).map(r=>r[k]);v.push(k===6?(b=>b.length?mean(b):null)(a.filter(Boolean)):mean(a))}
  const have=v.filter(x=>x!==null),hi=Math.max(low?0:50,most(have))*1.04,lo=low?Math.min(...have)*.95:0,X=i=>v.length>1?i/(v.length-1)*W:0,Y=x=>H-2-(x-lo)/(hi-lo||1)*(H-6);let d='',pen=false;v.forEach((x,i)=>{if(x===null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1);pen=true});
  return`<div class="strip" data-k="${k}" data-unit="${unit}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${low?'':`<path d="${d}L${W} ${H}L0 ${H}Z" fill="${color}" opacity=".16"/>`}<path d="M0 ${H-1}H${W}" stroke="currentColor" opacity=".25" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i hidden></i></div>`}
-export function chart(r){const q=r.sum;return`<div class="ridechart" data-at="${r.at}"><p><span>功率 <small>平均 ${q.w} W，最高 ${q.wmax} W</small></span><output></output></p>${strip(r.rows,4,'#a9cbd8','W',false)}${q.bpm?`<p><span>心率 <small>平均 ${q.bpm}，最高 ${q.bpmmax}</small></span><output></output></p>${strip(r.rows,6,'#e08374','bpm',true)}`:''}</div>`}
-export const bests=r=>Object.entries(r.sum.best).map(([n,w])=>`最佳 ${BESTS[n]} <b>${w} W</b>`).join('　');
+export function chart(r){const q=r.sum;return`<div class="ridechart" data-at="${r.at}"><p><span>${tr('功率 ')}<small>${tr`平均 ${q.w} W，最高 ${q.wmax} W`}</small></span><output></output></p>${strip(r.rows,4,'#a9cbd8','W',false)}${q.bpm?`<p><span>${tr('心率 ')}<small>${tr`平均 ${q.bpm}，最高 ${q.bpmmax}`}</small></span><output></output></p>${strip(r.rows,6,'#e08374','bpm',true)}`:''}</div>`}
+export const bests=r=>Object.entries(r.sum.best).map(([n,w])=>tr`最佳 ${BESTS[n]} <b>${w} W</b>`).join('　');
 // pointing at a picture shows that second in both
 export function hover(el,find){const f=e=>{const box=e.target.closest?.('.ridechart');for(const c of el.querySelectorAll('.ridechart')){const strips=[...c.querySelectorAll('.strip')],outs=c.querySelectorAll('output'),r=c===box&&e.type!=='pointerleave'?find(+c.dataset.at):null;if(!r){strips.forEach((s,i)=>{s.lastElementChild.hidden=true;outs[i].textContent=''});continue}
   const b=(strips.find(s=>s.offsetWidth)||strips[0]).getBoundingClientRect(),u=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),row=r.rows[Math.round(u*(r.rows.length-1))];strips.forEach((s,i)=>{s.lastElementChild.hidden=false;s.lastElementChild.style.left=u*100+'%';const v=row[+s.dataset.k];outs[i].textContent=`${clock(Math.round(u*r.secs))}　${v||s.dataset.k==='4'?v:'–'} ${s.dataset.unit}`})}};el.addEventListener('pointermove',f);el.addEventListener('pointerdown',f);el.addEventListener('pointerleave',f)}

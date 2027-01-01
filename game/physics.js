@@ -1,8 +1,9 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
+import {tr} from './i18n.js?v=01020100';
 import {Hazards,BANANA} from './hazards.js?v=01012100';
-import {Track,wrap} from './track.js?v=12301900';
+import {Track,wrap} from './track.js?v=01020100';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
-export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62,effort:.78},mid:{name:'一般',pace:.94,assist:.38,effort:.92},hard:{name:'挑戰',pace:1.01,assist:.12,effort:1.06}};
+export const LEVELS={easy:{name:tr('輕鬆'),pace:.87,assist:.62,effort:.78},mid:{name:tr('一般'),pace:.94,assist:.38,effort:.92},hard:{name:tr('挑戰'),pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
 // Riding behind somebody: the air is already moving, so the same legs give more speed. Full up to SLIP[1] metres behind, gone at SLIP[2]; straight behind is best
 const SLIP=[1.5,6,13],TOW=2.6;          // TOW: m/s added to the top speed in full shelter
@@ -18,10 +19,10 @@ export const BIKE=8;
 // share: 'w' tells watts, 'kg' tells watts per kilo, 'off' tells neither, nor the cadence. Never both, because together they give away the weight
 export const tell=(race,share='w',r=race.me)=>{const o=race.track.at(r.s,0),e=r.h-Math.atan2(o.tz,o.tx),f=(x,k)=>Math.round(x*k)/k,w=race.human?r.watts||0:0;return[f(race.now,1e3),f(r.prog,100),f(r.d,100),f(r.v,100),f(Math.atan2(Math.sin(e),Math.cos(e)),200),f(r.lean,200),f(r.steer,100),(r.pedal?1:0)+(r.sprint>.5?2:0),race.human&&share!=='off'?Math.round(r.rpm||0):0,share==='w'?Math.round(w):0,share==='kg'?f(w/race.human?.kg||0,100):0]};
 // prizes for everyone at the end of a shared race: each rider gets at most one, in this order. tally: seconds in front, seconds drafting, top speed, knocks, drinks, shouts, share of the time together, best five seconds in watts, how even the watts were (0 to 100)
-const PRIZES=[['衝刺王',(r,R)=>R.score(r),1],['破風手',r=>r.tally?.[0],8],['跟車大師',r=>r.tally?.[1],8],['碰碰車',r=>r.tally?.[3],3,'play'],['大力士',r=>r.tally?.[7],100,'watt'],['穩定輸出',r=>r.tally?.[8],60,'watt'],['啦啦隊長',r=>r.tally?.[5],3],['水壺收藏家',r=>r.tally?.[4],2,'play'],['飆速達人',r=>r.tally?.[2],1]];
+const PRIZES=[[tr('衝刺王'),(r,R)=>R.score(r),1],[tr('破風手'),r=>r.tally?.[0],8],[tr('跟車大師'),r=>r.tally?.[1],8],[tr('碰碰車'),r=>r.tally?.[3],3,'play'],[tr('大力士'),r=>r.tally?.[7],100,'watt'],[tr('穩定輸出'),r=>r.tally?.[8],60,'watt'],[tr('啦啦隊長'),r=>r.tally?.[5],3],[tr('水壺收藏家'),r=>r.tally?.[4],2,'play'],[tr('飆速達人'),r=>r.tally?.[2],1]];
 // a group ride is judged as one: the share of the time that everyone was close together, as seen by all who finished
 export const close=race=>{const a=race.riders.map(r=>r.done?r.tally?.[6]:undefined).filter(Number.isFinite);return Math.round(a.length?a.reduce((s,v)=>s+v,0)/a.length:0)};
-export const prizes=race=>{const out=new Map(),R=race.riders.filter(r=>r.done);for(const[name,f,min,kind]of PRIZES){if(kind&&kind!==(race.human?'watt':'play'))continue;let b=null,bv=0;for(const r of R){const v=f(r,race)||0;if(v>=min&&v>bv){b=r;bv=v}}if(b&&!out.has(b))out.set(b,name)}for(const r of R)if(!out.has(r))out.set(r,'快樂完騎');return out};
+export const prizes=race=>{const out=new Map(),R=race.riders.filter(r=>r.done);for(const[name,f,min,kind]of PRIZES){if(kind&&kind!==(race.human?'watt':'play'))continue;let b=null,bv=0;for(const r of R){const v=f(r,race)||0;if(v>=min&&v>bv){b=r;bv=v}}if(b&&!out.has(b))out.set(b,name)}for(const r of R)if(!out.has(r))out.set(r,tr('快樂完騎'));return out};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Race{
  constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false,pal=0,hazards=false}={}){this.group=group;this.human=human;this.pal=pal;   // pal: m/s of the one other rider, who keeps the player company

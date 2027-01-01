@@ -1,11 +1,12 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
+import {tr} from './i18n.js?v=01020100';
 import * as THREE from 'three';
-import {wrap} from './track.js?v=12301900';
+import {wrap} from './track.js?v=01020100';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns,lit} from './wait.js?v=01012201';
-import {geom} from './riders.js?v=01012213';
+import {turns,lit} from './wait.js?v=01020100';
+import {geom} from './riders.js?v=01020100';
 import {treeKit} from './trees.js?v=12290900';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
@@ -205,11 +206,11 @@ vec3 rock=mix(vec3(.105,.098,.088),vec3(.30,.283,.255),sst(.25,.8,n1*.6+n2*.4))*
   const fm=std({side:THREE.DoubleSide,roughness:.8,emissive:night?0x222222:0}),fl=[],fp=[],FC=['#24435e','#e4e1d8','#8d2f28','#2b2e33'];for(let i=0;i<14;i++)for(const side of[1,-1]){const s=(i-5)*9+3;if(key==='city'&&side===IN&&i%2)continue;const a=at(wrap(s,T.L),side*(W+1.0));a.p.y-=.1;fl.push({...a,c:FC[(i+(side>0?0:2))%4]});fp.push({...a,p:a.p.clone().add(v3(0,2.05,0)),s:v3(.025,4.3,.025)})}many(fg,fm,fl);many(cyl,back,fp);
   // a long route says how far it still is, what a climb is like and where it ends
   if(big){const km=Math.floor(T.L/1000),up=T.climbs,rows=km+up.length,face=canvas(512,192*rows,(x,W,H)=>{x.textAlign='center';x.textBaseline='middle';for(let i=0;i<rows;i++){const y=i*192,c=up[i-km];x.fillStyle=c?'#8d2f28':'#e9e7e1';x.fillRect(0,y,W,192);x.strokeStyle=x.fillStyle=c?'#f1efe9':'#17191c';x.lineWidth=8;x.strokeRect(9,y+9,W-18,174);const t=(s,px,X,Y)=>{x.font=`500 ${px}px "Hanken Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif`;x.fillText(s,X,y+Y)};
-     if(c){t(`爬坡 ${(c.len/1000).toFixed(1)} km`,74,W/2,66);t(`平均 ${(c.h/c.len*100).toFixed(1)}%　上升 ${Math.round(c.h)} m`,42,W/2,136)}else{t(`${i+1} km`,96,W/2,102);}}});
+     if(c){t(tr`爬坡 ${(c.len/1000).toFixed(1)} km`,74,W/2,66);t(tr`平均 ${(c.h/c.len*100).toFixed(1)}%　上升 ${Math.round(c.h)} m`,42,W/2,136)}else{t(`${i+1} km`,96,W/2,102);}}});
    const bm=keep(new THREE.MeshStandardMaterial({map:face,roughness:.6,emissive:0xffffff,emissiveMap:face,emissiveIntensity:night?.5:.06})),posts=[],stand=(s,row,side)=>{const o=T.at(wrap(s,T.L),side*(W+.95)),g=keep(new THREE.PlaneGeometry(2.1,.79)),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,1-(row+1-uv.getY(i))/rows);const m=new THREE.Mesh(g,bm),bk=new THREE.Mesh(g,back);m.position.set(o.x,o.y+1.75,o.z);m.rotation.y=-Math.atan2(o.tz,o.tx)-Math.PI/2+side*.22;bk.position.copy(m.position);bk.rotation.y=m.rotation.y+Math.PI;m.castShadow=true;group.add(m,bk);only(m,420);only(bk,420);for(const e of[-.8,.8]){const q=T.at(wrap(s,T.L),side*(W+.95)+e);posts.push({p:v3(q.x+o.tx*.05,o.y+.85,q.z+o.tz*.05),s:v3(.04,2.5,.04),at:s})}};
    for(let i=0;i<km;i++)stand((i+1)*1000,i,1);up.forEach((c,i)=>{stand(Math.max(4,c.from-25),km+i,1);
     // the arch at the top
-    const o=T.at(c.to,0),a=new THREE.Group();a.position.set(o.x,o.y,o.z);a.rotation.y=-Math.atan2(o.tz,o.tx);const f=canvas(1024,128,(x,W,H)=>{x.fillStyle='#8d2f28';x.fillRect(0,0,W,H);x.fillStyle='#f1efe9';x.textAlign='center';x.textBaseline='middle';x.font='500 76px "Hanken Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif';x.fillText(`坡頂　海拔 ${Math.round(T.y[Math.min(n-1,Math.round(c.to/T.ds))])} m`,W/2,H/2+5)}),fmt=keep(new THREE.MeshStandardMaterial({map:f,roughness:.55,emissive:0xffffff,emissiveMap:f,emissiveIntensity:.12}));
+    const o=T.at(c.to,0),a=new THREE.Group();a.position.set(o.x,o.y,o.z);a.rotation.y=-Math.atan2(o.tz,o.tx);const f=canvas(1024,128,(x,W,H)=>{x.fillStyle='#8d2f28';x.fillRect(0,0,W,H);x.fillStyle='#f1efe9';x.textAlign='center';x.textBaseline='middle';x.font='500 76px "Hanken Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif';x.fillText(tr`坡頂　海拔 ${Math.round(T.y[Math.min(n-1,Math.round(c.to/T.ds))])} m`,W/2,H/2+5)}),fmt=keep(new THREE.MeshStandardMaterial({map:f,roughness:.55,emissive:0xffffff,emissiveMap:f,emissiveIntensity:.12}));
     for(const s of[1,-1]){const p=new THREE.Mesh(keep(new THREE.PlaneGeometry(w*2,1.1)),fmt);p.position.set(s*.27,5.1,0);p.rotation.y=s*Math.PI/2;a.add(p);const leg=new THREE.Mesh(box,dark);leg.position.set(0,2.35,s*w);leg.scale.set(.5,5.6,.4);leg.castShadow=true;a.add(leg)}const bar=new THREE.Mesh(box,dark);bar.position.set(0,5.1,0);bar.scale.set(.5,1.06,w*2-.02);bar.castShadow=true;a.add(bar);group.add(a)});along(cyl,back,posts)}
   // people behind the barrier: small round figures that bob and wave
   // four figures; clothes, skin and hair differ from person to person, worked out from where they stand

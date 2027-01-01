@@ -1,0 +1,24 @@
+// Chinese and English: every line a player can read has both: node --test tests/i18n.test.mjs
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import {tr,later,rideName,LANG} from '../game/i18n.js';import {PAINTS,GROUPS} from '../paint.js';import EN from '../game/en.js';
+const G=new URL('../game/',import.meta.url),text=f=>fs.readFileSync(new URL(f,G),'utf8'),ZH=/[\u3001-\u9fff\uff00-\uffef]/;
+// The texts of a script: [what, is it marked with tr or later, line]. Reads strings, templates inside templates, comments and regular expressions; not a whole parser, but enough for this code
+function texts(src){const out=[];let i=0;const line=p=>src.slice(0,p).split('\n').length,marked=(p,tpl)=>tpl?/\b(tr|later)$/.test(src.slice(0,p)):/\b(tr|later)\($/.test(src.slice(0,p));
+ const str=q=>{const a=i++;while(src[i]!==q)i+=src[i]==='\\'?2:1;i++;out.push([vm.runInNewContext(src.slice(a,i)),marked(a,false),line(a)])};
+ const tpl=()=>{const a=i++;let k='',n=0,from=i;const take=to=>{k+=vm.runInNewContext('`'+src.slice(from,to)+'`')};for(;;){if(src[i]==='\\'){i+=2;continue}if(src[i]==='`'){take(i++);break}if(src[i]==='$'&&src[i+1]==='{'){take(i);k+=`{${n++}}`;i+=2;code('}');from=i;continue}i++}out.push([k,marked(a,true),line(a)])};
+ const code=end=>{let depth=0;while(i<src.length){const c=src[i];if(c==='/'&&src[i+1]==='/'){i=src.indexOf('\n',i);if(i<0)i=src.length}else if(c==='/'&&src[i+1]==='*')i=src.indexOf('*/',i)+2;
+   else if(c==='/'&&/(^|[(,=:[!&|?{};+\n>]|\breturn|\bcase)\s*$/.test(src.slice(Math.max(0,i-12),i))){let set=false;for(i++;src[i]!=='/'||set;i++){if(src[i]==='\\')i++;else if(src[i]==='[')set=true;else if(src[i]===']')set=false}i++}
+   else if(c==="'"||c==='"')str(c);else if(c==='`')tpl();else if(c==='{'){depth++;i++}else if(c==='}'){if(!depth--&&end){i++;return}i++}else i++}};code();return out}
+const scripts=fs.readdirSync(G).filter(f=>f.endsWith('.js')&&f!=='en.js'),used=new Set();
+test('no script shows Chinese that is not translated',()=>{for(const f of scripts)for(const[s,ok,n]of texts(text(f)))if(ZH.test(s)){if(f==='name.js')continue;assert(ok,`${f}:${n} needs tr: ${s}`);used.add(s)}assert(used.size>900)});
+const html=text('index.html'),body=html.slice(html.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<!--[\s\S]*?-->/g,'');
+test('en.js has the English for every line in the scripts, the page and the color chart, and nothing else',()=>{for(const m of body.matchAll(/>([^<]+)</g))if(ZH.test(m[1]))used.add(m[1].trim());for(const m of body.matchAll(/ (?:aria-label|placeholder|alt|title)="([^"]*)"/g))if(ZH.test(m[1]))used.add(m[1].trim());for(const p of Object.values(PAINTS))used.add(p.name);for(const[n]of GROUPS)used.add(n);
+ assert.deepEqual([...used].filter(k=>!Object.hasOwn(EN,k)),[],'without English');assert.deepEqual(Object.keys(EN).filter(k=>!used.has(k)),[],'no longer used')});
+test('the English keeps the values of its Chinese and holds no Chinese itself',()=>{const of=s=>[...new Set(s.match(/\{\d\}/g)||[])].sort();for(const[k,v]of Object.entries(EN)){if(k==='中文')continue;if(typeof v==='function')assert.equal(v.length,of(k).length,k);else assert.deepEqual(of(v),of(k),k);assert(!ZH.test(typeof v==='function'?v(1,2,3,4,5,6):v),k)}});
+// the small script at the top of the page, with a browser made of cardboard
+function choose(languages,kept){const code=html.match(/<script>(\/\/ the language[\s\S]*?)<\/script>/)[1],el={},d={documentElement:{},querySelector:()=>({}),createElement:()=>el,head:{append(){}}},g={navigator:{languages,language:languages?.[0]},localStorage:{getItem:()=>kept??null},document:d};g.globalThis=g;vm.runInNewContext(code,g);return[g.__lang,d.title||'',el.href||'']}
+test('the first visit follows the browser, later ones the last choice',()=>{assert.deepEqual(['zh-TW','zh-Hant-HK','zh','en-GB','ja'].map(l=>choose([l])[0]),['zh','zh','zh','en','en']);assert.equal(choose(['fr','zh-TW','en'])[0],'zh');assert.equal(choose(['en-US','zh-TW'])[0],'en');assert.equal(choose(undefined)[0],'en');
+ assert.equal(choose(['zh-TW'],'"en"')[0],'en');assert.equal(choose(['en'],'"zh"')[0],'zh');assert.equal(choose(['zh-TW'],'"xx"')[0],'zh');assert.equal(choose(['zh-TW'],'{broken')[0],'zh');
+ const[,title,file]=choose(['en']);assert.equal(title,'Seal Ride');assert(text('i18n.js').includes(file),'the page fetches the same en.js as i18n.js')});
+test('in Chinese every line stays as it is written',()=>{assert.equal(LANG,'zh');assert.equal(tr`第 ${2} 圈`,'第 2 圈');assert.equal(tr('金~hair'),'金');assert.equal(tr`第 ${3} 名~big`,'第 3 名');assert.equal(later('山路'),'山路');assert.equal(rideName('山路 2 圈，團騎'),'山路 2 圈，團騎')});
+test('the two manifests are the same app',()=>{const[a,b]=['app.webmanifest','app.en.webmanifest'].map(f=>JSON.parse(text(f)));for(const k of['start_url','scope','display','icons','theme_color','background_color'])assert.deepEqual(a[k],b[k],k);assert.equal(b.lang,'en')});
