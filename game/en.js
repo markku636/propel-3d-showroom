@@ -15,7 +15,7 @@ export default {
 '我是 Mark Ku，寫程式超過十年的軟體工程師，2022 年完成 IRONMAN 澎湖 226。海豹是我部落格的標誌，現在也來騎車。':'I am Mark Ku, a software engineer with more than ten years of code behind me. I finished IRONMAN Penghu 226 in 2022. The seal is the logo of my blog, and now it rides a bike too.',
 '海豹騎行（Seal Ride）是設計討論用的雛形，不是捷安特官方產品。':'Seal Ride is a prototype for discussing design, not an official Giant product.',
 '設計討論用的雛形，不是捷安特官方產品。車架造型和 GIANT 字樣來自官網，賽道和人物是虛構的。':'A prototype for discussing design, not an official Giant product. The frame shapes and the GIANT lettering come from the official site. The routes and people are made up.',
-'正在載入':'Loading','再試一次':'Try again','語言':'Language','中文':'中文','換成英文':'Switch to English',
+'正在載入':'Loading','再試一次':'Try again','語言':'Language','中文':'中文','換成另一種語言':'Change to the other language',
 '網路比較慢，還在下載':'Slow network, still downloading','這個裝置要多一點時間，還在準備':'This device needs a little longer, still preparing',
 '這個瀏覽器沒有開啟 3D 功能（WebGL），所以不能玩。':'This browser has 3D (WebGL) turned off, so the game cannot run.','腳踏車賽道遊戲畫面':'The bike race',
 '沒有載入成功，看一下網路':'Loading failed. Please check your connection.','這裡出了問題，沒有準備好':'Something went wrong here and the game is not ready.',
