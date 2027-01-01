@@ -195,7 +195,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01020740">
+<link rel="modulepreload" href="./main.js?v=01020800">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./wait.js?v=01020640">
 <link rel="modulepreload" href="./i18n.js?v=01020640">
@@ -411,6 +411,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),en=__lang==='en',late=setTimeout(()=>{if(!window.__ride)t.textContent=en?'Slow network, still downloading':'網路比較慢，還在下載'},8000);if(en){t.previousElementSibling.previousElementSibling.textContent='Seal Ride';t.textContent='Loading';b.textContent='Try again'};addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent=en?'Loading failed. Please check your connection.':'沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01020740"></script>
+<script type="module" src="./main.js?v=01020800"></script>
 </body>
 </html>
