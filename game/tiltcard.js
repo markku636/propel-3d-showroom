@@ -1,5 +1,5 @@
 // The card that offers steering by tilt before the first ride on a phone: one tap turns it on, then it can be tried and centered, or refused for the buttons. Tilt does the work, this shows it.
-import {tr} from './i18n.js?v=01020640';
+import {tr,LANG} from './i18n.js?v=01020640';
 const LEVEL=[['low',tr('低')],['mid',tr('中')],['high',tr('高')]],ENOUGH=.3;   // share of the bars that counts as having tried a side
 // what the card shows for each state of the tilt
 export const stage=s=>({off:'intro',ask:'intro',wait:'wait',on:'try',none:'none',denied:'denied'})[s]||'';
@@ -38,4 +38,4 @@ export class TiltCard{
  show(){const el=this.el,s=this.now;if(!el.open)return;if(!s){this.finish();return}
   const[h,p,go]=TEXT[s](this),q=x=>el.querySelector(x),put=(e,t)=>{if(e.textContent!==t)e.textContent=t};if(el.dataset.now!==s){el.dataset.now=s;this.turn(0);q('ol').replaceChildren(...(HELP[s]||[]).map(t=>{const li=document.createElement('li');li.textContent=t;return li}));el.scrollTop=0}
   put(q('h2'),h);put(q('[role=status]'),p);put(q('[data-do=go]'),go);q('[data-do=go]').hidden=!go;q('ol').hidden=!HELP[s];q('.l-tune').hidden=s!=='try';for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.tilt.level);
-  put(q('[data-note]'),s==='intro'?(this.tilt.must?tr('接著 iPhone 會問能不能使用動作感測，請按「允許」。')+' ':'')+tr('之後在暫停畫面也能開關。'):s==='try'?tr('倒數結束時手機怎麼拿，就是直直往前。'):'')}}
+  put(q('[data-note]'),s==='intro'?(this.tilt.must?tr('接著 iPhone 會問能不能使用動作感測，請按「允許」。')+(LANG==='en'?' ':''):'')+tr('之後在暫停畫面也能開關。'):s==='try'?tr('倒數結束時手機怎麼拿，就是直直往前。'):'')}}
