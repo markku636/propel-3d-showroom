@@ -61,6 +61,7 @@ export class Tilt{
   if(touch&&E&&o?.on===true&&!this.must)this.listen()}
  get wanted(){return['ask','wait','on','none'].includes(this.state)}
  keep(on=this.wanted){this.store.set('tilt',{on,level:this.level})}
+ tune(k){this.level=k;this.keep();this.show()}
  set(s){if(s==='on'&&this.state!=='on')this.aim.centre();this.state=s;this.show()}
  listen(){window.addEventListener('deviceorientation',this.hear);this.set('wait');clearTimeout(this.timer);this.timer=setTimeout(()=>{if(this.state==='wait')this.set('none')},2500)}
  // iPhone shows its question only straight after a tap, and wants it again on every new visit
@@ -81,9 +82,9 @@ export class Tilt{
  free(force){if(!this.locked&&!force)return;this.locked=false;try{screen.orientation.unlock()}catch{}if(this.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.full=false}
  // the switch, the same in the menu and on the pause screen
  panel(el,middle){if(!this.touch){el.hidden=true;return}
-  el.innerHTML=`<div class="row"><span class="lab">${tr('傾斜')}</span><div class="pick" role="group" aria-label="${tr('傾斜轉向')}"><button type="button" data-on="0">${tr('關')}</button><button type="button" data-on="1">${tr('開')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:''}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level){this.level=d.level;this.keep();this.show()}else if('mid'in d){this.aim.centre();this.show(tr('按「繼續」時，手機怎麼拿就是正中間。'))}});
+  el.innerHTML=`<div class="row"><span class="lab">${tr('傾斜')}</span><div class="pick" role="group" aria-label="${tr('傾斜轉向')}"><button type="button" data-on="0">${tr('關')}</button><button type="button" data-on="1">${tr('開')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:`<button type="button" class="text" data-try>${tr('試一下')}</button>`}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level)this.tune(d.level);else if('try'in d)this.trying?.();else if('mid'in d){this.aim.centre();this.show(tr('按「繼續」時，手機怎麼拿就是正中間。'))}});
   this.panels.push(el);this.show()}
- show(extra){const s=this.state,on=this.wanted&&s!=='ask';for(const el of this.panels){const q=x=>el.querySelector(x);q('[data-on="1"]').setAttribute('aria-pressed',on);q('[data-on="0"]').setAttribute('aria-pressed',!on);q('[data-on="1"]').disabled=s==='never';q('[data-fine]').hidden=!on;for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.level);const m=q('[data-mid]');if(m)m.hidden=s!=='on';
+ show(extra){this.heard?.();const s=this.state,on=this.wanted;for(const el of this.panels){const q=x=>el.querySelector(x);q('[data-on="1"]').setAttribute('aria-pressed',on);q('[data-on="0"]').setAttribute('aria-pressed',!on);q('[data-on="1"]').disabled=s==='never';q('[data-fine]').hidden=!on;for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.level);const m=q('[data-mid]');if(m)m.hidden=s!=='on';const y=q('[data-try]');if(y)y.hidden=s!=='on';
    q('p').textContent=extra||(s!=='off'&&this.watts()?tr('用真實功率騎時，車子會自己轉彎，傾斜不會作用。'):SAY[s]+(s!=='on'?'':APPLE()?tr('iPhone 不能鎖定畫面方向，轉太斜時畫面會跟著轉。'):screen.orientation?.lock?tr('騎的時候會用全螢幕，畫面才不會跟著轉。'):''))}}
 }
