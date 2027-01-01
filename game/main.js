@@ -3,16 +3,16 @@ import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
 import * as Kind from './kind.js?v=01012100';
 import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01012105';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01012118';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01012144';
 import {NIGHT} from './human.js?v=01010920';
 import {older,read as readKit} from './kits.js?v=01010920';
 import {Wardrobe} from './wardrobe.js?v=01012118';
-import {buildWorld} from './world.js?v=01012130';
+import {buildWorld} from './world.js?v=01012144';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=01012130';
+import {Garage} from './garage.js?v=01012144';
 import {Sound} from './audio.js?v=01012105';
 import {Extras} from './fx.js?v=01012130';
 import {Post} from './post.js?v=12311358';
@@ -22,7 +22,7 @@ import {Podium} from './podium.js?v=01012130';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12311232';
 import * as Ride from './ride.js?v=12311413';
-import {Fitting,mount,changed} from './parts.js?v=01012105';
+import {Fitting,mount,changed} from './parts.js?v=01012144';
 import * as Goals from './goals.js?v=01012105';
 import {Coach} from './coach.js?v=12311225';
 import * as Progress from './progress.js?v=01012118';
@@ -115,7 +115,7 @@ function teach(){const hint=hintNow();if($('hint').hidden===hint)$('hint').hidde
 // own parts count when nobody else is measured against them: not in a room, not in the challenge of the day, not in a friend's challenge
 const fitted=()=>!duel&&!room.in&&!daily()&&!dared()&&changed(fitting.now)>0;
 // the rims that are to be seen: in the garage the chosen ones, on the road those of this ride
-function rims(){const d=mode==='garage'?fitting.effect.rim:race?.own?fitting.effect.rim:0;for(const b of new Set([peloton?.bike,garage?.proxy,garage?.close]))b?.rims(d)}
+function rims(){const d=mode==='garage'?fitting.effect.rim:race?.own?fitting.effect.rim:0;for(const b of new Set([peloton?.bike,garage?.proxy,garage?.close]))b?.rims(d,mode==='garage'||race?.own?fitting.effect.word:pick.bike!=='pro')}
 function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(),pal=free?palOf()/3.6:0,others=D?D.field.length-1:free?(pal?1:0):trial()||plan?0:5;race=new Race(pick.track,{laps:plan||free?999:pick.laps,pal,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:daily()?Goals.today().seed:trial()?11:Date.now()%1e6,ride:own?mount(BIKES[pick.bike].ride,fitting.effect):BIKES[pick.bike].ride,human:D?(D.set.kind==='watt'?gear:null):human(),slot:D?D.slot:null,group:D?.set.ride==='group'});race.n=D?D.n:0;race.own=own;rims();race.roam=free;race.day=daily()?Goals.key():'';race.goal=D||plan||free?null:Goals.targets(race.track,race.laps,race.human);session=coach.begin(plan&&pedals());$('power').hidden=pedals();$('route').hidden=!pedals()||!Ride.hilly(race.track);document.documentElement.classList.toggle('watts',pedals());document.documentElement.classList.toggle('team',!!race.group);work={t:0,w:0,top:0,rt:0,r:0,rtop:0,ht:0,h:0,htop:0};$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:pal?['','陪騎']:[];fx?.sprint(D?race.track:null);line=0;climbing=-1;fx?.names(named.length?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=!D&&!plan&&!free&&!tour()?new Tape(race.track.long?3:8):null;podium.stop();rival=trial()?dared()&&Dare.shadow(dare,race.track)||Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());{const l=D?D.field.filter((_,i)=>i!==D.slot):[];if(peloton)peloton.guests=!!D;for(let i=0;i<5;i++)peloton?.dress(i,l[i]?.look,kitOf(l[i]))}fx?.clear();showLap();holdShow();lesson.begin(wayOf(),!pedals()&&!session);hinting=wayOf()==='keys'&&!pedals()}
 
 // ---- menu
@@ -497,7 +497,7 @@ let plain=false,lean=false,top_=quality,auto=null,skip=0,drawn=0,cpu=0,testing=f
 // ---- boot, and keep a running race when the page is replaced by a newer version
 window.claude?.hot?.snapshot?.(()=>race&&!duel&&!session&&mode==='race'&&race.phase==='race'?{pick,race:race.save()}:{pick});
 // the chosen bike opens the choosing screen as soon as it is here; the riders and the road follow while the player looks at it, then its finer model, and the light models of the other bikes come last
-const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null;const logosIn=()=>logos_??=getJSON('./logos.json?v=12290643').catch(e=>{logos_=null;throw e});
+const light=new Models('light'),bar=(t,p)=>{$('lt').textContent=`${t} ${Math.round(Math.min(.99,p)*100)}%`;$('bar').style.transform=`scaleX(${p})`};let logos_=null;const logosIn=()=>logos_??=getJSON('./logos.json?v=01012144').catch(e=>{logos_=null;throw e});
 function folkIn(){return getJSON('./people.json?v=12290643').catch(e=>{folk=null;throw e})}
 function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(seal)sealFile();const[l,o,r]=await Promise.all([logosIn(),rivals(),getJSON('./rider.json?v=12311148')]);await unfold(r,turns());const p=new Peloton(scene,{light,rivals:o,rider:r},6,l);p.onseal=()=>{asked_=true;sealIn(p)};p.onhelmet=()=>capsIn(p);p.suit(wardrobe.code);await p.paint(pick.prod);
   await studio(Object.values(p.me.mesh));if(p.fits[0].seal)await Promise.race([sealIn(p),rest_(8000)]);

@@ -177,14 +177,14 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01012130">
+<link rel="modulepreload" href="./main.js?v=01012144">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./wait.js?v=01012130">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=01012105">
 <link rel="modulepreload" href="./track.js?v=12301900">
 <link rel="modulepreload" href="./physics.js?v=01012105">
-<link rel="modulepreload" href="./riders.js?v=01012118">
+<link rel="modulepreload" href="./rimmark.js?v=01012100"><link rel="modulepreload" href="./riders.js?v=01012144">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
 <link rel="modulepreload" href="./finish.js?v=12292400">
@@ -194,11 +194,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
 <link rel="modulepreload" href="./wardrobe.js?v=01012118">
-<link rel="modulepreload" href="./world.js?v=01012130">
+<link rel="modulepreload" href="./world.js?v=01012144">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=01012130">
+<link rel="modulepreload" href="./garage.js?v=01012144">
 <link rel="modulepreload" href="./audio.js?v=01012105">
 <link rel="modulepreload" href="./fx.js?v=01012130">
 <link rel="modulepreload" href="./dare.js?v=12311158">
@@ -209,7 +209,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./ride.js?v=12311413">
 <link rel="modulepreload" href="./progress.js?v=01012118">
 <link rel="modulepreload" href="./goals.js?v=01012105">
-<link rel="modulepreload" href="./parts.js?v=01012105">
+<link rel="modulepreload" href="./parts.js?v=01012144">
 <link rel="modulepreload" href="./coach.js?v=12311225">
 <link rel="modulepreload" href="./plan.js?v=12311101">
 <link rel="modulepreload" href="./net.js?v=12312211">
@@ -217,7 +217,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./lobby.js?v=12312211">
 <link rel="modulepreload" href="./tilt.js?v=12292200">
 <link rel="modulepreload" href="./card.js?v=12311413">
-<script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=12290643',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
+<script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=01012144',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="腳踏車賽道遊戲畫面"></canvas>
@@ -384,6 +384,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01012130"></script>
+<script type="module" src="./main.js?v=01012144"></script>
 </body>
 </html>

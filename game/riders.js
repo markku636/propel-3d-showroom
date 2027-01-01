@@ -8,6 +8,7 @@ import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01012
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01010920';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
+import {RimMark} from './rimmark.js?v=01012100';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u};
 // unpacks the shapes of a figure one by one, with a pause whenever it has taken a while, so that the page does not stand still. geom() then finds them ready
@@ -89,7 +90,7 @@ export class Bike{
   for(const g of['sl','pro','tcr'])if(this.models.has(g))once(g,()=>{for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}});
   const mark=(n,g)=>{const m=add(g,new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),/^(fork|.fork)/.test(n)?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol|big)/.test(n))this.foilOn(m.material);this.logos.push(m)};
   once('words',()=>{const l=this.words.parts.logo;for(const n in l)mark(n,geom(l[n]))});for(const k in LAID){const l=LAID[k],src=(l.of?this.models.has(l.of)&&parts[l.of]:parts)?.[l.on==='steer'?'coatf':'coat'];if(src)once(k,()=>{for(const s of[0,1])mark(k+'_'+s,wrap(geom(src),l,s?-1:1))})}
-  if(this.all.length>was){if(this.rim)this.rims();if(this.P)this.place(this.P)}}
+  if(this.all.length>was){if(this.rim||this.word)this.rims();if(this.P)this.place(this.P)}}
  foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.uniforms.uMark=this.mark;s.uniforms.uAt=this.at;s.uniforms.uMarkA=this.markA;s.uniforms.uMarkB=this.markB;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vSide;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSide=abs(normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz).z);');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vSide;uniform float uFoil;uniform vec4 uMark;uniform float uAt;uniform vec3 uMarkA,uMarkB;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}
@@ -117,12 +118,16 @@ if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);f
    const[aw,ah]=m.geometry.userData.size,W=aw>150?2048:512,H=Math.round(W*ah/aw),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;cv.height=H;const w0=slot==='giant'&&f.type===2&&!O?W*.76:W,x0=n==='1'?W-w0:0,iw=im.naturalWidth||1000,ih=im.naturalHeight||300,s=Math.min(w0*.96/iw,H*.9/ih);x.drawImage(im,x0+(w0-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.globalCompositeOperation='source-in';
    if(ink){const top=slot==='ptop'&&mk?.top;let c=top||ink.c;if(!top&&ink.kind>1&&ink.kind<4){c=x.createLinearGradient(0,0,W,H);for(let i=0;i<9;i++)c.addColorStop(i/8,i%2?ink.c2:ink.c)}x.fillStyle=c;x.fillRect(0,0,W,H)}
    else if(prod==='miami'){x.fillStyle='#e9e9ea';x.fillRect(0,0,W,H)}else if(silver){const f=x.createLinearGradient(0,0,0,H);SILVERY.forEach(([c,t])=>f.addColorStop(t,c));x.fillStyle=f;x.fillRect(0,0,W,H)}else if(slot==='propel'){x.fillStyle=+n<2?'#6b5f57':'#7f776f';x.fillRect(0,0,W,H)}
-   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=slot==='ptop'?0:ink?[0,.4,.1,.5,1][ink.kind]:silver?.45:0;m.material.roughness=ink?.kind===4?(f.matte?.36:.14):f.matte?.62:.42;m.material.needsUpdate=true}this.vis()}
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;m.material.map?.dispose();m.material.map=t;m.material.metalness=slot==='ptop'?0:ink?[0,.4,.1,.5,1][ink.kind]:silver?.45:0;m.material.roughness=ink?.kind===4?(f.matte?.36:.14):f.matte?.62:.42;m.material.needsUpdate=true}this.rims()}
  // the depth of the rims in mm, 0 for the wheels that came with the bike. The rim is drawn out or in between its two edges, and the spokes follow
- rims(d=this.rim||0){this.rim=d;for(const m of this.all){const on=m.userData.on;if(on!=='wf'&&on!=='wr')continue;const p=m.geometry.attributes.position,w=m.geometry.userData,cx=on==='wf'?FX:RX,was=m.userData.grade==='tcr'?272:264,now=d?312-d:was;if(w.at===undefined){if(now===was)continue;w.old=p.array.slice();w.at=was}if(w.at===now)continue;w.at=now;   // kept with the shape, which two bikes may share
-  for(let i=0;i<p.count;i++){const x=w.old[i*3]-cx,y=w.old[i*3+1]-AY,r=Math.hypot(x,y);if(r<92||r>311.9)continue;const k=(r<was?92+(r-92)*(now-92)/(was-92):now+(r-was)*(312-now)/(312-was))/r;p.setXY(i,cx+x*k,AY+y*k)}p.needsUpdate=true}}
- vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}}
- place(P){this.P=P;for(const m of this.all){m.matrix.copy(P[m.userData.on]);m.matrixWorldNeedsUpdate=true}}
+ rims(d=this.rim||0,word=this.word){this.rim=d;this.word=word;for(const m of this.all){const on=m.userData.on;if(on!=='wf'&&on!=='wr')continue;const p=m.geometry.attributes.position,w=m.geometry.userData,cx=on==='wf'?FX:RX,was=m.userData.grade==='tcr'?272:264,now=d?312-d:was;if(w.at===undefined){if(now===was)continue;w.old=p.array.slice();w.at=was}if(w.at===now)continue;w.at=now;   // kept with the shape, which two bikes may share
+  for(let i=0;i<p.count;i++){const x=w.old[i*3]-cx,y=w.old[i*3+1]-AY,r=Math.hypot(x,y);if(r<92||r>311.9)continue;const k=(r<was?92+(r-92)*(now-92)/(was-92):now+(r-was)*(312-now)/(312-was))/r;p.setXY(i,cx+x*k,AY+y*k)}p.needsUpdate=true}
+  // word: whether the maker's word stands on the rims, as on the real CADEX wheels
+  if(word&&this.svg.cadex){const mk=this.marked??=new RimMark(this.scene,this.svg.cadex,FADE);for(const[i,on]of['wf','wr'].entries()){const w=this.all.find(m=>m.userData.on===on&&(!m.userData.grade||m.userData.grade===this.grade)&&m.userData.not!==this.grade);if(w)mk.lay(i,on,w,i?RX:FX,d?312-d:this.grade==='tcr'?272:264)}if(this.P)mk.place(this.P)}this.vis()}
+ // how far the wheels turn while the picture is open, in radians: the word on the rims smears by that much
+ turning(v){if(this.marked)this.marked.spin.value=Math.min(3,Math.max(0,v-.6)*.032)}
+ vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}this.marked?.show(on&&!!this.word)}
+ place(P){this.P=P;this.marked?.place(P);for(const m of this.all){m.matrix.copy(P[m.userData.on]);m.matrixWorldNeedsUpdate=true}}
 }
 // matrices for a bike that stands still; turn = handlebar angle, crank = pedal angle
 export function standing(P,turn=0,crank=0,spin=0){const root=M().makeScale(.001,.001,.001).multiply(M().makeTranslation(-MID,-FLOOR,0)),about=(x,y,r)=>M().makeTranslation(x,y,0).multiply(r).multiply(M().makeTranslation(-x,-y,0));P.body=root;P.steer=root.clone().multiply(about(HEAD.x,HEAD.y,M().makeRotationAxis(AX,-turn)));P.wf=P.steer.clone().multiply(about(FX,AY,M().makeRotationZ(-spin)));P.wr=root.clone().multiply(about(RX,AY,M().makeRotationZ(-spin)));P.crank=root.clone().multiply(M().makeRotationZ(-crank));for(const[s,n]of[[1,'R'],[-1,'L']])P['pedal'+n]=root.clone().multiply(M().makeTranslation(170*Math.cos(crank)*s,-170*Math.sin(crank)*s,0));return P}
@@ -172,7 +177,7 @@ export class Peloton{
  update(riders,dt,time){
   TIME.value=time%600;riders.forEach((r,i)=>this.move(i,this.poses[i],r,dt,time+i*1.7));
   for(const s of this.sets)this.settle(s,s.ids.map(id=>id<riders.length?this.poses[id]:null));
-  this.bike.place(this.poses[0].parts)}
+  this.bike.turning(riders[0].v);this.bike.place(this.poses[0].parts)}
  move(i,p,r,dt,time){const own=this.fp&&!i;pose(p,r,dt,time,BIKE,this.fits[i],own);if(this.isSeal(i))flop(p,r,time,FLOOR,own)}
  // hands the pose of each rider of a set over to the meshes
  settle(s,poses){const flew=s.seal&&(seat(s.seal,poses,j=>this.isSeal(s.ids[j]))||s.flew);s.flew=flew;poses.forEach((p,j)=>{if(!p)return;const seal=flew&&this.isSeal(s.ids[j]);for(const k in s.mesh){const m=s.mesh[k],per=m.userData.per;if(seal&&m.userData.bends!==undefined){if((k==='head'||k==='cap')&&this.fits[s.ids[j]].seal===2){m.setMatrixAt(j,HM.multiplyMatrices(p.seal.head,FIT));continue}for(let q=0;q<per;q++)m.setMatrixAt(j*per+q,GONE);continue}if(per===1)m.setMatrixAt(j,p.parts[m.userData.as]);else{m.setMatrixAt(j*2,p.parts[k+'R']);m.setMatrixAt(j*2+1,p.parts[k+'L']);const q=m.geometry.attributes.iK;if(q){q.array[j*2]=p.bend[k+'R'];q.array[j*2+1]=p.bend[k+'L'];q.needsUpdate=true}}}});for(const k in s.mesh)s.mesh[k].instanceMatrix.needsUpdate=true;

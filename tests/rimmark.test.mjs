@@ -1,0 +1,12 @@
+// The word on the rims: both sides, the right way round, on the surface, and only on CADEX wheels
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:${JSON.stringify(new URL('../game/vendor/three.module.min.js',import.meta.url).href)},shortCircuit:true}:n(s,c)}`));
+const {shape,profile}=await import('../game/rimmark.js');const {effect}=await import('../game/parts.js');
+const AY=69.5,cx=500,rim=[];for(let a=0;a<360;a+=3)for(let r=262;r<=318;r+=4)for(const s of[1,-1])rim.push(cx+r*Math.cos(a/57.3),AY+r*Math.sin(a/57.3),s*(4+10*Math.min(1,(r-262)/20)));
+const s=shape(rim,cx,264,7.27),P=i=>s.pos.slice(i*3,i*3+3),U=i=>s.uv.slice(i*2,i*2+2),N=s.pos.length/3;
+test('every face looks outward, and lies just off the rim',()=>{for(let k=0;k<s.ix.length;k+=3){const[a,b,c]=[0,1,2].map(j=>P(s.ix[k+j])),z=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);assert(z*a[2]>0)}const q=profile(rim,cx,264);for(let i=0;i<N;i++){const[x,y,z]=P(i),r=Math.hypot(x-cx,y-AY);assert(r>=269.9&&r<=314.1);assert(Math.abs(Math.abs(z)-q(r)-.7)<1e-6)}});
+test('the word reads from left to right on both sides, feet to the hub',()=>{for(const side of[1,-1]){const all=[...Array(N).keys()].filter(i=>P(i)[2]*side>0&&U(i)[0]>=0&&U(i)[0]<=1&&P(i)[0]>cx);const at=i=>{const[x,y]=P(i);return Math.atan2(y-AY,x-cx)};const a=all.reduce((m,i)=>U(i)[0]<U(m)[0]?i:m),b=all.reduce((m,i)=>U(i)[0]>U(m)[0]?i:m);
+  // seen from its own side the front of the wheel is on the right (drive side) or on the left: letters run clockwise round the hub either way
+  assert(side>0?at(a)>at(b):at(a)<at(b));for(const i of all){const r=Math.hypot(P(i)[0]-cx,P(i)[1]-AY);assert(Math.abs(r-(270+44*U(i)[1]))<1e-6)}}});
+test('the file keeps its proportions: length on the rim against height',()=>{assert(Math.abs(s.half*2*292/44-7.27)<.01);const svg=JSON.parse(fs.readFileSync(new URL('../game/logos.json',import.meta.url))).cadex;const v=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);assert(Math.abs(v[2]/v[3]-7.27)<.01)});
+test('only CADEX wheels carry it',()=>{const w=(b,o={})=>effect(b,o).word;assert(w('sl'));assert(w('tcr'));assert(!w('pro'));for(const k of['max40','max50','ultra50','cadex65'])assert(w('pro',{wheels:k}),k);for(const k of['c36','c50','c60','slr65'])assert(!w('sl',{wheels:k}),k)});

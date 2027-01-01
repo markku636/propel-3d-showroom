@@ -31,8 +31,8 @@ export const PARTS={
   low:{name:'46/33T，飛輪 10-36T',spec:'最重的一檔 4.6',say:'爬坡和加速輕鬆，極速低一點',top:0,push:0,climb:0,tall:1}}}};
 export const KINDS=Object.keys(PARTS);
 // what each bike comes with, as this game counts it. The words are what the garage already says about the bike
-const STOCK={sl:{wheels:{g:1349,air:-1.8,rim:50,spec:'CADEX 輪組'},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
- tcr:{wheels:{g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
+const STOCK={sl:{wheels:{by:'CADEX',g:1349,air:-1.8,rim:50,spec:'CADEX 輪組'},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
+ tcr:{wheels:{by:'CADEX',g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
  pro:{wheels:{g:1440,air:-1.2,rim:50,spec:'Giant SLR 輪組'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},gears:{spec:'48/35T',top:.1,push:-.2,climb:-1,tall:1.01}}};
 export const stockOf=(bike,kind)=>STOCK[bike][kind].spec||'車子原本的';
 // keeps only what exists; an empty text is the part that came with the bike
@@ -43,7 +43,7 @@ const WHAT=['g','air','roll','grip','rest','top','push','climb'];
 export function differ(bike,o,kinds=KINDS){const d=Object.fromEntries(WHAT.map(k=>[k,0]));for(const k of kinds){const p=PARTS[k].list[o[k]],s=STOCK[bike][k];if(p)for(const w of WHAT)d[w]+=(p[w]||0)-(s[w]||0)}return d}
 // what the race is told. top, push, grip and rest multiply the figures of the bike, climb multiplies the slope when it goes up: these are for riding with keys, touch or a controller.
 // kg, cda, crr and hold are for real watts: weight as it is, air, tyres, and how fast the bike takes the bends by itself
-export function effect(bike,o){const d=differ(bike,o),kg=d.g/1000,list=k=>PARTS[k].list[o[k]]||STOCK[bike][k];return{top:1-d.air*.0024-d.roll*.0006+d.top/100,push:1-kg*.02-d.roll*.0008+d.push/100,grip:1+d.grip/100,rest:1+d.rest/100,climb:1+kg*.05-d.climb/100+d.roll*.0008,kg,cda:1+d.air/100,crr:1+d.roll/100,hold:Math.sqrt(1+d.grip/100),tall:list('gears').tall||1,rim:o.wheels?list('wheels').rim:0}}
+export function effect(bike,o){const d=differ(bike,o),kg=d.g/1000,list=k=>PARTS[k].list[o[k]]||STOCK[bike][k];return{top:1-d.air*.0024-d.roll*.0006+d.top/100,push:1-kg*.02-d.roll*.0008+d.push/100,grip:1+d.grip/100,rest:1+d.rest/100,climb:1+kg*.05-d.climb/100+d.roll*.0008,kg,cda:1+d.air/100,crr:1+d.roll/100,hold:Math.sqrt(1+d.grip/100),tall:list('gears').tall||1,rim:o.wheels?list('wheels').rim:0,word:list('wheels').by==='CADEX'}}
 // speeds with keys in km/h: on the flat, and up 5 percent. The same sums as in Race.player
 export const played=(ride,e,slope)=>FLAT*ride.top*e.top*(1-9.81*slope*1.35*e.climb/(4.3*ride.push*e.push))*3.6;
 const PLAIN={top:1,push:1,climb:1};

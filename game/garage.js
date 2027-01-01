@@ -1,6 +1,6 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=01012118';
+import {Bike,standing,surfaces} from './riders.js?v=01012144';
 import {turns,lit} from './wait.js?v=01012130';
 import {read} from './finish.js?v=12292400';
 import {still} from './human.js?v=01010920';
@@ -69,7 +69,7 @@ void main(){vec3 v=normalize(vW-cameraPosition);float r=length(vW.xz*vec2(.80,1.
  show(b){if(b!==this.proxy)this.proxy.vis(false);else this.close?.vis(false);this.bike=b;b.place(this.man?this.man.parts:this.P);b.vis(true)}
  // the finer model of the chosen bike and the surface pictures arrive in the background. models = where finer models come from, surf = the surface pictures on their way
  upgrade(models,surf){this.models2=models;this.surf=surf.then(j=>surfaces(j,this.r,turns()));return this.finer(gradeOf(this.prod))}
- async finer(grade){await Promise.all([this.models2.get(grade),this.surf]);if(gradeOf(this.prod)!==grade)return;const b=this.close??=new Bike(this.scene,this.models2,this.models,this.logos,true);if(this.bike!==b)b.vis(false);do{await b.paint(this.prod);if(gradeOf(this.prod)!==grade)return}while(b.prod!==this.prod);
+ async finer(grade){await Promise.all([this.models2.get(grade),this.surf]);if(gradeOf(this.prod)!==grade)return;const b=this.close??=new Bike(this.scene,this.models2,this.models,this.logos,true);if(this.bike!==b)b.vis(false);b.rims(this.proxy.rim,this.proxy.word);do{await b.paint(this.prod);if(gradeOf(this.prod)!==grade)return}while(b.prod!==this.prod);
   // the first time its shaders are made ready while the light one is still on the screen
   if(this.bike!==b&&!this.fine){await this.ready?.(b);if(gradeOf(this.prod)!==grade)return}
   if(this.bike!==b){this.show(b);if(!this.fine)this.onfine?.()}this.fine=true}
