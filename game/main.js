@@ -1,17 +1,18 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
 import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=12301900';
+import * as Kind from './kind.js?v=01012100';
 import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01012105';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01012052';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01012118';
 import {NIGHT} from './human.js?v=01010920';
 import {older,read as readKit} from './kits.js?v=01010920';
-import {Wardrobe} from './wardrobe.js?v=01012052';
-import {buildWorld} from './world.js?v=01012052';
+import {Wardrobe} from './wardrobe.js?v=01012118';
+import {buildWorld} from './world.js?v=01012118';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=01012052';
+import {Garage} from './garage.js?v=01012118';
 import {Sound} from './audio.js?v=01012105';
 import {Extras} from './fx.js?v=01012105';
 import {Post} from './post.js?v=12311358';
@@ -24,7 +25,7 @@ import * as Ride from './ride.js?v=12311413';
 import {Fitting,mount,changed} from './parts.js?v=01012105';
 import * as Goals from './goals.js?v=01012105';
 import {Coach} from './coach.js?v=12311225';
-import * as Progress from './progress.js?v=12311413';
+import * as Progress from './progress.js?v=01012118';
 import {Room,cleanName,cleanCode} from './net.js?v=12312211';
 import {Lobby} from './lobby.js?v=12312211';
 import {qr,qrPath} from './qr.js?v=12311112';
@@ -79,14 +80,14 @@ async function setTrack(k){const my=++wanting,wanted=()=>my===wanting,p_=place(k
   if(tier&&!plain)post.warm();await warm(renderer,cam,[w.group,...crowd()],{env:w.env,fog:w.fog,lights:lightsOf(w.group)},targets(),{onto:p=>part('正在準備畫面',.6+.4*p,false),go:wanted});if(!wanted()){w.dispose();return}break}
  catch(e){console.error(e);w?.dispose();w=null;if(!wanted())return;$('go').textContent='賽道還沒準備好';await job.fail('賽道沒有載入成功，看一下網路');if(!wanted())return;$('go').disabled=true}
  job.end();laying=null;world?.dispose();world=w;cam.near=.12;cam.far=2500;scene.add(w.group);scene.environment=w.env;scene.environmentIntensity=w.envI;scene.fog=w.fog;count(renderer,cam,scene);NIGHT.value=w.night?1:0;mapBase=null;newRace();$('go').disabled=false;goText();built=worldKey()}
-let built='';const worldKey=()=>[pick.track,pick.dir,pick.light,place(pick.track)==='city'?pick.sky:'',tier].join(),goText=()=>$('go').textContent=room.in?'回房間':!planned()?'開始比賽':trainer.on?'開始訓練':'連接功率'
+let built='';const worldKey=()=>[pick.track,pick.dir,pick.light,place(pick.track)==='city'?pick.sky:'',tier].join(),goText=()=>$('go').textContent=room.in?'回房間':Kind.go({kind,on:trainer.on,plan:planned(),help:gearHelp()})
 // time trial: alone on the road, against a tape of the own best run on this circuit and number of laps
 let tape=null,rival=null;
 // a friend's ride that came in a link: {track, dir, laps, watt, total, marks, name}
 let dare=null;const dared=()=>!!dare&&trial()&&pick.track===dare.track&&pick.dir===dare.dir&&pick.laps===dare.laps;
 // three stages in one go: mountain by day, coast in the evening, city at night; the lowest total time wins
 const STAGES=['mountain','coast','city'],tour=()=>pick.mode==='tour';let leg=0,sums=Array(6).fill(0);
-let lengths;function stages(){const on=tour(),d=daily(),f=roam();if(pick.kept&&!d&&!duel){if(room.in)delete pick.kept;else dayOff()}$('menu').classList.toggle('today',d);$('r-pal').hidden=$('r-hold').hidden=!f;if(f)palShow();$('r-len').hidden=on||d;lengths?.();[...$('o-track').children].forEach((b,i)=>{b.disabled=on||d;b.setAttribute('aria-pressed',on||b.dataset.v===pick.track);const s=b.querySelector('small');s.dataset.km??=s.textContent;s.textContent=on?`第 ${i+1} 站，${['白天','傍晚','晚上'][i]}`:s.dataset.km});$('r-light').hidden=on||place(pick.track)==='city';$('r-sky').hidden=!on&&place(pick.track)!=='city';const plan=planned();$('r-plans').hidden=!plan;$('r-laps').hidden=plan||f;$('r-level').classList.toggle('noplan',plan||f);if(!$('go').disabled)goText();if(mode==='menu')best()}
+let lengths;function stages(){const on=tour(),d=daily(),f=roam();if(pick.kept&&!d&&!duel){if(room.in)delete pick.kept;else dayOff()}$('menu').classList.toggle('today',d);$('r-pal').hidden=$('r-hold').hidden=!f;if(f)palShow();$('r-len').hidden=on||d;lengths?.();[...$('o-track').children].forEach((b,i)=>{b.disabled=on||d;b.setAttribute('aria-pressed',on||b.dataset.v===pick.track);const s=b.querySelector('small');s.dataset.km??=s.textContent;s.textContent=on?`第 ${i+1} 站，${['白天','傍晚','晚上'][i]}`:s.dataset.km});for(const b of $('o-mode').children)if(b.dataset.v==='plan')b.hidden=kind==='play';$('r-light').hidden=on||place(pick.track)==='city';$('r-sky').hidden=!on&&place(pick.track)!=='city';const plan=planned();$('r-plans').hidden=!plan;$('r-laps').hidden=plan||f;$('r-level').classList.toggle('noplan',plan||f);if(!$('go').disabled)goText();if(mode==='menu')best()}
 // the road of the day takes the place of the player's own choices, which come back afterwards
 const KEEP=['track','dir','laps','light','sky','level'],over=o=>{const was=worldKey();for(const k of KEEP)pick[k]=o[k];store.set('pick',pick);for(const m of marks)m();const road=was!==worldKey();if(world||road)road?setTrack(pick.track).catch(fail):newRace();return true};
 const dayOn=()=>{pick.kept??=Object.fromEntries(KEEP.map(k=>[k,pick[k]]));return over(Goals.today())},dayOff=()=>{const k=pick.kept;if(!k)return false;delete pick.kept;return over(k)};
@@ -94,7 +95,8 @@ const days=()=>store.get('days',{}),dots=s=>`<span class="seven" role="img" aria
 const goals=(l,got=3)=>`<span class="goals">${l.map((t,i)=>`<i class="m${i}${i>=got?' on':''}">${Goals.MEDALS[i]}</i>${Goals.show(t)}`).join('　')}</span>`,goalKey=()=>`goal-${pick.track}${back()?'-b':''}-${pick.laps}${byPower()}`;
 async function stage(n){if(n===0)sums.fill(0);leg=n;const b=$('r-re'),k=STAGES[n];b.disabled=true;b.textContent='正在鋪路';pick.track=k;await setTrack(k);stages();b.disabled=false;via(start)}
 // sensors: with real watts the race runs on them. share: which figure the others in a room see, watts, watts per kilo or neither
-const gear={kg:70,ftp:150,hold:false,holdw:120,slope:false,erg:false,feel:50,share:'w',watts:'auto',rpm:'auto',...store.get('trainer',{})};if(!['w','kg','off'].includes(gear.share))gear.share=gear.share===false?'off':'w';const trainer=new Trainer(gearShow,switched,store.get('sensors',{}));trainer.choice=gear;trainer.onkeep=k=>store.set('sensors',k);const human=()=>trainer.on||trainer.state==='lost'?gear:null,pedals=()=>!!race?.human,byPower=()=>pedals()?'-w':'';
+const gear={kg:70,ftp:150,hold:false,holdw:120,slope:false,erg:false,feel:50,share:'w',watts:'auto',rpm:'auto',...store.get('trainer',{})};if(!['w','kg','off'].includes(gear.share))gear.share=gear.share===false?'off':'w';const trainer=new Trainer(gearShow,switched,store.get('sensors',{}));trainer.choice=gear;trainer.onkeep=k=>store.set('sensors',k);// keys or watts, chosen at the top of the track page; a room has its own
+let kind=Kind.begin(store.get('kind',null),store.get('sensors',{}));if(kind==='play'&&pick.mode==='plan')kind='watt';const human=()=>kind==='watt'&&(trainer.on||trainer.state==='lost')?gear:null,pedals=()=>!!race?.human,byPower=()=>pedals()?'-w':'';
 // a race with other people: {n, seed, set, field, slot, at: when its countdown began}, or null
 let duel=null,named=[],work=null;const called=r=>r.player?'你':named[r.name]||NAMES[r.name];
 const trial=()=>pick.mode==='trial',back=()=>pick.dir==='b',tapeKey=()=>`tape-${pick.track}${back()?'-b':''}-${pick.laps}${byPower()}`;
@@ -163,7 +165,7 @@ function teachText(){$('b-teach').textContent=lesson.over?'下一場再教一次
 let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:reduce)').matches){f();return}clearTimeout(veilT);$('veil').classList.add('on');veilT=setTimeout(()=>{f();requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').classList.remove('on')))},290)}
 // how many would ride again, when the host can start the next race from the result: nobody is on the road any more
 const rematch=()=>{if(!duel||!room.in||!room.host||room.state!=='on')return 0;const P=room.players.filter(p=>!p.away&&room.may(p));return P.length>1&&room.players.every(p=>!p.busy||p.away||room.over(p.id))?P.length:0};
-function start(){if(duel){if(mode==='result'){if(rematch()){sound.wake();room.begin()}else toMenu()}return}if(room.in){roomOpen();return}if(!world||mode==='load')return;if(planned()&&!trainer.on&&trainer.state!=='lost'){gearOpen();return}if(trainer.state==='lost'){trainer.hurry();say('訓練台斷線了，正在重新連接。踩幾下可以叫醒它',3500);return}sound.wake();newRace();open('race');race.start();say();if(trial()&&!rival)say('先留下一次成績，下次就能和自己的影子比',5200);if(tour())say(`第 ${leg+1} 站，${TRACKS[race.key].name}`,3200);$('view').focus({preventScroll:true})}
+function start(){if(duel){if(mode==='result'){if(rematch()){sound.wake();room.begin()}else toMenu()}return}if(room.in){roomOpen();return}if(!world||mode==='load')return;if(kind==='watt'&&!trainer.on&&trainer.state!=='lost'){gearOpen();return}if(kind==='watt'&&trainer.state==='lost'){trainer.hurry();say('訓練台斷線了，正在重新連接。踩幾下可以叫醒它',3500);return}sound.wake();newRace();open('race');race.start();say();if(trial()&&!rival)say('先留下一次成績，下次就能和自己的影子比',5200);if(tour())say(`第 ${leg+1} 站，${TRACKS[race.key].name}`,3200);$('view').focus({preventScroll:true})}
 function toMenu(){if(duel){quit();return}if(tour()&&(race.key!=='mountain'||leg)){leg=0;sums.fill(0);if(race.key!=='mountain'){pick.track='mountain';setTrack('mountain').then(stages).catch(fail)}}newRace();open('menu')}
 $('go').onclick=async()=>{sound.wake();if(room.in){roomOpen();return}if(sealed()){const b=$('go');b.disabled=true;b.textContent='正在請海豹過來';await Promise.race([Promise.resolve(riders).then(()=>flock),rest_(12000)]).catch(()=>{});b.disabled=false;goText();if(mode!=='menu')return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}tilt.ready(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
 const markView=n=>{for(const b of $('g-views').children)b.setAttribute('aria-pressed',b.dataset.view===n)};markView();$('g-views').onclick=e=>{const v=e.target.closest('button')?.dataset.view;if(v){garage.view(v);markView(v)}};
@@ -201,7 +203,7 @@ const STATE={off:'未連接',connecting:'正在連接',on:'已連接',lost:'斷�
 const UA=navigator.userAgent,INAPP=/\bLine\//.test(UA)?'LINE ':/FBAN|FBAV|Instagram/.test(UA)?'這個 App':'',PENGUIN=/Linux/.test(UA)&&!/Android/.test(UA);
 const gearHelp=()=>Trainer.supported?'':Trainer.apple?'iPhone 和 iPad 的瀏覽器連不到訓練台。請改用電腦或 Android 手機的 Chrome 或 Edge。':INAPP?`${INAPP}裡面的瀏覽器連不到訓練台。請改用 Chrome 打開。`:'這個瀏覽器連不到訓練台。請改用電腦或 Android 手機的 Chrome 或 Edge。';
 const outside=()=>{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');return u.href};
-const INSTEAD=Trainer.supported?[]:Trainer.apple?[['用電腦或 Android 手機','用 Chrome 或 Edge 打開同一個網址，就能連訓練台。'],['手邊只有 iPhone 或 iPad','App Store 的 Bluefy 瀏覽器支援網頁藍牙，可以試試看。我們還沒有在上面試過這個遊戲。'],['不連訓練台也能玩','手遊版用螢幕按鈕或傾斜手機就能騎。']]:INAPP?[['換一個瀏覽器',`${INAPP==='LINE '?'按下面的按鈕，':'按右上角的選單，選「在瀏覽器中開啟」，'}再用 Chrome 連訓練台。`]]:[PENGUIN?['Linux','Chrome 要先打開 chrome://flags/#enable-experimental-web-platform-features。Windows、Mac 和 Android 不用。']:['換一個瀏覽器','用 Chrome 或 Edge 打開同一個網址。Firefox 和 Safari 都不支援網頁藍牙。'],['不連訓練台也能玩','手遊版用鍵盤或手把就能騎。']];
+const INSTEAD=Trainer.supported?[]:Trainer.apple?[['用電腦或 Android 手機','用 Chrome 或 Edge 打開同一個網址，就能連訓練台。'],['手邊只有 iPhone 或 iPad','App Store 的 Bluefy 瀏覽器支援網頁藍牙，可以試試看。我們還沒有在上面試過這個遊戲。'],['不連訓練台也能玩','一般版用螢幕按鈕或傾斜手機就能騎。']]:INAPP?[['換一個瀏覽器',`${INAPP==='LINE '?'按下面的按鈕，':'按右上角的選單，選「在瀏覽器中開啟」，'}再用 Chrome 連訓練台。`]]:[PENGUIN?['Linux','Chrome 要先打開 chrome://flags/#enable-experimental-web-platform-features。Windows、Mac 和 Android 不用。']:['換一個瀏覽器','用 Chrome 或 Edge 打開同一個網址。Firefox 和 Safari 都不支援網頁藍牙。'],['不連訓練台也能玩','一般版用鍵盤或手把就能騎。']];
 $('t-nolist').innerHTML=INSTEAD.map(([a,b])=>`<li>${a}<small>${b}</small></li>`).join('');
 $('t-tips').innerHTML=['先踩十秒。睡著的裝置不會出現在清單裡。','訓練台被別的 App、車錶或另一台電腦連著時，這裡看不到它。把那些 App 完全關掉，或關掉那台裝置的藍牙。','不用先在系統的藍牙設定裡配對。已經配對過的話，在那裡把它移除，再回來搜尋。',/Mac/.test(UA)?'Mac：到「系統設定」的「隱私權與安全性」，在「藍牙」裡打開 Chrome 或 Edge，然後重開瀏覽器。':/Android/.test(UA)?'Android：在手機設定裡允許 Chrome 使用「附近的裝置」。較舊的手機要允許「位置」，也要打開定位。':/Windows/.test(UA)?'Windows：到「設定」的「藍牙與裝置」，確認藍牙是打開的。':'確認這台裝置的藍牙是打開的。','把電腦或手機移近一點，兩公尺內最穩。','都不行的話，把訓練台的插頭拔掉十秒再插回去，並重新整理這個頁面。'].map(x=>`<li>${x}</li>`).join('');
 const CAN={trainer:'給功率，有的也給踏頻和坡度阻力',power:'給功率，有的也給踏頻',cadence:'只給踏頻',heart:'藍牙心率帶，或正在廣播心率的手錶。同房的人看不到'};
@@ -218,7 +220,7 @@ function guide(t){const say2=(text,dim)=>{put('t-state',text);$('t-state').class
  else if(busy){say2(`正在連接 ${busy.name}${busy.tries>1?`，第 ${busy.tries} 次嘗試`:''}。請繼續輕輕踩著。`);main=null;more=['取消',()=>f?t.cancel():t.stop(Object.keys(t.slots).find(k=>t.slots[k]===busy))]}
  else if(p&&!p.mild){if(p.closed){say2('還沒有選到裝置。'+(p.all?'沒看到它的話，先踩十秒，再找一次。':'清單裡沒有它的話，先踩十秒再找一次，或列出附近所有的藍牙裝置。'));main=['再找一次',()=>t.find()];more=p.all?null:['列出所有藍牙裝置',()=>t.find(true)]}else{say2('');err=p.text;main=p.dev?['再試一次',()=>t.retry()]:['再找一次',()=>t.find()];if(p.dev)more=['換一個裝置',()=>t.find()]}}
  else if(lost){say2(`${lost.name} 斷線了，${lost.due?`${lost.due} 秒後自己重新連接。`:'正在重新連接。'}踩幾下可以叫醒它。`);main=['馬上再試',()=>t.hurry()];more=['搜尋別的裝置',()=>t.find()]}
- else if(t.any){const w=t.on,l=t.links.find(l=>l.quiet);if(w&&t.watts>15)felt=true;if(w){say2(felt?'收到功率了，可以騎了。':l?`${l.name} 連上了，但還沒有數字。踩幾下試試，也確認別的 App 沒有同時連著它。`:'連上了。踩幾下，看到瓦數就可以騎了。');main=[backTo(),finish]}else say2(t.source('bpm')||t.source('rpm')?'連上了。要用踩的騎，還需要訓練台或功率計。':'連上了。');more=w?['再加一個裝置',()=>t.find()]:null;if(!w)main=['再加一個裝置',()=>t.find()];if(p?.mild)say2(p.text)}
+ else if(t.any){const w=t.on,l=t.links.find(l=>l.quiet);if(w&&t.watts>15)felt=true;if(w){say2(felt?'收到功率了，可以騎了。':l?`${l.name} 連上了，但還沒有數字。踩幾下試試，也確認別的 App 沒有同時連著它。`:'連上了。踩幾下，看到瓦數就可以騎了。');main=[backTo(),finish]}else say2(t.source('bpm')||t.source('rpm')?'連上了。要用踩的騎，還需要訓練台或功率計。':'連上了。');more=w?['再加一個裝置',()=>t.find()]:null;if(w&&kind==='play'&&!room.in&&!duel){say2(`連上了。現在是${Kind.NAMES.play}，瓦數只會顯示，不影響車速。`);more=['改用訓練台版',()=>{setKind('watt');gearShow(t)}]}if(!w)main=['再加一個裝置',()=>t.find()];if(p?.mild)say2(p.text)}
  else if(old.length){say2(`上次用的是 ${names.join('、')}。踩幾下叫醒它，再按重新連接。${t.waiting.length?'':'瀏覽器會再問一次，點同一個名字就好。'}`);main=[`重新連接 ${names[0]}`,again1];more=['搜尋別的裝置',()=>t.find()]}
  else say2(t.radio?'':'這台裝置的藍牙好像沒有打開。','');
  if(!t.any)felt=false;$('t-steps').hidden=!fresh||old.length>0;put('t-err',err);$('t-err').hidden=!err;act={main,more};
@@ -247,11 +249,16 @@ $('t-try').onclick=async()=>{const l=trainer.slots.trainer;if(!l||trying)return;
 const gearSave=()=>store.set('trainer',gear);
 for(const[id,k,lo,hi]of[['t-kg','kg',30,180],['t-ftp','ftp',50,500]]){const e=$(id);e.value=gear[k];e.onchange=()=>{const v=Math.round(+e.value);if(v)gear[k]=clamp(v,lo,hi);e.value=gear[k];gearSave();gearShow(trainer)}}
 $('t-erg').checked=gear.erg;$('t-erg').onchange=e=>{gear.erg=e.target.checked;gearSave();gearShow(trainer);if(mode==='menu')best()};$('t-slope').checked=gear.slope;$('t-slope').onchange=e=>{gear.slope=e.target.checked;gearSave()};seg('t-feel',[[25,'25%'],[50,'50%'],[100,'100%']].map(([v,t])=>[v,t]),'feel',v=>{gear.feel=+v;gearSave()},gear);
-$('b-gear').onclick=$('p-gear').onclick=()=>gearOpen();if(Trainer.supported)Promise.resolve().then(()=>trainer.check()).then(()=>trainer.auto()).then(n=>{if(n?.length)say(`已自動連上 ${n.join('、')}`,3500)});$('t-close').onclick=()=>$('gear').close();
+$('b-gear').onclick=$('p-gear').onclick=$('b-sense').onclick=()=>gearOpen();
+// keys or watts: both switches show the same choice, the one on the track page and the one on the very first page
+function kindShow(){for(const b of document.querySelectorAll('.ways button'))b.setAttribute('aria-pressed',b.dataset.v===kind);const l=trainer.links.find(l=>l.state!=='off'),q=Kind.line({help:gearHelp(),on:trainer.on,state:trainer.any?'on':l?.state,name:(trainer.slots.trainer||trainer.slots.power||l)?.name||'',figures:figures(),known:(trainer.known.trainer||trainer.known.power)?.name||''});$('r-trainer').hidden=kind!=='watt';$('r-trainer').classList.toggle('ok',q.ok);put('b-gear-t',q.text);put('b-gear',q.act);$('r-sense').hidden=kind==='watt'||!Trainer.supported}
+function setKind(v){if(v!=='play'&&v!=='watt'||v===kind)return;kind=v;store.set('kind',v);if(v==='play'&&pick.mode==='plan'){pick.mode='race';store.set('pick',pick);for(const m of marks)m()}kindShow();stages();if(world&&(mode==='menu'||mode==='garage')&&!room.in&&!duel)newRace();if(mode==='menu')best()}
+for(const g of document.querySelectorAll('.ways')){g.firstElementChild.lastElementChild.textContent=touch?'螢幕按鈕，或傾斜手機':'鍵盤或手把';g.onclick=e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.v)}}
+if(Trainer.supported&&(kind==='watt'||!trainer.known.trainer&&!trainer.known.power))Promise.resolve().then(()=>trainer.check()).then(()=>trainer.auto()).then(n=>{if(n?.length)say(`已自動連上 ${n.join('、')}`,3500)});$('t-close').onclick=()=>$('gear').close();
 $('t-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('t-notes').textContent);$('t-copy').textContent='已複製'}catch{$('t-copy').textContent='請手動選取文字'}setTimeout(()=>$('t-copy').textContent='複製',1600)};
 addEventListener('pagehide',()=>{endRide();if(trainer.any)trainer.stop()});
-const rpmText=()=>trainer.source('rpm')?String(Math.round(trainer.cadence)):'–',figures=()=>[trainer.on?Math.round(trainer.watts)+' W':'',trainer.source('rpm')?rpmText()+' 轉':'',trainer.heart?trainer.heart+' bpm':''].filter(Boolean).join('　');
-setInterval(()=>{const any=trainer.any,st=trainer.links[0]?.state;put('b-gear-t',any?figures()||'已連接':st?STATE[st]:Trainer.supported?(Object.keys(trainer.known).length?'重新連接':'連接訓練台、功率計'):'看怎麼連');
+const rpmText=()=>trainer.source('rpm')?String(Math.round(trainer.cadence)):'–',figures=()=>[trainer.on?Math.round(trainer.watts)+' W':'',trainer.source('rpm')?rpmText()+' 轉':'',trainer.heart?trainer.heart+' bpm':''].filter(Boolean).join('　');kindShow();
+setInterval(()=>{const any=trainer.any,st=trainer.links[0]?.state;kindShow();
  if($('gear').open&&!gearHelp()){guide(trainer);for(const k in SLOTS)put('t-'+k,slotText(k));notesShow()}
  if(cutOff&&!document.hidden&&mode==='pause'&&trainer.on&&trainer.watts>15&&!asking()){open('race');say('繼續',1500);$('view').focus()}
  if($('gear').open&&any){const w=trainer.source('watts'),r=trainer.source('rpm'),h=trainer.source('bpm');$('t-hr').hidden=!h;put('t-h',trainer.heart?String(trainer.heart):'–');put('t-hf',h?'來自'+(h==='heart'?trainer.slots.heart.name:SLOTS[h]):'');put('t-w',w?String(Math.round(trainer.watts)):'–');put('t-rpm',rpmText());put('t-wf',w?'來自'+SLOTS[w]:'沒有功率來源');put('t-rf',r?'來自'+SLOTS[r]:'沒有踏頻來源')}
@@ -334,9 +341,9 @@ function waiting(){const l=room.me?.ok?room.players.filter(p=>p.busy&&!p.ok&&!p.
 let asked='';
 function roomOpen(){roomShow();if(!$('room').open)$('room').showModal();if(!room.in&&lobby.base)pubLook()}
 const lookCode=()=>pick.prod,bikeText=c=>{const f=read(c);return f?BIKES[f.bike].name+'，'+nameOf(c):''};   // the paint code names the bike too
-const KIND={play:'手遊版',watt:'訓練台版'};
+const KIND=Kind.NAMES;
 // in a trainer room: what this rider still needs before they can ride
-function needShow(){const watt=room.set?.kind==='watt',help=gearHelp();put('m-needt',!watt?'這間是手遊版，感測器只顯示數字，不影響車速。':trainer.on?`功率來自${SLOTS[trainer.source('watts')]||'感測器'}：${figures()}`:help||'連上訓練台或功率計才能騎。只有踏頻感測器不夠，因為它沒有功率。');put('m-gear',help?'怎麼辦':trainer.any?'設定':'連接');$('m-gear').hidden=!watt&&!trainer.any}
+function needShow(){const watt=room.set?.kind==='watt',help=gearHelp();put('m-needt',!watt?'這間是一般版，感測器只顯示數字，不影響車速。':trainer.on?`功率來自${SLOTS[trainer.source('watts')]||'感測器'}：${figures()}`:help||'連上訓練台或功率計才能騎。只有踏頻感測器不夠，因為它沒有功率。');put('m-gear',help?'怎麼辦':trainer.any?'設定':'連接');$('m-gear').hidden=!watt&&!trainer.any}
 function roomShow(){const on=room.in,wait=room.state==='wait',lost=room.state==='lost',host=room.host,P=room.players,S=room.set,watt=on&&S?.kind==='watt',building=!!duel&&!duel.at,fit=P.filter(p=>!p.away&&room.may(p)).length,old=on&&P.some(p=>!room.knows(p)),riding=P.filter(p=>p.busy&&!room.over(p.id)).length,mine_=room.me,back=!!mine_?.seat,R=document.documentElement.classList;R.toggle('inroom',on);R.toggle('guest',on&&!host);R.toggle('wattroom',watt);if(on&&host&&pick.mode!=='race'){pick.mode='race';for(const m of marks)m();stages();if(world&&!duel)newRace()}
  put('b-room-t',on?`${KIND[S?.kind]||''}房間 ${room.code.toUpperCase()}，${P.length} 人`:'開房間，傳連結邀請');put('b-palt',on?`${KIND[S?.kind]||''}房間`:'和朋友一起騎');put('b-paln',on?`${room.code.toUpperCase()}，${P.length} 人`:lobby.up&&!asked&&lobby.rooms.some(r=>r.n<6)?`有 ${lobby.rooms.filter(r=>r.n<6).length} 間公開的房間，也可以自己開`:'開房間，傳連結邀請');if(!$('go').disabled)goText();put('m-title',on&&S?KIND[S.kind]+'房間':asked?'朋友邀你一起騎':'和朋友一起騎');$('m-inv').hidden=on||!asked;$('m-yes').disabled=wait;put('m-yes',`加入房間 ${asked.toUpperCase()}`);$('m-out').hidden=on||!!asked;$('m-in').hidden=!on;$('m-acts').hidden=!on&&!wait;$('m-go').hidden=!on||!host;$('m-edit').hidden=!on||!host||building;$('m-new').disabled=$('m-join').disabled=wait;put('m-new',wait?'正在開房間':'開房間');for(const b of kinds)b.setAttribute('aria-pressed',b.dataset.kind===pick.kind);trShow();R.toggle('hosting',on&&host);$('m-who').hidden=$('m-go-on').hidden=!on;$('m-you').hidden=wait;if(on)sendShow();put('m-s1',host?'把連結傳給朋友':'再找朋友來');put('m-s2',P.length<2?'朋友點開連結，就會出現在這裡':`房間裡有 ${P.length} 個人`);put('m-s3',host?'選賽道，按開始':'房主選的賽道');pubShow();$('m-err').hidden=!room.error;put('m-err',room.error);put('m-no',room.code);put('m-leave',wait?'取消':'離開房間');
  const mayRide=!watt||trainer.on;$('m-hop').hidden=!on||lost||building||!!duel||!mayRide||!(room.roomy||back);put('m-hop',back?'回到騎乘':'加入這場團騎');$('m-go').disabled=fit<2||building||lost;put('m-go',building?'準備中':P.length<2?'等朋友加入':fit<2?(old?'等朋友重新整理':'等大家連好功率'):riding?`重新開始（${fit} 人）`:`開始（${fit} 人）`);
@@ -373,7 +380,7 @@ $('d-copy').onclick=async()=>{const l=dareLink(),t=`${TRACKS[race.key].name} ${r
 function daring(){const q=new URLSearchParams(location.search);if(q.get('room'))return;const d=Dare.read(q.get('dare'));if(!d||!Dare.shadow(d,new Track(d.track,d.dir==='b')))return;dare={...d,name:cleanName(q.get('by'))};delete pick.kept;Object.assign(pick,{track:d.track,dir:d.dir,laps:d.laps,mode:'trial'});for(const m of marks)m();stages();dareShow(false)}
 $('d-go').onclick=()=>{sound.wake();const b=$('d-go'),go=()=>{if(!$('dare').open)return;if($('go').disabled){b.disabled=true;b.textContent='正在鋪路';setTimeout(go,200);return}b.disabled=false;b.textContent='接受挑戰';$('dare').close();tilt.ready(()=>via(start))};go()};
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000)room.wake()});
-let inviteText='';function invited(){const c=cleanCode(new URLSearchParams(location.search).get('room')),was=tab.get('room');if(c.length!==6)return;asked=c;$('m-code').value=c;{const w=new URLSearchParams(location.search).get('kind')==='watt';inviteText=w?'朋友邀你進訓練台版房間。'+(gearHelp()||'要連訓練台或功率計才能騎，進房後再連也可以。'):'朋友邀你進手遊版房間。用手機螢幕、鍵盤或手把就能騎。'}roomOpen();if(was?.code===c&&tab.get('key'))room.join(c,mine(),was.n);}
+let inviteText='';function invited(){const c=cleanCode(new URLSearchParams(location.search).get('room')),was=tab.get('room');if(c.length!==6)return;asked=c;$('m-code').value=c;{const w=new URLSearchParams(location.search).get('kind')==='watt';inviteText=w?'朋友邀你進訓練台版房間。'+(gearHelp()||'要連訓練台或功率計才能騎，進房後再連也可以。'):'朋友邀你進一般版房間。用手機螢幕、鍵盤或手把就能騎。'}roomOpen();if(was?.code===c&&tab.get('key'))room.join(c,mine(),was.n);}
 addEventListener('pagehide',()=>{lobby.bye();room.leave(true)});addEventListener('pageshow',e=>{if(e.persisted)invited()});
 // a window in the background, or behind another, draws nothing, but the rider on it keeps going and the others keep hearing about it
 setInterval(()=>{if(!duel?.at||performance.now()-last<240||!live(duel.n)||!['race','pause','result'].includes(mode))return;const t=performance.now();advance(Math.min(2,(t-last)/1000),t);last=t},250);

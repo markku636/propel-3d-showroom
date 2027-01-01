@@ -1,6 +1,6 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
-import {Bike,standing,surfaces} from './riders.js?v=01012052';
+import {Bike,standing,surfaces} from './riders.js?v=01012118';
 import {turns,lit} from './wait.js?v=01012052';
 import {read} from './finish.js?v=12292400';
 import {still} from './human.js?v=01010920';

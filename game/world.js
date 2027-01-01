@@ -5,7 +5,7 @@ import {wrap} from './track.js?v=12301900';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
 import {turns,lit} from './wait.js?v=01012052';
-import {geom} from './riders.js?v=01012052';
+import {geom} from './riders.js?v=01012118';
 import {treeKit} from './trees.js?v=12290900';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}

@@ -2,7 +2,7 @@
 // The two versions are never added together: 'w' is a ride on real watts, 'p' is a ride with touch, keyboard or controller.
 import {rides,clock} from './ride.js?v=12311413';
 const KEY='ride-diary',KEEP=3000,DAY=864e5,esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),num=v=>Number.isFinite(v)&&v>0?v:0,sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);
-export const SECS=[5,60,300,1200],NAMES={5:'5 秒',60:'1 分鐘',300:'5 分鐘',1200:'20 分鐘'},KIND={w:'訓練台版',p:'手遊版'};
+export const SECS=[5,60,300,1200],NAMES={5:'5 秒',60:'1 分鐘',300:'5 分鐘',1200:'20 分鐘'},KIND={w:'訓練台版',p:'一般版'};
 export const MIN=60;   // shorter than a minute is not kept, like the full record
 
 // ---- the diary, newest first. Written as rows: [start, kind, seconds, metres, name, finished, best watts over 5 s, 1, 5 and 20 minutes]
