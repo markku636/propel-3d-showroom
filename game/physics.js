@@ -1,11 +1,13 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
-import {tr} from './i18n.js?v=01020340';
+import {tr} from './i18n.js?v=01020400';
 import {Hazards,BANANA} from './hazards.js?v=01012100';
-import {Track,wrap} from './track.js?v=01020340';
+import {Track,wrap} from './track.js?v=01020400';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:tr('輕鬆'),pace:.87,assist:.62,effort:.78},mid:{name:tr('一般'),pace:.94,assist:.38,effort:.92},hard:{name:tr('挑戰'),pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
 // Riding behind somebody: the air is already moving, so the same legs give more speed. Full up to SLIP[1] metres behind, gone at SLIP[2]; straight behind is best
+// Steering with thumbs or by tilting. turn: how fast the bars go over (keys: 3.6). wide: the angle off the road, in radians, where holding on adds nothing more. back: how strongly the bike lines up again during the `after` seconds since the bars were let go
+const EASE={turn:1.9,wide:.7,back:2.6,after:1.1};
 const SLIP=[1.5,6,13],TOW=2.6;          // TOW: m/s added to the top speed in full shelter
 export const shelter=(gap,side)=>gap<=SLIP[0]||gap>=SLIP[2]?0:clamp((SLIP[2]-gap)/(SLIP[2]-SLIP[1]),0,1)*clamp((1.35-Math.abs(side))/.5,0,1);
 // Riding with a trainer: real watts against slope, tyres and air. m is rider and bike in kg, draft 0 to 1
@@ -66,9 +68,9 @@ export class Race{
   if(this.hazards)this.road(dt);this.contact(dt);for(const r of this.riders){this.wobble(r,dt);this.progress(r,dt)}
   for(const b of this.drinks){if(b.back>this.t)continue;let ds=b.s-p.s;ds-=Math.round(ds/this.track.L)*this.track.L;if(Math.abs(ds)<.9&&Math.abs(b.d-p.d)<.85){b.back=this.t+14;if(this.tally)this.tally[4]++;p.power=Math.min(1,p.power+.38);p.tired=false;if(this.phase==='race'&&!this.human)this.emit('drink')}}
  }
- player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human;if(H)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1);
+ player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human;if(H)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1),soft=H?0:inp.soft||0,idle=Math.abs(st)<.15;   // soft: 1 for the buttons on the screen, 2 for tilting, which is fine by itself
   // keys are on or off, so the bars move to the new angle over a fraction of a second and return faster
-  const rate=(Math.abs(st)<Math.abs(p.steer)||st*p.steer<0)?6.5:3.6;p.steer+=clamp(st-p.steer,-rate*dt,rate*dt);
+  const rate=(Math.abs(st)<Math.abs(p.steer)||st*p.steer<0)?6.5:soft===1?EASE.turn:3.6;p.steer+=clamp(st-p.steer,-rate*dt,rate*dt);
   p.off=Math.abs(p.d)>half+.25;const wantSprint=inp.sprint&&p.power>.02&&!p.tired;if(p.power<=.02)p.tired=true;if(p.tired&&(p.power>.22||!inp.sprint&&p.power>.08))p.tired=false;
   p.sprint=wantSprint?1:0;p.pedal=(inp.gas||wantSprint)&&!inp.brake?1:0;
   p.power=clamp(p.power+dt*(p.sprint?-.17*(1-.35*p.draft):((p.pedal?.062:.10)+.09*p.draft)*this.ride.rest),0,1);
@@ -87,7 +89,10 @@ export class Race{
   // turning: tyres hold about 1.15 g sideways on the road and half of that beside it
   const grip=(p.off?6.2:11.4)*this.ride.grip,vv=Math.max(p.v,.1),max=Math.min(1.7,grip/vv)*clamp(p.v/2.2,0,1);let yaw=p.steer*max;
   // help: part of every bend is followed by itself, and a straight bike lines up with the road
-  let he=Math.atan2(c.tz,c.tx)-p.h;he=Math.atan2(Math.sin(he),Math.cos(he));const as=inp.auto?1:this.L.assist;if(Math.abs(he)<1.1&&p.v>1)yaw+=clamp(as*(p.v*c.k)+(1-Math.abs(p.steer))*he*as*2.2+(inp.auto?clamp(((inp.lane||0)-p.d)*.12,-.3,.3):0),-max,max)*(st&&Math.sign(st)!==Math.sign(c.k)?.45:1);
+  let he=Math.atan2(c.tz,c.tx)-p.h;he=Math.atan2(Math.sin(he),Math.cos(he));const as=inp.auto?1:this.L.assist;
+  // thumbs on a screen: the further the bike already points away from the road, the less the bars still add, and after letting go it comes back to the road's direction by itself, from any angle
+  if(soft){if(p.steer*he<0)yaw*=clamp(1-Math.abs(he)/EASE.wide,0,1);p.turned=idle?Math.max(0,(p.turned||0)-dt):EASE.after;if(Math.abs(he)>=1.1&&p.v>.4&&(idle||st*he>0))yaw=max*(Math.abs(he)>2&&Math.abs(p.d)>1?Math.sign(p.d):Math.sign(he))}   // facing backwards, it turns round on the side of the road that has room
+  const back=soft&&idle&&p.turned>0?Math.max(as*2.2,EASE.back):as*2.2;if(Math.abs(he)<1.1&&p.v>1)yaw+=clamp(as*(p.v*c.k)+(1-Math.abs(p.steer))*he*back+(inp.auto?clamp(((inp.lane||0)-p.d)*.12,-.3,.3):0),-max,max)*(st&&Math.sign(st)!==Math.sign(c.k)?.45:1);
   yaw=clamp(yaw,-max*1.05,max*1.05);p.h+=yaw*dt;p.yaw=yaw;p.x+=Math.cos(p.h)*p.v*dt;p.z+=Math.sin(p.h)*p.v*dt;
   this.locate(p);
   // guard rail: slide along it, lose speed according to the angle, and point slightly back at the road
