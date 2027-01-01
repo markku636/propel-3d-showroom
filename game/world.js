@@ -1,13 +1,14 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
-import {tr} from './i18n.js?v=01020100';
+import {tr} from './i18n.js?v=01020130';
 import * as THREE from 'three';
-import {wrap} from './track.js?v=01020100';
+import {wrap} from './track.js?v=01020130';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns,lit} from './wait.js?v=01020100';
-import {geom} from './riders.js?v=01020100';
+import {turns,lit} from './wait.js?v=01020130';
+import {geom} from './riders.js?v=01020130';
 import {treeKit} from './trees.js?v=12290900';
+import {hqSite,buildHQ} from './hq.js?v=01020030';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 uniform sampler2D tN;float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/256.).r;}
@@ -268,8 +269,9 @@ if(vSk>.4&&vPp.y>1.53&&vPp.x>.035){vec2 f=vec2(abs(vPp.z),vPp.y);float aa=fwidth
   const pr=[[2.6,0],[2.5,.6],[2.1,1],[1.35,13.6],[1.9,13.9],[1.9,14.3],[1.2,14.4],[1.2,16.6],[1.5,16.7],[.1,18.4]].map(p=>new THREE.Vector2(...p)),lt=canvas(64,512,(x,W,H)=>{x.fillStyle='#f6f3ec';x.fillRect(0,0,W,H);x.fillStyle='#d23b2e';for(const y of[.18,.42,.66])x.fillRect(0,H*(1-y-.11),W,H*.11);x.fillStyle='#c93a2c';x.fillRect(0,0,W,H*.12)}),lg=keep(new THREE.LatheGeometry(pr,28)),uv=lg.attributes.uv,lp=lg.attributes.position;for(let i=0;i<uv.count;i++)uv.setY(i,lp.getY(i)/18.4);const lh=new THREE.Mesh(lg,std({map:lt,roughness:.6}));lh.position.set(bx,best-.4,bz);lh.castShadow=true;lh.scale.setScalar(1.25);group.add(lh)}
 
  // ---- night city: buildings with lit windows, lamps, signs, and light streaks on the wet road
- function cityThings(){const bs=[],R=[];const free=(x,z,r)=>{for(const b of R)if((b[0]-x)**2+(b[1]-z)**2<(b[2]+r)**2*.92)return false;return true};
-  const tryAdd=(s,off,w,dp,h,i)=>{if(big)h*=.55+1.25*ss(.3,.75,fb(s/330,2.5,60));const d=-IN*(W+off+dp/2),o=T.at(s,d),c=o.tx,q=o.tz;for(const[a,b]of[[-1,-1],[-1,1],[1,-1],[1,1],[0,0],[0,-1],[0,1]]){const x=o.x+c*w/2*a-q*dp/2*b,z=o.z+q*w/2*a+c*dp/2*b;if(dist(x,z)>-(W+off-1.5))return}const r=Math.hypot(w,dp)/2*.80;if(!free(o.x,o.z,r))return;R.push([o.x,o.z,r]);bs.push({at:s,p:v3(o.x,h/2-.2,o.z),s:v3(w,h,dp),ry:-Math.atan2(q,c),i,near:off<8})};
+ function cityThings(){const hq=hqSite(T);if(hq){const h=buildHQ(hq,{keep,LIN});group.add(h);only(h,1200);const{geo,mat}=treeKit(keep,time,false);for(const k of[0,1])many(geo[0][k],mat[0].m,h.userData.trees.filter((_,i)=>i%2===k),{cast:false,far:500})}
+  const bs=[],R=[];const free=(x,z,r)=>{for(const b of R)if((b[0]-x)**2+(b[1]-z)**2<(b[2]+r)**2*.92)return false;return true};
+  const tryAdd=(s,off,w,dp,h,i)=>{if(big)h*=.55+1.25*ss(.3,.75,fb(s/330,2.5,60));const d=-IN*(W+off+dp/2),o=T.at(s,d),c=o.tx,q=o.tz;for(const[a,b]of[[-1,-1],[-1,1],[1,-1],[1,1],[0,0],[0,-1],[0,1]]){const x=o.x+c*w/2*a-q*dp/2*b,z=o.z+q*w/2*a+c*dp/2*b;if(dist(x,z)>-(W+off-1.5))return}const r=Math.hypot(w,dp)/2*.80,cap=hq?hq.limit(o.x,o.z,r):1e9;if(!cap||!free(o.x,o.z,r))return;const low_=h>cap;if(low_)h=cap-1.5*hash(i,14);R.push([o.x,o.z,r]);bs.push({at:s,p:v3(o.x,h/2-.2,o.z),s:v3(w,h,dp),ry:-Math.atan2(q,c),i,near:off<8,low:low_})};
   for(let s=0,i=0;s<T.L;s+=9,i++){tryAdd(s,3.4+2*hash(i,1),13+9*hash(i,2),11+6*hash(i,3),9+22*hash(i,4)**1.3,i)}for(let ring=1;ring<4;ring++)for(let s=0,i=0;s<T.L;s+=13,i++)tryAdd(s,18+ring*24+10*hash(i,ring,5),17+13*hash(i,ring,6),17+10*hash(i,ring,7),20+ring*10+62*hash(i,ring,8)**1.7,i+ring*1000);
   const block=bs=>{if(!bs.length)return;const g=keep(new THREE.BoxGeometry(1,1,1)),sd=new Float32Array(bs.length*4);bs.forEach((b,i)=>{sd[i*4]=hash(b.i,11);sd[i*4+1]=hash(b.i,12);sd[i*4+2]=hash(b.i,13);sd[i*4+3]=b.near?1:0});g.setAttribute('sd',new THREE.InstancedBufferAttribute(sd,4));
   const im=new THREE.InstancedMesh(g,m,bs.length);bs.forEach((b,i)=>{O.position.copy(b.p);O.rotation.set(0,b.ry,0);O.scale.copy(b.s);O.updateMatrix();im.setMatrixAt(i,O.matrix)});im.computeBoundingSphere();group.add(im);trash.push(im);only(im)};
@@ -308,7 +310,7 @@ vec3 lc(float r){return r<.50?vec3(1.,.70,.38):r<.80?vec3(1.,.86,.64):vec3(.66,.
   const dark=std({color:0x23252b,metalness:.6,roughness:.45}),lamp=[],heads=[],arm=[],gl=[];for(let i=0;i*LS<T.L-LS*.6;i++){const s=i*LS,side=i%2?-1:1,a=at(s,side*(W+.55));lamp.push({...a,p:a.p.clone().setY(3.4),s:v3(.06,6.8,.06)});const b=at(s,side*(W-.35));arm.push({...b,p:b.p.clone().setY(6.75),s:v3(.10,.06,2.0)});const c=at(s,side*(W-1.1));heads.push({...c,p:c.p.clone().setY(6.70),s:v3(.32,.08,.8)});gl.push(c.p.clone().setY(6.62))}
   along(cyl,dark,lamp,{cast:false});along(box,dark,arm,{cast:false});along(box,keep(new THREE.MeshBasicMaterial({color:0xfff0d2,toneMapped:false})),heads,{cast:false});
   // glow around each light, and its long reflection lying on the wet road towards the camera
-  const signs=[],SC=['#ff3f86','#25c8ff','#ffb02e','#7dff9a','#b06bff'];bs.forEach((b,i)=>{if(!b.near||hash(b.i,21)<.42)return;const c=Math.cos(b.ry),s=-Math.sin(b.ry),f=IN*(b.s.z/2+.35),u=(hash(b.i,22)-.5)*b.s.x*.6,h=4+hash(b.i,23)*3;signs.push({p:v3(b.p.x+c*u-s*f,6.2+hash(b.i,24)*3,b.p.z+s*u+c*f),h,ry:b.ry,c:SC[hash(b.i,25)*5|0],t:hash(b.i,26)*4|0})});
+  const signs=[],SC=['#ff3f86','#25c8ff','#ffb02e','#7dff9a','#b06bff'];bs.forEach((b,i)=>{if(!b.near||b.low||hash(b.i,21)<.42)return;const c=Math.cos(b.ry),s=-Math.sin(b.ry),f=IN*(b.s.z/2+.35),u=(hash(b.i,22)-.5)*b.s.x*.6,h=4+hash(b.i,23)*3;signs.push({p:v3(b.p.x+c*u-s*f,6.2+hash(b.i,24)*3,b.p.z+s*u+c*f),h,ry:b.ry,c:SC[hash(b.i,25)*5|0],t:hash(b.i,26)*4|0})});
   const glyph=canvas(512,256,(x,W,H)=>{x.fillStyle='#000';x.fillRect(0,0,W,H);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=9;x.lineCap='round';for(let k=0;k<4;k++){const X=k*128;x.save();x.beginPath();x.rect(X,0,128,H);x.clip();x.strokeRect(X+12,12,104,H-24);if(k===0)for(let i=0;i<4;i++){x.beginPath();x.arc(X+64,50+i*52,17,0,7);x.stroke()}if(k===1)for(let i=0;i<6;i++){x.beginPath();x.moveTo(X+34,44+i*32);x.lineTo(X+64,64+i*32);x.lineTo(X+94,44+i*32);x.stroke()}if(k===2){x.beginPath();for(let i=0;i<=60;i++)x.lineTo(X+64+Math.sin(i*.32)*28,34+i*3.1);x.stroke()}if(k===3){for(let i=0;i<4;i++){x.fillRect(X+36,38+i*50,56,12);x.beginPath();x.arc(X+64,66+i*50,6,0,7);x.fill()}}x.restore()}});
   for(let k=0;k<4;k++){const l=signs.filter(s=>s.t===k);if(!l.length)continue;const g=keep(new THREE.BoxGeometry(1.5,1,.22)),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(k+uv.getX(i))/4);const mm=keep(new THREE.MeshBasicMaterial({map:glyph,toneMapped:false}));mm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','{float a=texture2D(map,vMapUv).r;diffuseColor.rgb=mix(vec3(.03),vec3(1.),0.);gA=a;}').replace('#include <common>','#include <common>\nfloat gA;').replace('#include <opaque_fragment>','outgoingLight=mix(vColor*.16,mix(vColor,vec3(1.),.45)*1.25,gA);\n#include <opaque_fragment>')};many(g,mm,l.map(s=>({p:s.p,s:v3(1,s.h,1),ry:s.ry,c:s.c})),{cast:false})}
   const pts=[...gl.map(p=>({p,c:new THREE.Color(1,.72,.40),s:3.4,k:1})),...signs.map(s=>({p:s.p,c:new THREE.Color(s.c),s:s.h*1.7,k:.62}))];

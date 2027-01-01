@@ -55,6 +55,14 @@
 - **陪騎**：選一個速度，就有一位騎士在旁邊陪你騎。你落後太多他會等你，超前太多他會慢慢追上來。用真實功率騎時，他的用力程度固定，上坡會慢下來，畫面會寫那個速度在平路大約要幾瓦
 - **固定瓦數**：訓練台的開放標準（FTMS）說它能固定瓦數時才能打開。30 到 600 W，每次加減 5 W，騎的時候也能調（鍵盤是 - 和 =）。打開後，坡度不會改變阻力
 
+## 夜景裡的巨大集團總部
+
+騎夜景或環港夜路時，起跑直線的正前方就是台中的巨大集團總部：15 層的辦公大樓、旁邊圓弧的自行車文化館，還有兩棟中間的廣場
+
+- 大小和形狀照建築師公開的平面圖和剖面圖量：樓層高 4.34 公尺、大樓往下變寬、屋頂往街角升高、文化館的外殼從 22 公尺降到 12 公尺。屋頂的招牌面向起跑直線，所以一路騎過去都看得到
+- 所有外觀都是用程式畫的，沒有用到網站的照片。四周的街景是遊戲自己的，不是真的地點
+- 出處：[Architecture MasterPrize 的作品頁](https://architectureprize.com/winners/winner.php?id=5197)（夜景照片、平面圖、剖面圖）、[Global Design News](https://globaldesignnews.com/joshua-j-pans-new-headquarters-for-the-leading-bicycle-brand-evokes-the-speed-and-material-of-the-bicycle-to-create-a-distinct-temple-of-cycling-culture/)（樓層數和材料）
+
 ## 雨天夜景
 
 賽道選夜景時，可以把「夜景天氣」改成下雨。濕路面會映出店家和路燈的光，只影響畫面和聲音，抓地和成績都不變。每個人各看各的天氣，同房的人不用選一樣

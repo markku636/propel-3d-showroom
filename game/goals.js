@@ -1,6 +1,6 @@
 // What to ride for: three target times on every circuit, one challenge a day with a count of the weeks, and the rider who keeps an even speed beside the player. No page and no 3D here.
-import {tr} from './i18n.js?v=01020100';
-import {pull,BIKE} from './physics.js?v=01020100';
+import {tr} from './i18n.js?v=01020130';
+import {pull,BIKE} from './physics.js?v=01020130';
 export const MEDALS=[tr('金'),tr('銀'),tr('銅')];
 // seconds that the careful driver of the tests (robot in physics.js) needs alone on the standard bike: first lap from standing, later laps; then the same in the other direction. tests/goals.test.mjs measures them again
 export const LAPS={mountain:[98.8,95.4,97.5,94.3],coast:[95.9,92.7,95,91.9],city:[80.3,77,79.9,77],mountainL:[400.6,397.5,402.6,399.5],coastL:[375.5,372.7,377.4,374.4],cityL:[295.9,293,296.2,293.4]};

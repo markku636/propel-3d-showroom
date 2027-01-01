@@ -1,5 +1,5 @@
-import {tr} from './i18n.js?v=01020100';
-import {NAME} from './name.js?v=01020100';
+import {tr} from './i18n.js?v=01020130';
+import {NAME} from './name.js?v=01020130';
 // The picture of a result: a photograph of the rider's own bike on the road that was ridden, with the place, the time and the track over it. Everything is drawn in this browser; nothing is sent anywhere until the rider shares it.
 const $=id=>document.getElementById(id),put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 export const SIZES={post:{name:tr('貼文'),w:1080,h:1350},story:{name:tr('限時動態'),w:1080,h:1920}};
