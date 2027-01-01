@@ -9,14 +9,16 @@ const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),paint=c=>()=>root(c);
 
 // ---- body: one round shape from the saddle to the neck, like a pear lying down, with a tail behind the saddle
 export function body(x,y,z){let d=ell(x+118,y-862,z,280,278,296);d=U(d,ell(x-60,y-930,z,268,268,276),160);d=U(d,ell(x-222,y-1030,z,200,200,226),150);
- const Z=abs(z);d=U(d,ell(x+66,y-722,Z-138,176,172,128),120);                                             // where the hind legs begin
+ const Z=abs(z);d=U(d,ell(x+78,y-735,Z-118,150,135,100),110);                                             // where the hind legs begin
  d=U(d,ell(x-232,y-968,Z-120,130,130,120),120);                                                               // and the front ones
  return d}
-const tail=(x,y,z)=>{const Z=abs(z),[u,v]=rot(x+392,y-935,PI-.55);let d=cap(x,y,z,[-330,915,0],[-430,965,0],78,46);const a=.66,p=u*cos(a)+Z*sin(a),q=-u*sin(a)+Z*cos(a);d=U(d,ell(p-120,v,q,122,26,62),36);return d};
+// a short stem, and on it two round lobes side by side that stand up like a small heart. The game wags it (seal.js)
+const TAIL=[-404,968],UP=1.02;
+const tail=(x,y,z)=>{const Z=abs(z),[u,v]=rot(x-TAIL[0],y-TAIL[1],PI-UP);let d=cap(x,y,z,[-330,905,0],[-412,975,0],74,42);const a=.56,p=u*cos(a)+Z*sin(a),q=-u*sin(a)+Z*cos(a);d=U(d,ell(p-106,v,q,124,36,80),28);return d};
 const lump=(x,y,z)=>U(body(x,y,z),tail(x,y,z),40);
 // how far along the body: 0 at the hips, 390 at the shoulders. The jersey goes from WAIST to the neck and has a hoop in the second colour
 const along=(x,y)=>(x+118)*.91+(y-862)*.414,WAIST=-78,HOOP=[128,206];
-const cloud=(x,y,z)=>blend(blend(WHITE,GREY,.62*ss(900,1090,y-x*.35)),SLATE,.75*ss(-430,-560,x));
+const cloud=(x,y,z)=>blend(blend(WHITE,GREY,.62*ss(900,1090,y-x*.35)),SLATE,.55*ss(1010,1130,y-(x+404)*.2)*ss(-380,-430,x));
 const jersey=(x,y,z,o=9)=>I(body(x,y,z)-o,WAIST-along(x,y)-5*sin(z*.03)*0,7),bare=(x,y,z)=>I(lump(x,y,z),along(x,y)-WAIST-14,3),hoop=(x,y,z)=>{const s=along(x,y);return I(I(body(x,y,z)-12.5,-body(x,y,z)-14,1),abs(s-(HOOP[0]+HOOP[1])/2)-(HOOP[1]-HOOP[0])/2,3)},hem=(x,y,z)=>I(I(body(x,y,z)-13,-body(x,y,z)-14,1),abs(along(x,y)-WAIST-9)-11,4);
 // ---- head: round like a rice ball, widest low down where the cheeks are; the muzzle hardly stands out
 const HX=398,HY=1236;
@@ -56,11 +58,11 @@ const NAPE=[[-.75,-.05,.9,16],[-.95,.12,.55,14],[-.55,-.3,1,14],[-.8,-.05,-.85,1
 // ---- limbs: short and thick, narrowing towards the flipper. o = 0 is the outside of the bend
 const taper=l=>y=>{let i=0;while(i<l.length-2&&y>l[i+1][0])i++;const[a,p]=l[i],[b,q]=l[i+1];return mix(p,q,ss(a,b,y))};
 export const LEG=[410,410],ARM=[238,232];
-const LR=taper([[-90,130],[60,160],[250,148],[430,122],[640,98],[800,80],[900,74]]),AR=taper([[-65,92],[40,108],[160,100],[240,90],[380,80],[480,70],[520,64]]);
+const LR=taper([[-90,90],[60,104],[250,83],[430,64],[640,54],[800,46],[900,44]]),AR=taper([[-65,88],[40,100],[160,88],[240,76],[380,66],[480,58],[520,54]]);
 const leg=(y,o)=>LR(y)*(1+.05*cos(o)),arm=(y,o)=>AR(y)*(1-.10*cos(2*o));
 // ---- flippers. Hind: on the pedal, broad in front with two notches. Front: laid over the brake hood
-const foot=(x,y,z)=>{const w=mix(54,74,ss(-10,160,x));let d=cap(x,y,z,[0,24,0],[8,-34,0],76,60);d=U(d,ell(x-78,y+74,z,146,38,w),46);return I(d,-109-y,5)};
-const paw=(x,y,z)=>{let d=cap(x,y,z,[-20,0,0],[26,2,0],68,66);return U(d,ell(x-54,y-3,z,88,54,78),40)};
+const foot=(x,y,z)=>{const w=mix(54,74,ss(-10,160,x));let d=cap(x,y,z,[0,10,0],[8,-34,0],45,46);d=U(d,ell(x-78,y+74,z,146,38,w),46);return I(d,-109-y,5)};
+const paw=(x,y,z)=>{let d=cap(x,y,z,[-20,0,0],[26,2,0],58,58);return U(d,ell(x-54,y-3,z,86,48,70),40)};
 const cuff=(y0,y1,o)=>(x,y,z)=>{const d=hypot(x,z)-arm(y,atan2(z,x));return I(I(d-o,-d-12,1),max(y0-y,y-y1),3)};
 
 function pack({v,ix},mr){const T=new Uint32Array(ix),[map,n]=E.reorderMesh(T,true,true),w=new Array(n);v.forEach((q,i)=>{if(map[i]!==0xffffffff)w[map[i]]=q});const p=new Int16Array(n*4),o=new Int8Array(n*4),a=new Uint8Array(n*8);
