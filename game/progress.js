@@ -1,7 +1,7 @@
 // Progress: one short line for every ride, kept for years, and what they add up to week by week. Everything stays in this browser.
 // The two versions are never added together: 'w' is a ride on real watts, 'p' is a ride with touch, keyboard or controller.
-import {tr,rideName} from './i18n.js?v=01020400';
-import {rides,clock} from './ride.js?v=01020400';
+import {tr,rideName} from './i18n.js?v=01020640';
+import {rides,clock} from './ride.js?v=01020640';
 const KEY='ride-diary',KEEP=3000,DAY=864e5,esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),num=v=>Number.isFinite(v)&&v>0?v:0,sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);
 export const SECS=[5,60,300,1200],NAMES={5:tr('5 秒'),60:tr('1 分鐘'),300:tr('5 分鐘'),1200:tr('20 分鐘')},KIND={w:tr('訓練台版'),p:tr('一般版')};
 export const MIN=60;   // shorter than a minute is not kept, like the full record

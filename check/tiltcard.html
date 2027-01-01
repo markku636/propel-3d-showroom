@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>layout check</title><style>body{margin:8px;background:#555;display:flex;gap:10px;flex-wrap:wrap}iframe{border:0;background:#789}</style><script type=module>
+const html=(await(await fetch('../game/index.html')).text()).replace(/<script type="(module|importmap)"[^>]*>.*?<\/script>/gs,'').replace(/<link rel="modulepreload"[^>]*>/g,''),base=new URL('../game/',location.href).href;
+for(const spec of new URLSearchParams(location.search).get('f').split(',')){const[sz,st,lang]=spec.split('-'),[w,h]=sz.split('x'),f=document.createElement('iframe');f.width=w;f.height=h;
+f.srcdoc=html.replace('<head>',`<head><base href="${base}">`)+`<script>globalThis.__lang='${lang}'<\/script><script type=module>
+import {Tilt} from '${base}tilt.js';import {TiltCard} from '${base}tiltcard.js';import {page} from '${base}i18n.js';page();document.documentElement.classList.add('touch');const $=i=>document.getElementById(i);$('load').hidden=true;
+class E extends Event{};if('${st}'!=='none')E.requestPermission=async()=>'${st}'==='denied'?'denied':'granted';Object.defineProperty(window,'DeviceOrientationEvent',{value:E,configurable:true});Object.defineProperty(window,'orientation',{value:0,configurable:true});Object.defineProperty(navigator,'userAgent',{value:'iPhone'});
+if('${st}'==='lobby'){$('room').showModal();$('m-tilt').hidden=false;$('m-out').hidden=true;$('m-in').hidden=$('m-who').hidden=false}else{$('menu').hidden=false;const t=new Tilt({get:(k,d)=>d,set(){}},true),c=new TiltCard($('lean'),t,{get:(k,d)=>d,set(){}});c.before(()=>{});
+if('${st}'!=='intro'){document.querySelector('[data-do=go]').click();let i=0;if('${st}'==='try'||'${st}'==='good')setInterval(()=>{i++;t.hear({beta:50,gamma:i<20?0:'${st}'==='good'&&i<60?-24:22})},30);}}
+<\/script>`;document.body.append(f)}
+</script>

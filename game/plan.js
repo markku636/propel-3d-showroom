@@ -1,6 +1,6 @@
 // Structured workouts for riders on real watts: what each one asks for, the clock that runs through it, how well it was held, and the pictures of it. No page here, so a whole workout can also be run without a screen.
 // Every step is a share of the watts the rider can hold for an hour. kind: warm, work, rest, ride (long and even), cool, test (as hard as the rider can, so without a number)
-import {tr,later} from './i18n.js?v=01020400';
+import {tr,later} from './i18n.js?v=01020640';
 const step=(kind,min,from,to=from,o={})=>({kind,secs:Math.round(min*60),from,to,...o});
 // n efforts with easy pedalling between them. set: many short efforts are counted and told as one block
 const sets=(n,on,hard,off,easy=.5,set=0)=>Array.from({length:n},(_,i)=>[step('work',on,hard,hard,{n:i+1,of:n,row:set?tr`第 ${set} 組，${n} 趟`:tr`第 ${i+1} 趟`}),...(i<n-1||set?[step('rest',off,easy)]:[])]).flat();

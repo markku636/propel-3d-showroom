@@ -1,43 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01020400';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01020640';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01020400';
-import * as Kind from './kind.js?v=01020400';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020400';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020400';
-import {NIGHT} from './human.js?v=01020400';
-import {older,read as readKit} from './kits.js?v=01020400';
-import {Wardrobe} from './wardrobe.js?v=01020400';
-import {buildWorld} from './world.js?v=01020620';
-import {BIKES} from './paint.js?v=01020400';
+import {TRACKS,Track,wrap} from './track.js?v=01020640';
+import * as Kind from './kind.js?v=01020640';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020640';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020640';
+import {NIGHT} from './human.js?v=01020640';
+import {older,read as readKit} from './kits.js?v=01020640';
+import {Wardrobe} from './wardrobe.js?v=01020640';
+import {buildWorld} from './world.js?v=01020640';
+import {BIKES} from './paint.js?v=01020640';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01020400';
-import {Shop} from './shop.js?v=01020400';
-import {Garage} from './garage.js?v=01020400';
-import {Sound} from './audio.js?v=01012201';
-import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020400';
-import {BANANA} from './hazards.js?v=01012100';
+import {safe,read,nameOf} from './finish.js?v=01020640';
+import {Shop} from './shop.js?v=01020640';
+import {Garage} from './garage.js?v=01020640';
+import {Sound} from './audio.js?v=01020640';
+import {Extras} from './fx.js?v=01020640';
+import {Street} from './street.js?v=01020640';
+import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
-import {Podium} from './podium.js?v=01012130';
+import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01020400';
-import * as Ride from './ride.js?v=01020400';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01020400';
-import * as Goals from './goals.js?v=01020400';
-import {Coach} from './coach.js?v=01020400';
-import * as Progress from './progress.js?v=01020400';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020400';
-import {Lobby} from './lobby.js?v=01020400';
+import {Trainer,SLOTS} from './trainer.js?v=01020640';
+import * as Ride from './ride.js?v=01020640';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01020640';
+import * as Goals from './goals.js?v=01020640';
+import {Coach} from './coach.js?v=01020640';
+import * as Progress from './progress.js?v=01020640';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020640';
+import {Lobby} from './lobby.js?v=01020640';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Tilt} from './tilt.js?v=01020400';
-import {TiltCard} from './tiltcard.js?v=01020400';
-import {Card} from './card.js?v=01020400';
-import {NAME} from './name.js?v=01020400';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020400';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020400';
+import {Tilt} from './tilt.js?v=01020640';
+import {TiltCard} from './tiltcard.js?v=01020640';
+import {Card} from './card.js?v=01020640';
+import {NAME} from './name.js?v=01020640';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020640';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020640';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -191,7 +191,7 @@ const asking=()=>$('gear').open||$('room').open||$('about').open||$('log').open|
 // ---- tilting the phone, for touch screens
 const tilt=new Tilt(store,touch,()=>!!race&&pedals());tilt.panel($('o-tilt'));tilt.panel($('p-tilt'),true);for(const id of['m-new','m-yes','m-join','m-go','m-hop'])$(id).addEventListener('click',()=>tilt.ready());
 // offered before the first ride alone; in a room, where the others wait, it is a line in the list instead
-const offerTilt=new TiltCard($('lean'),tilt,store,{pad:()=>[...navigator.getGamepads?.()||[]].some(g=>g?.connected&&g.mapping==='standard')});tilt.trying=$('m-tiltb').onclick=()=>offerTilt.open();
+const offerTilt=new TiltCard($('lean'),tilt,store,{pad:()=>[...navigator.getGamepads?.()||[]].some(g=>g?.connected&&g.mapping==='standard')});tilt.trying=$('m-tiltb').onclick=()=>offerTilt.open();$('lean').addEventListener('close',()=>roomShow());
 // ---- keys and touch
 const key={left:0,right:0,gas:0,brake:0,sprint:0},MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'sprint',ShiftLeft:'sprint',ShiftRight:'sprint'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||asking())return;const k=MAP[e.code];if(mode==='race'){if(k){key[k]=1;if(k==='left'||k==='right')thumbs=0;e.preventDefault();return}if(e.repeat)return;if(e.code==='KeyR'){e.preventDefault();session||race.roam?pause():start()}else if(session&&e.code==='KeyN')coach.skip();else if(session&&/^(Minus|NumpadSubtract)$/.test(e.code))coach.harder(-5);else if(session&&/^(Equal|NumpadAdd)$/.test(e.code))coach.harder(5);else if(holding()&&/^(Minus|NumpadSubtract|Equal|NumpadAdd)$/.test(e.code))holdBy(/Minus|Subtract/.test(e.code)?-5:5);else if(e.code==='KeyH'&&hintNow()){keysShow(false);say(tr('按鍵提示已關閉，可以在「更多設定」打開'),2600)}else if(e.code==='KeyC')nextView();else if(duel&&/^Digit[06-9]$/.test(e.code))shout((+e.code[5]||10)-6);else if(/^Digit[1-5]$/.test(e.code))setView(+e.code[5]-1);else if(e.code==='KeyB')peek=1;else if(e.code==='KeyM')mute();else if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();pause()}return}
