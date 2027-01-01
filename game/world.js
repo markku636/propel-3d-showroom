@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {wrap} from './track.js?v=12301900';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns,lit} from './wait.js?v=01012130';
+import {turns,lit} from './wait.js?v=01012201';
 import {geom} from './riders.js?v=01012144';
 import {treeKit} from './trees.js?v=12290900';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}

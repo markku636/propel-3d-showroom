@@ -34,6 +34,7 @@
 - `game/finish.js`：遊戲的塗裝代碼和官網車色的代號。每種塗裝都是一段短文字，例如 `pro-3g-BK003-BU003-GY001` 是 Propel Advanced Pro、TYPE 3、亮光、主色、第二個顏色、商標顏色
 - `game/dare.js`：把一次騎乘壓成連結裡的短文字，再還原成影子
 - `game/podium.js`：比完賽的頒獎台
+- `game/hazards.js`、`game/street.js`：路上的小石頭、香蕉和過馬路的路人。前者只管規則，位置和時間由比賽的亂數種子決定，所以同一個房間和同一天的每日挑戰都一樣；後者負責畫。路人模型 `game/walkers.json` 由 `rider-src/walkers.mjs` 用公式算出來，`npm i meshoptimizer` 後執行 `node rider-src/walkers.mjs`
 - `game/card.js`：成績圖的版面、尺寸和分享
 - `game/qr.js`：把邀請連結畫成 QR 碼
 - `game/tilt.js`：傾斜轉向的計算、授權和開關

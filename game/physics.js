@@ -1,4 +1,5 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
+import {Hazards,BANANA} from './hazards.js?v=01012100';
 import {Track,wrap} from './track.js?v=12301900';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62,effort:.78},mid:{name:'一般',pace:.94,assist:.38,effort:.92},hard:{name:'挑戰',pace:1.01,assist:.12,effort:1.06}};
@@ -23,7 +24,7 @@ export const close=race=>{const a=race.riders.map(r=>r.done?r.tally?.[6]:undefin
 export const prizes=race=>{const out=new Map(),R=race.riders.filter(r=>r.done);for(const[name,f,min,kind]of PRIZES){if(kind&&kind!==(race.human?'watt':'play'))continue;let b=null,bv=0;for(const r of R){const v=f(r,race)||0;if(v>=min&&v>bv){b=r;bv=v}}if(b&&!out.has(b))out.set(b,name)}for(const r of R)if(!out.has(r))out.set(r,'快樂完騎');return out};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Race{
- constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false,pal=0}={}){this.group=group;this.human=human;this.pal=pal;   // pal: m/s of the one other rider, who keeps the player company
+ constructor(key,{laps=2,level='mid',seed=7,rivals=5,rev=false,ride={top:1,push:1,grip:1,rest:1},human=null,slot=null,group=false,pal=0,hazards=false}={}){this.group=group;this.human=human;this.pal=pal;   // pal: m/s of the one other rider, who keeps the player company
    // human: {kg, ftp} when the player rides on real watts
   // slot: place on the grid in a race with other people; then nobody is driven by the computer
   this.track=new Track(key,rev);this.ride=ride;this.key=key;this.laps=laps;this.level=level;this.rand=rng(seed);this.t=0;this.clock=0;this.phase='grid';this.events=[];this.touching=new Set();this.track.speeds(10.2,6,40);
@@ -32,6 +33,8 @@ export class Race{
   for(let i=0;i<rivals+1;i++)this.riders.push(this.rider(i));if(slot!==null)this.rand=rng(seed+1);   // the drinks of a shared race do not depend on how many ride
   // drinks on the road: riding through one gives back stamina, and it returns later
   this.drinks=[];const N=Math.round(this.track.L/170);for(let i=0;i<N;i++){const s=wrap((i+.62)*this.track.L/N+(this.rand()-.5)*40,this.track.L),k=this.track.at(s,0).k;this.drinks.push({s,d:Math.max(-1,Math.min(1,-k*60+(this.rand()-.5)*1.7))*(this.track.half-1.9),back:0})}
+  // things on the road: from the seed alone, and without touching the other numbers drawn from it
+  this.hazards=hazards?new Hazards(this.track,seed,{drinks:this.drinks,watts:!!human}):null;
   this.shared=slot!==null;this.me=this.riders[slot??Math.min(3,rivals)];if(this.shared)for(const r of this.riders)if(r!==this.me)this.wire(r);this.sprints=[];this.tally=[0,0,0,0,0,0,0,0,0];this.effort=[0,0,0,0];this.together=[0,0];const p=this.me;p.player=true;p.power=1;p.skill=1;for(const r of this.riders)this.place(r,0)}
  rider(i){const s=-3.2-i*2.1,d=i%2?1.25:-1.25;return{id:i,s:wrap(s,this.track.L),d,prog:s,v:0,x:0,y:0,z:0,h:0,steer:0,lean:0,crank:i*1.1,wheel:0,cad:0,sprint:0,pedal:0,laps:[],lapStart:0,done:0,draft:0,off:false,
     skill:1+(.028-.016*i)+(this.rand()-.5)*.014,line:(this.rand()-.5)*2.4,burst:4+this.rand()*20,vd:0}}
@@ -48,7 +51,7 @@ export class Race{
  cross(r,k,time){const l=this.sprints[k]??=[];if(l.some(o=>o.r===r))return 0;l.push({r,time});l.sort((a,b)=>a.time-b.time);return l.findIndex(o=>o.r===r)+1}
  score(r){return this.sprints?.reduce((s,l)=>{const i=l.findIndex(o=>o.r===r);return s+(i>=0&&i<3?3-i:0)},0)||0}
  get now(){return this.clock+(this.after||0)}
- emit(type,o={}){if(this.tally&&(type==='hit'||type==='bump'))this.tally[3]++;this.events.push({type,...o})}
+ emit(type,o={}){if(this.tally&&(type==='hit'||type==='bump'||type==='trip'))this.tally[3]++;this.events.push({type,...o})}
  start(){this.phase='count';this.t=0;this.beep=4}
  // back on the road where the player left it
  rescue(){const p=this.me;p.d=clamp(p.d,-2,2);p.v=0;p.steer=0;this.place(p)}
@@ -59,7 +62,7 @@ export class Race{
   for(const r of this.riders)if(!r.player)r.net?this.remote(r,dt):this.pal?this.company(r,dt):this.rival(r,dt);
   if(this.shared&&this.phase==='race'){const y=this.tally;const on=this.riders.filter(o=>o!==p&&!o.out&&!o.done&&!o.still);if(on.length&&on.every(o=>o.prog<p.prog))y[0]+=dt;if(on.length){const g=this.together;g[1]+=dt;if(Math.max(p.prog,...on.map(o=>o.prog))-Math.min(p.prog,...on.map(o=>o.prog))<=NEAR)g[0]+=dt;y[6]=100*g[0]/g[1]}if(p.draft>.4)y[1]+=dt;y[2]=Math.max(y[2],p.v*3.6);
    if(this.human){const e=this.effort,w=p.watts||0;e[0]+=(w-e[0])*dt/5;if(this.clock>5)y[7]=Math.max(y[7],e[0]);if(this.clock>15){e[1]+=dt;const q=w-e[2];e[2]+=q*dt/e[1];e[3]+=dt*q*(w-e[2]);y[8]=e[2]>20&&e[1]>30?clamp(100*(1-Math.sqrt(e[3]/e[1])/e[2]),0,100):0}}}
-  this.contact(dt);for(const r of this.riders){this.wobble(r,dt);this.progress(r,dt)}
+  if(this.hazards)this.road(dt);this.contact(dt);for(const r of this.riders){this.wobble(r,dt);this.progress(r,dt)}
   for(const b of this.drinks){if(b.back>this.t)continue;let ds=b.s-p.s;ds-=Math.round(ds/this.track.L)*this.track.L;if(Math.abs(ds)<.9&&Math.abs(b.d-p.d)<.85){b.back=this.t+14;if(this.tally)this.tally[4]++;p.power=Math.min(1,p.power+.38);p.tired=false;if(this.phase==='race'&&!this.human)this.emit('drink')}}
  }
  player(p,dt,inp){const T=this.track,c=T.at(p.s,p.d),half=T.half,H=this.human;if(H)inp=this.steerer(p,inp);const st=clamp((inp.right||0)-(inp.left||0),-1,1);
@@ -76,8 +79,10 @@ export class Race{
   if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*(H?clamp(p.watts/(.5*(H.ftp||150)),.3,1):1)*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
   // close behind a wheel the rider eases off by themselves and stays there; a sprint or a turn of the bars goes past
   const tow=p.tow;if(tow&&!H&&!p.sprint&&tow.r.v>4&&tow.gap<4.2&&Math.abs(tow.side)<.8&&p.v>tow.r.v)a=Math.min(a,Math.max(-6,(tow.r.v-p.v)*2.4+(tow.gap-2.5)*1.2));
+  // somebody on the road ahead: the bike slows down by itself, however hard the rider pushes on
+  const cap=this.hazards?this.hazards.cap(p):Infinity;p.yields=p.v>cap-.5&&p.v>.3;if(p.v>cap)a=Math.min(a,-9);
   if(inp.brake)a-=9.5*inp.brake*(p.v>0?1:0);if(p.off)a-=Math.max(0,p.v-5.2)*1.7;
-  if(!H)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=clamp(p.v+a*dt,0,27);p.braking=!!inp.brake&&p.v>1;
+  if(!H)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=Math.min(clamp(p.v+a*dt,0,27),Math.max(cap,p.v-30*dt));p.braking=(!!inp.brake||p.yields)&&p.v>1;
   // turning: tyres hold about 1.15 g sideways on the road and half of that beside it
   const grip=(p.off?6.2:11.4)*this.ride.grip,vv=Math.max(p.v,.1),max=Math.min(1.7,grip/vv)*clamp(p.v/2.2,0,1);let yaw=p.steer*max;
   // help: part of every bend is followed by itself, and a straight bike lines up with the road
@@ -92,6 +97,7 @@ export class Race{
  steerer(p,inp){const T=this.track,safe=T.v[(p.i+Math.round(4+p.v*.5))%T.n]*(this.ride.hold||1);let lane=0,near=16,best=99;for(const o of this.riders){if(o===p||o.out||o.done||o.still)continue;let ds=o.prog-p.prog;ds-=Math.round(ds/T.L)*T.L;const more=p.v-o.v;
    // much the same speed: sit in behind them, out of the wind. Faster: swing out in time
    if(ds>-1&&ds<near&&more>.25&&ds<3.2+more*more*3&&Math.abs(o.d-p.d)<1.4){near=ds;best=0;const side=o.d>0?-1:1;lane=clamp(o.d+side*1.7,-(T.half-.8),T.half-.8)}else if(ds>2&&ds<SLIP[2]&&ds<best&&more>-2.5&&near===16){best=ds;lane=clamp(o.d,-(T.half-1),T.half-1)}}
+  if(this.hazards)lane=this.hazards.way(p,lane)??lane;
   p.lane=(p.lane||0)+(lane-(p.lane||0))*.02;return{...inp,sprint:0,auto:1,lane:p.lane,brake:Math.max(inp.brake||0,p.v>safe*1.03?clamp((p.v-safe)*.35,.1,1):0)}}
  locate(r){const q=this.track.near(r.x,r.z,r.i);r.i=q.i;let ds=q.s-r.s;ds-=Math.round(ds/this.track.L)*this.track.L;r.prog+=ds;r.s=q.s;r.d=q.d}
  // someone else's rider: moves on at the last known speed and is drawn gently towards where it must be by now
@@ -103,7 +109,7 @@ export class Race{
  // rides beside the player at an even speed, and holds a line in front, so that the player can sit in behind; on real watts at an even effort, so slower uphill. Waits for a player who falls back, and closes a gap in front
  company(r,dt){const T=this.track,me=this.me,ix=Math.floor(r.s/T.ds)%T.n,gap=r.prog-me.prog,safe=T.v[(ix+6)%T.n]*.94,wait=clamp(1-(gap-25)/30,0,1),chase=1+clamp((-gap-12)/60,0,.18),want=Math.min(safe,this.pal*wait*chase);
   if(this.human){const m=this.human.kg+BIKE,p=this.pal*chase,w=p*(m*G*.004+.5*1.2*.32*p*p)/.97*(me.v<.5&&gap>8?0:wait);r.v=Math.max(0,r.v+(r.v>safe?Math.max((safe-r.v)*1.6,-7.5):pull(w,r.v,T.g[ix],m))*dt)}else r.v=Math.max(0,r.v+clamp((want-r.v)*1.4,-6,3.2)*dt);
-  r.pedal=r.v>.6&&wait>.2?1:0;r.braking=r.v>safe+.5;const near=gap>2&&gap<SLIP[2]+2?clamp(r.d,-1.25,1.25):Math.abs(gap)<9?(me.d>0?-1.25:1.25):1.25,vd=clamp((near-r.d)*.9,-1,1)*clamp(r.v/5,0,1);if(Math.abs(gap)>2.2||Math.abs(me.d-r.d)>1.2)r.vd+=(vd-r.vd)*Math.min(1,dt*3);else r.vd*=.9;
+  r.pedal=r.v>.6&&wait>.2?1:0;r.braking=r.v>safe+.5;const near=gap>2&&gap<SLIP[2]+2?clamp(r.d,-1.25,1.25):Math.abs(gap)<9?(me.d>0?-1.25:1.25):1.25,cap=this.hazards?this.hazards.cap(r):Infinity,vd=clamp(((this.hazards?.way(r,near)??near)-r.d)*.9,-1,1)*clamp(r.v/5,0,1);if(r.v>cap)r.v=Math.max(cap,r.v-13*dt);if(Math.abs(gap)>2.2||Math.abs(me.d-r.d)>1.2)r.vd+=(vd-r.vd)*Math.min(1,dt*3);else r.vd*=.9;
   r.d+=r.vd*dt;const adv=r.v*dt/(1-r.d*T.k[ix]);r.prog+=adv;r.s=wrap(r.s+adv,T.L);const o=T.at(r.s,r.d);r.x=o.x;r.y=o.y;r.z=o.z;r.h=Math.atan2(o.tz,o.tx)+Math.atan2(r.vd,Math.max(3,r.v));const lean=Math.atan(clamp(r.v*r.v*o.k,-12,12)/G);r.lean+=(lean-r.lean)*Math.min(1,dt*6);r.steer=clamp(o.k*14,-1,1);r.off=false}
  rival(r,dt){const T=this.track,n=T.n,ix=Math.floor(r.s/T.ds)%n,me=this.me,g=T.g[ix];const gap=r.prog-me.prog;
   let pace=this.L.pace*r.skill;if(this.phase==='race'){if(gap>14)pace*=1-Math.min(.13,(gap-14)/480);else if(gap<-22)pace*=1+Math.min(.10,(-gap-22)/600)}
@@ -117,10 +123,16 @@ export class Race{
   // line: drift to the inside of the bend that is coming, keep some personal space, go round whoever is in the way
   let k=0;for(let j=4;j<24;j+=5)k+=T.k[(ix+j)%n]/4;let want=clamp(k*95,-1,1)*(T.half-1.5)+r.line*(1-Math.min(1,Math.abs(k)*60));
   for(const o of this.riders){if(o===r)continue;const ds=o.prog-r.prog;const dd=o.d-r.d;if(ds>-1.2&&ds<9&&Math.abs(dd)<1.15&&(r.v>o.v-.4||ds<2)){const side=dd>0?-1:1;let w=o.d+side*1.45;if(Math.abs(w)>T.half-.5)w=o.d-side*1.45;want=w;if(ds<2.6&&ds>0&&Math.abs(dd)<.75)r.v=Math.min(r.v,Math.max(2,o.v-.1));break}}
+  const cap=this.hazards?this.hazards.cap(r):Infinity;if(this.hazards)want=this.hazards.way(r,want)??want;if(r.v>cap){r.v=Math.max(cap,r.v-16*dt);r.braking=true;r.pedal=0}
   want=clamp(want,-(T.half-.55),T.half-.55);let vd=clamp((want-r.d)*1.1,-1.5,1.5)*clamp(r.v/6,0,1);if(me.d>r.d?vd>0:vd<0)if(Math.abs(gap)<2.3&&Math.abs(me.d-r.d)<1.15&&!me.out)vd=0;   // no closing the door on the player
   r.vd+=(vd-r.vd)*Math.min(1,dt*4);r.d+=r.vd*dt;
   const adv=r.v*dt/(1-r.d*T.k[ix]);r.prog+=adv;r.s=wrap(r.s+adv,T.L);const o=T.at(r.s,r.d);r.x=o.x;r.y=o.y;r.z=o.z;const nh=Math.atan2(o.tz,o.tx)+Math.atan2(r.vd,Math.max(3,r.v));r.h=nh;
   const lean=Math.atan(clamp(r.v*r.v*o.k,-12,12)/G)+clamp(r.vd*.05,-.1,.1);r.lean+=(lean-r.lean)*Math.min(1,dt*6);r.steer=clamp(o.k*14,-1,1);r.off=false}
+ // the people on the road move, and a rider who rides over something wobbles and loses a little speed. On real watts the bike steers round it by itself, and nothing is taken away
+ road(dt){const H=this.hazards,p=this.me,live=this.phase==='race';H.step(this.now,dt,this.riders);
+  for(const w of H.walkers){if(Math.abs(H.gap(w.s,p))<.9&&Math.abs(w.d-p.d)<.8){const o=this.track.at(p.s,0),m=(p.d>=w.d?1:-1)*(.8-Math.abs(w.d-p.d))*Math.min(1,dt*12);p.x-=o.tz*m;p.z+=o.tx*m;this.locate(p)}}
+  if(!p.yields)p.told=false;else if(live&&!p.told&&p.v<8){p.told=true;this.emit('yield')}
+  for(const r of this.riders){if(r.net||r.out||r.done)continue;const o=H.under(r,this.now);if(!o||this.human||!live)continue;const fast=clamp(r.v/16,.2,1),was=r.v,slip=o.kind===BANANA;r.v*=1-(slip?.20:.14)*fast*(r.player&&this.L.assist>.5?.7:1);r.wob={t:0,a:(slip?.24:.13)*fast,m:o.turn>3.14?1:-1};if(r.player){r.daze=Math.max(r.daze||0,.35);this.emit('trip',{kind:o.kind,power:fast*(slip?.7:.5),lost:was-r.v})}}}
  // speed across the road, to the right
  across(r){if(r.net)return r.net.v*Math.sin(r.net.e);if(!r.player)return r.vd;const o=this.track.at(r.s,0);return r.v*Math.sin(r.h-Math.atan2(o.tz,o.tx))}
  contact(dt){const R=this.riders,p=this.me;let slip=0;p.tow=null;
