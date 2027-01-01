@@ -1,14 +1,14 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
-import {tr} from './i18n.js?v=01020400';
+import {tr} from './i18n.js?v=01020640';
 import * as THREE from 'three';
-import {wrap} from './track.js?v=01020400';
+import {wrap} from './track.js?v=01020640';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns,lit} from './wait.js?v=01020400';
-import {geom} from './riders.js?v=01020400';
+import {turns,lit} from './wait.js?v=01020640';
+import {geom} from './riders.js?v=01020640';
 import {treeKit} from './trees.js?v=12290900';
-import {hqSite,buildHQ} from './hq.js?v=01020620';
+import {hqSite,buildHQ} from './hq.js?v=01020640';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*37.);}
 uniform sampler2D tN;float nn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/256.).r;}

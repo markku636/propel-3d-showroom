@@ -1,8 +1,8 @@
 // What hazards.js puts on the road, drawn: small stones, bananas and the people who walk across.
 import * as THREE from 'three';
-import {geom} from './riders.js?v=01020400';
-import {Trucks} from './trucks.js?v=01020250';
-import {STONE} from './hazards.js?v=01012100';
+import {geom} from './riders.js?v=01020640';
+import {Trucks} from './trucks.js?v=01020640';
+import {STONE} from './hazards.js?v=01020640';
 const C=l=>l.map(h=>new THREE.Color(h)),BARE='#c99a7c';
 // who they are: figure, height against the model, metres for two steps, swing of legs and arms, place of the head, then the colours of top, trousers or skirt, skin, hair, shoes, bag or stick, collar
 export const WHO=[
