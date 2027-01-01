@@ -86,5 +86,5 @@ test('wins: one for each race, also when the hub changes or someone leaves',asyn
 
 test('the two kinds of room never mix: the kind stays, whoever is host, and nobody without real power rides in a trainer room',async()=>{for(const kind of['play','watt']){const other=kind==='play'?'watt':'play',P=await room(3,{kind,ride:'group'});P[0].change({...P[0].set,kind:other,laps:3});assert.equal(P[0].set.kind,kind);assert.equal(P[0].set.laps,3);
   for(const p of P.slice(0,2))p.tellMe({watt:true});await until(()=>P[0].players.filter(p=>p.watt).length===2,'power');P[0].begin();await until(()=>P[1].got('go'),'off');assert.equal(P[1].race.set.kind,kind);assert.equal(P[2].got('load'),kind==='play'?1:0);
-  const late=player('晚到');await late.join(P[0].code,late.who);assert.equal(late.set.kind,kind);late.hop();await wait(60);assert.equal(late.got('load'),kind==='play'?1:0);
+  const late=player('晚到');await late.join(P[0].code,late.who);await until(()=>late.set,'the room has told its settings');assert.equal(late.set.kind,kind);late.hop();await wait(60);assert.equal(late.got('load'),kind==='play'?1:0);
   P[0].leave();await until(()=>P[1].host,'new hub',4000);P[1].change({...P[1].set,kind:other});assert.equal(P[1].set.kind,kind);assert.equal(P[1].race.set.kind,kind);shut([...P.slice(1),late])}});

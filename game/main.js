@@ -16,7 +16,7 @@ import {Shop} from './shop.js?v=01020225';
 import {Garage} from './garage.js?v=01020225';
 import {Sound} from './audio.js?v=01012201';
 import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020225';
+import {Street} from './street.js?v=01020250';
 import {BANANA} from './hazards.js?v=01012100';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
@@ -541,5 +541,5 @@ async function boot(data){if(data?.pick)Object.assign(pick,data.pick);if(tour())
  setTrack(pick.track).then(()=>{drawRoads().catch(()=>{}).then(finer).catch(e=>console.warn('finer model',e));if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
-window.__ride={scene,get fx(){return fx},set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
+window.__ride={scene,get street(){return street},get fx(){return fx},set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
 window.__ride.dress=(i,code,kit)=>peloton?.dress(i,code,kit);window.__ride.suit=code=>peloton?.suit(code);
