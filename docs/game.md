@@ -97,7 +97,21 @@
 - **一般版**：影響極速、加速、爬坡、過彎和體力恢復
 - **訓練台版**：重量照實際的克數算，風阻和滾動阻力照上面的遊戲設定。畫面會用你的功率和體重算出平路和 5% 上坡的時速。齒比和坐墊的舒適度不影響訓練台版，因為那是看你自己的車
 - **公平**：和朋友同房、每日挑戰、騎朋友的挑戰連結時，都用原廠零件。換過零件騎出來的成績也不能做成挑戰連結。一場比賽、三站賽、計時、隨意騎和訓練課表會用你換的零件，個人紀錄不分零件
-- 換輪組時，車上的輪框高度會跟著變，但花鼓、輻條和貼紙還是原本的。CADEX 輪組的輪框兩側有 CADEX 字樣，位置和方向照捷安特官網的產品照；官方是黑色亮面貼在黑色碳纖上，遊戲裡改成較亮的銀灰色才看得清楚，轉快時字會跟著糊開。原廠配 CADEX 輪組的 Propel Advanced SL 和 TCR Advanced SL 也有。Shimano 和 Giant 的輪組只用文字寫名稱，沒有放商標。其他零件只改騎起來的感覺，外觀不變
+- 換輪組時，車上的輪框高度和輪框上的字樣會跟著換，花鼓和輻條還是原本的。其他零件只改騎起來的感覺，外觀不變
+
+輪框照捷安特官網的產品照量過，霧面黑碳纖上是亮面黑字，轉快時字會跟著糊開：
+
+| 輪組 | 對照的照片 | 遊戲裡有的 | 還沒有的 |
+| --- | --- | --- | --- |
+| CADEX Max 40 | [TCR Advanced SL 0 RED](https://www.giant-bicycles.com/gb/tcr-advanced-sl-0-red-2027) | 左右兩個 CADEX 大字，上方的銀色小標籤 | 下方的符號和型號小字 |
+| CADEX Max 50 | [Propel Advanced SL 0-DA](https://www.giant-bicycles.com/gb/propel-advanced-sl-0-da-2027) | 同上 | 同上 |
+| CADEX Ultra 50 | 2025 年款 Propel Advanced SL 0 RED | 左右兩個 CADEX 大字，上方的白線和小字 | 同上 |
+| CADEX 65 Disc | 沒有找到側面照 | CADEX 大字，位置和比例照 50 mm 推估 | 沒有照片可以對 |
+| Giant SLR 1 65 | [SLR 1 65 Disc](https://www.giant-bicycles.com/us/slr-1-65-disc-front-wheel-2021) | 氣嘴旁的黑色標籤和 GIANT 字樣 | 上方的 SLR1 |
+| Giant SLR 0 50（Propel Advanced Pro 原廠） | [SLR 50 0](https://www.giant-bicycles.com/ca/slr-50-0-wheelsystem-2026) | 霧面輪框 | 上下兩個 SLR 大字 |
+| Shimano C36、C50、C60 | 沒有對照 | 框高 | 所有字樣 |
+
+字樣只用官方向量檔，沒有檔案的先留空。CADEX 大字用的是官方手冊的標準字樣，照真品的長度拉長；真品的 C 和 A 少了幾筆，要有輪框專用的原檔才能一樣。
 
 ## 車手、帽子和造型
 

@@ -5,14 +5,14 @@ import {pull,BIKE,FLAT} from './physics.js?v=01012201';
 // by: who makes it. g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
 export const PARTS={
  wheels:{name:'輪組',list:{
-  max40:{by:'CADEX',name:'Max 40',spec:'框高 40 mm，1249 克',say:'爬坡和加速都好',g:1249,air:0,push:1.8,climb:9,rim:40},
-  max50:{by:'CADEX',name:'Max 50',spec:'框高 50 mm，1290 克',say:'同框高裡最輕',g:1290,air:-1.6,push:1.1,climb:5.5,rim:50},
-  ultra50:{by:'CADEX',name:'Ultra 50',spec:'框高 50 mm，1349 克',say:'平路爬坡都不錯',g:1349,air:-1.8,rim:50},
-  cadex65:{by:'CADEX',name:'65 Disc',spec:'框高 65 mm，1501 克',say:'平路很快',g:1501,air:-3.5,grip:-1.4,push:-.9,climb:-4.5,rim:65},
+  max40:{mark:'max',by:'CADEX',name:'Max 40',spec:'框高 40 mm，1249 克',say:'爬坡和加速都好',g:1249,air:0,push:1.8,climb:9,rim:40},
+  max50:{mark:'max',by:'CADEX',name:'Max 50',spec:'框高 50 mm，1290 克',say:'同框高裡最輕',g:1290,air:-1.6,push:1.1,climb:5.5,rim:50},
+  ultra50:{mark:'ultra',by:'CADEX',name:'Ultra 50',spec:'框高 50 mm，1349 克',say:'平路爬坡都不錯',g:1349,air:-1.8,rim:50},
+  cadex65:{mark:'cadex65',by:'CADEX',name:'65 Disc',spec:'框高 65 mm，1501 克',say:'平路很快',g:1501,air:-3.5,grip:-1.4,push:-.9,climb:-4.5,rim:65},
   c36:{by:'Shimano DURA-ACE',name:'C36',spec:'框高 36 mm，1172 克',say:'最輕，爬坡最好',g:1172,air:.6,push:2.4,climb:11,rim:36},
   c50:{by:'Shimano DURA-ACE',name:'C50',spec:'框高 50 mm，1302 克',say:'什麼路都好騎',g:1302,air:-1.7,push:.9,climb:4.5,rim:50},
   c60:{by:'Shimano DURA-ACE',name:'C60',spec:'框高 60 mm，1391 克',say:'平路快又不重',g:1391,air:-2.9,grip:-1,push:-.4,climb:-1.5,rim:60},
-  slr65:{by:'Giant',name:'SLR 1 65',spec:'框高 65 mm，1639 克',say:'平路最快，最重',g:1639,air:-3.8,grip:-1.5,push:-1.5,climb:-8,rim:65}}},
+  slr65:{mark:'slr1',by:'Giant',name:'SLR 1 65',spec:'框高 65 mm，1639 克',say:'平路最快，最重',g:1639,air:-3.8,grip:-1.5,push:-1.5,climb:-8,rim:65}}},
  tyres:{name:'輪胎',list:{
   cotton:{name:'CADEX Aero Cotton',spec:'棉質胎體，320 TPI',say:'滾得最快，抓地少一點',roll:-10,grip:-4},
   race:{name:'CADEX Race GC',spec:'30 mm，240 TPI',say:'過彎穩，滾得也不慢',roll:2,grip:1.5},
@@ -31,9 +31,11 @@ export const PARTS={
   low:{name:'46/33T，飛輪 10-36T',spec:'最重的一檔 4.6',say:'爬坡和加速輕鬆，極速低一點',top:0,push:0,climb:0,tall:1}}}};
 export const KINDS=Object.keys(PARTS);
 // what each bike comes with, as this game counts it. The words are what the garage already says about the bike
-const STOCK={sl:{wheels:{by:'CADEX',g:1349,air:-1.8,rim:50,spec:'CADEX 輪組'},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
- tcr:{wheels:{by:'CADEX',g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
- pro:{wheels:{g:1440,air:-1.2,rim:50,spec:'Giant SLR 輪組'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},gears:{spec:'48/35T',top:.1,push:-.2,climb:-1,tall:1.01}}};
+const STOCK={sl:{wheels:{mark:'ultra',by:'CADEX',g:1349,air:-1.8,rim:50,spec:'CADEX 輪組'},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
+ tcr:{wheels:{mark:'max',by:'CADEX',g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
+ pro:{wheels:{mark:'slr0',g:1440,air:-1.2,rim:50,spec:'Giant SLR 0 50'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},gears:{spec:'48/35T',top:.1,push:-.2,climb:-1,tall:1.01}}};
+// what stands on the rims that a bike comes with: a name from rimmark.js, or nothing
+export const stockMark=bike=>STOCK[bike].wheels.mark||'';
 export const stockOf=(bike,kind)=>STOCK[bike][kind].spec||'車子原本的';
 // keeps only what exists; an empty text is the part that came with the bike
 export const clean=o=>Object.fromEntries(KINDS.map(k=>[k,typeof o?.[k]==='string'&&Object.hasOwn(PARTS[k].list,o[k])?o[k]:'']));
@@ -43,7 +45,7 @@ const WHAT=['g','air','roll','grip','rest','top','push','climb'];
 export function differ(bike,o,kinds=KINDS){const d=Object.fromEntries(WHAT.map(k=>[k,0]));for(const k of kinds){const p=PARTS[k].list[o[k]],s=STOCK[bike][k];if(p)for(const w of WHAT)d[w]+=(p[w]||0)-(s[w]||0)}return d}
 // what the race is told. top, push, grip and rest multiply the figures of the bike, climb multiplies the slope when it goes up: these are for riding with keys, touch or a controller.
 // kg, cda, crr and hold are for real watts: weight as it is, air, tyres, and how fast the bike takes the bends by itself
-export function effect(bike,o){const d=differ(bike,o),kg=d.g/1000,list=k=>PARTS[k].list[o[k]]||STOCK[bike][k];return{top:1-d.air*.0024-d.roll*.0006+d.top/100,push:1-kg*.02-d.roll*.0008+d.push/100,grip:1+d.grip/100,rest:1+d.rest/100,climb:1+kg*.05-d.climb/100+d.roll*.0008,kg,cda:1+d.air/100,crr:1+d.roll/100,hold:Math.sqrt(1+d.grip/100),tall:list('gears').tall||1,rim:o.wheels?list('wheels').rim:0,word:list('wheels').by==='CADEX'}}
+export function effect(bike,o){const d=differ(bike,o),kg=d.g/1000,list=k=>PARTS[k].list[o[k]]||STOCK[bike][k];return{top:1-d.air*.0024-d.roll*.0006+d.top/100,push:1-kg*.02-d.roll*.0008+d.push/100,grip:1+d.grip/100,rest:1+d.rest/100,climb:1+kg*.05-d.climb/100+d.roll*.0008,kg,cda:1+d.air/100,crr:1+d.roll/100,hold:Math.sqrt(1+d.grip/100),tall:list('gears').tall||1,rim:o.wheels?list('wheels').rim:0,mark:list('wheels').mark||''}}
 // speeds with keys in km/h: on the flat, and up 5 percent. The same sums as in Race.player
 export const played=(ride,e,slope)=>FLAT*ride.top*e.top*(1-9.81*slope*1.35*e.climb/(4.3*ride.push*e.push))*3.6;
 const PLAIN={top:1,push:1,climb:1};

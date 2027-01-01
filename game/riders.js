@@ -8,7 +8,7 @@ import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01012
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01010920';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
-import {RimMark} from './rimmark.js?v=01012100';
+import {RimMark} from './rimmark.js?v=01012213';
 const RX=-Math.sqrt(405**2-69.5**2),FX=RX+980,AY=69.5,FLOOR=AY-339,MID=(RX+FX)/2;
 const bytes=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u};
 // unpacks the shapes of a figure one by one, with a pause whenever it has taken a while, so that the page does not stand still. geom() then finds them ready
@@ -122,8 +122,8 @@ if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);f
  // the depth of the rims in mm, 0 for the wheels that came with the bike. The rim is drawn out or in between its two edges, and the spokes follow
  rims(d=this.rim||0,word=this.word){this.rim=d;this.word=word;for(const m of this.all){const on=m.userData.on;if(on!=='wf'&&on!=='wr')continue;const p=m.geometry.attributes.position,w=m.geometry.userData,cx=on==='wf'?FX:RX,was=m.userData.grade==='tcr'?272:264,now=d?312-d:was;if(w.at===undefined){if(now===was)continue;w.old=p.array.slice();w.at=was}if(w.at===now)continue;w.at=now;   // kept with the shape, which two bikes may share
   for(let i=0;i<p.count;i++){const x=w.old[i*3]-cx,y=w.old[i*3+1]-AY,r=Math.hypot(x,y);if(r<92||r>311.9)continue;const k=(r<was?92+(r-92)*(now-92)/(was-92):now+(r-was)*(312-now)/(312-was))/r;p.setXY(i,cx+x*k,AY+y*k)}p.needsUpdate=true}
-  // word: whether the maker's word stands on the rims, as on the real CADEX wheels
-  if(word&&this.svg.cadex){const mk=this.marked??=new RimMark(this.scene,this.svg.cadex,FADE);for(const[i,on]of['wf','wr'].entries()){const w=this.all.find(m=>m.userData.on===on&&(!m.userData.grade||m.userData.grade===this.grade)&&m.userData.not!==this.grade);if(w)mk.lay(i,on,w,i?RX:FX,d?312-d:this.grade==='tcr'?272:264)}if(this.P)mk.place(this.P)}this.vis()}
+  // word: which marks stand on the rims, a name from rimmark.js, or nothing
+  if(word&&this.svg.cadex){const mk=this.marked??=new RimMark(this.scene,this.svg,FADE,this.hd?8192:4096),now2=d?312-d:this.grade==='tcr'?272:264;mk.look(word,now2);for(const[i,on]of['wf','wr'].entries()){const w=this.all.find(m=>m.userData.on===on&&(!m.userData.grade||m.userData.grade===this.grade)&&m.userData.not!==this.grade);if(w)mk.lay(i,on,w,i?RX:FX,now2)}if(this.P)mk.place(this.P)}this.vis()}
  // how far the wheels turn while the picture is open, in radians: the word on the rims smears by that much
  turning(v){if(this.marked)this.marked.spin.value=Math.min(3,Math.max(0,v-.6)*.032)}
  vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}this.marked?.show(on&&!!this.word)}

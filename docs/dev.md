@@ -59,7 +59,7 @@
 - `game/patterns.js`：火焰、點陣和等高線三種圖案的外形座標，選到那一款才下載
 - `game/paint.js`：官網車色清單，還有遊戲裡車架上色的程式。TCR 的上管是斜的，所以 TYPE 2 和 TYPE 3 換色的位置另外對過
 - `bike.json`：3D 模型
-- `logos.json`：商標檔。GIANT 字樣和車頭標誌來自捷安特官網，PROPEL 來自捷安特台灣官網 2026 車款單張的向量字樣，形狀都沒有改。遊戲的 `game/logos.json` 另外有 CADEX 字樣，取自 [CADEX 輪組官方手冊](https://static.giant-bicycles.com/Manuals/CADEX/CADEX_Wheelsystems_Manual_CH.pdf) 封面的向量字樣，由 `game/rimmark.js` 貼到輪框上。展示間的輪框還空著
+- `logos.json`：商標檔。GIANT 字樣和車頭標誌來自捷安特官網，PROPEL 來自捷安特台灣官網 2026 車款單張的向量字樣，形狀都沒有改。遊戲的 `game/logos.json` 另外有 CADEX 字樣，取自 [CADEX 輪組官方手冊](https://static.giant-bicycles.com/Manuals/CADEX/CADEX_Wheelsystems_Manual_CH.pdf) 封面的向量字樣，由 `game/rimmark.js` 沿著輪框彎好，貼在前後輪兩側。每一款輪組放什麼、放在哪裡寫在那個檔案的 `LOOKS` 和 `plan`，尺寸是從產品照量的
 - `scenes.js`：山路、海邊和夜景的地面、草木、護欄和光線
 - `scene-*.json`：各場景的遠景和地面材質，由 `scenes-src/` 的程式畫出來，沒有用照片或別人的素材，都是虛構的地點
 - `far-*.json`：大螢幕用的高解析度遠景，同樣由 `scenes-src/` 的程式畫出來
