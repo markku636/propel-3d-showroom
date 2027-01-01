@@ -6,7 +6,7 @@ import {wrap} from './track.js?v=01020400';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
 import {turns,lit} from './wait.js?v=01020400';
-import {geom} from './riders.js?v=01020400';
+import {geom} from './riders.js?v=01020700';
 import {treeKit} from './trees.js?v=12290900';
 import {hqSite,buildHQ} from './hq.js?v=01020030';
 const GLSL=`float sst(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}

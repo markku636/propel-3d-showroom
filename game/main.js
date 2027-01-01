@@ -4,19 +4,19 @@ import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=01020400';
 import * as Kind from './kind.js?v=01020400';
 import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020400';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020400';
-import {NIGHT} from './human.js?v=01020400';
-import {older,read as readKit} from './kits.js?v=01020400';
-import {Wardrobe} from './wardrobe.js?v=01020400';
-import {buildWorld} from './world.js?v=01020400';
-import {BIKES} from './paint.js?v=01020400';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020700';
+import {NIGHT} from './human.js?v=01020700';
+import {older,read as readKit} from './kits.js?v=01020700';
+import {Wardrobe} from './wardrobe.js?v=01020700';
+import {buildWorld} from './world.js?v=01020700';
+import {BIKES} from './paint.js?v=01020700';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01020400';
-import {Shop} from './shop.js?v=01020400';
-import {Garage} from './garage.js?v=01020400';
+import {safe,read,nameOf} from './finish.js?v=01020700';
+import {Shop} from './shop.js?v=01020700';
+import {Garage} from './garage.js?v=01020700';
 import {Sound} from './audio.js?v=01012201';
 import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020400';
+import {Street} from './street.js?v=01020700';
 import {BANANA} from './hazards.js?v=01012100';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
@@ -25,7 +25,7 @@ import {Podium} from './podium.js?v=01012130';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=01020400';
 import * as Ride from './ride.js?v=01020400';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01020400';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01020700';
 import * as Goals from './goals.js?v=01020400';
 import {Coach} from './coach.js?v=01020400';
 import * as Progress from './progress.js?v=01020400';
@@ -47,7 +47,9 @@ const NAMES=['',tr('阿嵐'),tr('小石'),tr('橘子'),tr('青山'),tr('晚風')
 const outline=t=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<t.n;i++){a=Math.min(a,t.x[i]);b=Math.max(b,t.x[i]);c=Math.min(c,t.z[i]);d=Math.max(d,t.z[i])}const s=Math.min(54/(b-a),42/(d-c)),p=[];for(let i=0;i<t.n;i+=12)p.push(((t.x[i]-(a+b)/2)*s+29).toFixed(1)+' '+((t.z[i]-(c+d)/2)*s+23).toFixed(1));return`<svg viewBox="0 0 58 46" aria-hidden="true"><path d="M${p.join('L')}Z"/></svg>`};
 const touch=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');let tier=store.get('tier',null)??(touch?1:2);document.documentElement.classList.toggle('touch',touch);
 const OPEN=Object.keys(TRACKS),place=k=>TRACKS[k].place||k;           // circuits that can be ridden, and the place each one lies in
-const pick={bike:'sl',track:'mountain',prod:'day',level:'mid',laps:2,mode:'race',dir:'a',light:'day',sky:'dry',ride:'race',kind:'play',...store.get('pick',{})};if(!OPEN.includes(pick.track))pick.track='mountain';if(!BIKES[pick.bike])pick.bike='sl';pick.prod=safe(pick.prod,pick.bike);if(!LEVELS[pick.level])pick.level='mid';if(!['race','trial','plan','daily','free'].includes(pick.mode))pick.mode='race';if(![1,2,3].includes(pick.laps))pick.laps=2;
+// the bike opens in the first colour of its list in paint.js. That was 'day' until January 2027: who still had it changes along, once, and whoever goes back to it afterwards keeps it
+if(!store.get('miami',0)){store.set('miami',1);const p=store.get('pick',null);if(p?.prod==='day')store.set('pick',{...p,prod:'miami'});if(store.get('prod-sl','')==='day')store.set('prod-sl','miami')}
+const pick={bike:'sl',track:'mountain',prod:'miami',level:'mid',laps:2,mode:'race',dir:'a',light:'day',sky:'dry',ride:'race',kind:'play',...store.get('pick',{})};if(!OPEN.includes(pick.track))pick.track='mountain';if(!BIKES[pick.bike])pick.bike='sl';pick.prod=safe(pick.prod,pick.bike);if(!LEVELS[pick.level])pick.level='mid';if(!['race','trial','plan','daily','free'].includes(pick.mode))pick.mode='race';if(![1,2,3].includes(pick.laps))pick.laps=2;
 const fmt=(t,d=1)=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+s.toFixed(d).padStart(3+d,'0')};
 const lapText=t=>Number.isFinite(t)?fmt(t,2):'–';   // a lap that was not ridden from the line has no time
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),angle=(a,b,t)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*t};
