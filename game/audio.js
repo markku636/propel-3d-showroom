@@ -27,7 +27,7 @@ export class Sound{
   const rn=rain*(quiet?.5:1);set(this.rainL.g,rn*(.030+.006*Math.sin(t*.9)),.4);set(this.rainR.g,rn*(.028+.006*Math.sin(t*1.3+2)),.4);set(this.patter.g,rn*.045,.4);
   if(quiet){for(const k of['windL','windR','tyre','road','chain','brake','near','breath'])set(this[k].g,0);set(this.crowdL.g,crowd*.05);set(this.crowdR.g,crowd*.05);set(this.sea.g,sea*.12);return}
   // air: two sides that swell on their own, stronger on the outside of a bend
-  const gu=(a,b)=>.78+.22*Math.sin(t*a+b)*Math.sin(t*a*.37+b*2),air=s*s*.36,ln=Math.max(-.5,Math.min(.5,p.lean||0));set(this.windL.g,air*gu(1.7,.4)*(1+ln*.5));set(this.windR.g,air*gu(1.3,2.1)*(1-ln*.5));set(this.windL.f,240+s*620);set(this.windR.f,280+s*700);
+  const gu=(a,b)=>.78+.22*Math.sin(t*a+b)*Math.sin(t*a*.37+b*2),air=s*s*.36*(1-.5*(p.draft||0)),ln=Math.max(-.5,Math.min(.5,p.lean||0));set(this.windL.g,air*gu(1.7,.4)*(1+ln*.5));set(this.windR.g,air*gu(1.3,2.1)*(1-ln*.5));set(this.windL.f,240+s*620);set(this.windR.f,280+s*700);
   set(this.tyre.g,s*(p.off?.85:.30));set(this.tyre.f,p.off?620:120+s*130);set(this.road.g,s*(p.off?.12:.035+.10*wet));set(this.road.f,p.off?1100:1300+s*900+wet*1600);
   // chain: louder with each push on the pedals
   const push=p.pedal?.55+.45*Math.abs(Math.sin(p.crank||0)):0;set(this.chain.g,push*(.010+.028*s+(p.sprint?.018:0)),.03);set(this.chain.f,2700+s*900);set(this.brake.g,p.braking&&p.v>3?.075*Math.min(1,p.v/10):0);

@@ -77,6 +77,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #clock{top:calc(20px + var(--st));left:50%;transform:translateX(-50%);text-align:center}#clock .n{font-size:26px}#clock span{font-size:13px;display:block;margin-top:4px}
 #map{right:calc(20px + var(--sr));top:calc(64px + var(--st));width:120px;height:120px}
 #speed{right:calc(28px + var(--sr));bottom:calc(26px + var(--sb));text-align:right;width:180px}#speed .n{font-size:58px;font-weight:400}#kmh{transition:color .5s}#speed.lost #kmh{color:#f09a8a;transition:none}#lost{font:500 25px "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:#f09a8a;margin-right:12px;opacity:0;display:inline-block}#speed.lost #lost{animation:lost 1.3s ease-out both}@keyframes lost{0%{opacity:0;transform:translateY(-10px)}12%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}#speed em{font:400 14px "Hanken Grotesk",sans-serif;margin-left:7px}
+#slip{position:absolute;right:0;bottom:calc(100% + 12px);margin:0;font-size:17px;font-weight:500;color:var(--mark);white-space:nowrap;padding:9px 14px 10px;background:rgba(16,17,19,.86);text-shadow:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}#slip>i{display:block;height:2px;margin-top:8px;background:rgba(238,237,234,.18)}#slip>i>i{display:block;height:100%;background:var(--mark);transform-origin:right}#speed.slip #slip{opacity:1;transform:none}#speed.slip #kmh{color:var(--mark)}.touch #slip{right:auto;left:0;bottom:auto;top:calc(100% + 10px);font-size:15px;padding:6px 11px 8px}.touch #slip>i>i{transform-origin:left}
 #power{height:4px;box-shadow:0 0 0 1px rgba(8,10,14,.25);background:rgba(10,14,20,.45);margin-top:10px;overflow:hidden}#power i{display:block;height:100%;background:var(--ink);transform-origin:right;transition:background .3s}#power.tired i{background:#e08374}
 #power+span{font-size:13px;display:block;margin-top:6px}
 #meter{display:flex;justify-content:flex-end;gap:20px;margin-bottom:10px;white-space:nowrap}#speed #meter .n{font-size:40px}#speed #meter em{margin-left:4px}.sensors #speed{width:330px}.watts #ts{display:none}.wattroom #r-level{display:none}
@@ -94,7 +95,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #tl{left:calc(18px + var(--sl))}#tr{left:calc(110px + var(--sl))}#pad #ts{right:calc(18px + var(--sr));width:88px;height:88px}#pad #tb{right:calc(120px + var(--sr))}
 @media(orientation:portrait){#pad #tb{right:calc(23px + var(--sr));bottom:calc(128px + var(--sb))}}
 .sensors.touch #speed{width:250px}.touch #meter{justify-content:flex-start;gap:14px;margin-bottom:6px}.touch #speed #meter .n{font-size:32px}.sensors.touch #speed>.n{font-size:28px}.touch #speed{bottom:auto;top:calc(110px + var(--st));left:calc(22px + var(--sl));right:auto;text-align:left;width:120px}.touch #speed .n{font-size:40px}.touch #power i{transform-origin:left}
-.touch .kbd{display:none}.touch #ahead{bottom:calc(150px + var(--sb));width:min(40vw,260px)}
+.touch .kbd{display:none}.caps-row{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--dim)}.caps-row span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}kbd{font:500 12px "Hanken Grotesk","Noto Sans TC",sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border:1px solid var(--line);color:var(--ink);box-sizing:border-box}kbd+kbd{margin-left:-1px}.kbd .lab{margin:8px 0 0}#hint{left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);width:max-content;max-width:max(330px,calc(100vw - 470px));justify-content:center;gap:10px 24px;padding:13px 22px;background:rgba(16,17,19,.86);font-size:16px;color:var(--ink);text-shadow:none;transition:opacity .35s}@media(max-width:800px){#hint{bottom:calc(128px + var(--sb));max-width:calc(100vw - 32px)}}#hint[hidden]{display:flex;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}#hint kbd{font-size:15px;min-width:30px;height:30px;border-color:rgba(238,237,234,.45)}#hint kbd.on{background:var(--ink);color:#141516}#hint small{font-size:13px;color:var(--dim);align-self:center}.touch #ahead{bottom:calc(150px + var(--sb));width:min(40vw,260px)}
 /* trainer */
 #gear,#log,#about{width:min(480px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:0;overflow-y:auto;background:var(--ground);color:var(--ink);padding:calc(32px + var(--st)) calc(var(--gut) + var(--sr)) calc(24px + var(--sb)) var(--gut);touch-action:pan-y}#gear[open],#log[open]{display:flex;flex-direction:column;gap:20px}#gear::backdrop,#log::backdrop{background:rgba(8,9,10,.5)}
 #gear h2,#log h2,#about h2{font-size:32px;font-weight:300}#t-slots{display:grid;gap:14px}#t-slots .set small.err{color:#e08374}#t-slots button{min-height:44px;color:var(--mark)}#t-slots button.off{color:var(--dim)}#gear .live small{display:block;font-size:13px}
@@ -175,13 +176,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01012052">
+<link rel="modulepreload" href="./main.js?v=01012105">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./wait.js?v=01012052">
 <link rel="modulepreload" href="./name.js?v=12311405">
-<link rel="modulepreload" href="./lesson.js?v=12311321">
+<link rel="modulepreload" href="./lesson.js?v=01012105">
 <link rel="modulepreload" href="./track.js?v=12301900">
-<link rel="modulepreload" href="./physics.js?v=12312211">
+<link rel="modulepreload" href="./physics.js?v=01012105">
 <link rel="modulepreload" href="./riders.js?v=01012052">
 <link rel="modulepreload" href="./paint.js?v=12292400">
 <link rel="modulepreload" href="./looks.js?v=12292400">
@@ -197,8 +198,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
 <link rel="modulepreload" href="./garage.js?v=01012052">
-<link rel="modulepreload" href="./audio.js?v=12311421">
-<link rel="modulepreload" href="./fx.js?v=12311101">
+<link rel="modulepreload" href="./audio.js?v=01012105">
+<link rel="modulepreload" href="./fx.js?v=01012105">
 <link rel="modulepreload" href="./dare.js?v=12311158">
 <link rel="modulepreload" href="./podium.js?v=12311213">
 <link rel="modulepreload" href="./tape.js?v=12301900">
@@ -206,8 +207,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./trainer.js?v=12311232">
 <link rel="modulepreload" href="./ride.js?v=12311413">
 <link rel="modulepreload" href="./progress.js?v=12311413">
-<link rel="modulepreload" href="./goals.js?v=12312211">
-<link rel="modulepreload" href="./parts.js?v=01011100">
+<link rel="modulepreload" href="./goals.js?v=01012105">
+<link rel="modulepreload" href="./parts.js?v=01012105">
 <link rel="modulepreload" href="./coach.js?v=12311225">
 <link rel="modulepreload" href="./plan.js?v=12311101">
 <link rel="modulepreload" href="./net.js?v=12312211">
@@ -273,13 +274,13 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <details id="more"><summary><span class="lab">更多設定</span><span id="more-t"></span></summary><div class="duo">
   <div class="row r-set"><span class="lab">方向</span><div class="pick" id="o-dir" role="group" aria-label="方向"></div></div>
   <div class="row"><span class="lab">畫質</span><div class="pick" id="o-tier" role="group" aria-label="畫質"></div></div>
-  <div class="row"><span class="lab">教學</span><button type="button" class="text" id="b-teach"></button></div></div>
+  <div class="row"><span class="lab">教學</span><span class="do"><button type="button" class="text" id="b-teach"></button><button type="button" class="text kbd" id="b-keys"></button></span></div></div>
   <div class="tilt" id="o-tilt"></div>
   </details>
   <div class="tiles"><button type="button" id="b-room"><b>和朋友一起騎</b><small id="b-room-t">開房間，傳連結邀請</small></button><button type="button" id="b-log"><b>進步紀錄</b><small id="b-log-t"></small></button><button type="button" id="b-gear"><b>訓練台</b><small id="b-gear-t"></small></button></div>
   <p id="best"></p>
   <div class="two-btn"><button type="button" class="text" id="back">換車</button><button type="button" class="main" id="go">開始比賽</button></div>
-  <dl class="keys kbd"><dt>方向鍵</dt><dd>踩踏、煞車、左右轉，WASD 也可以</dd><dt>空白鍵</dt><dd>衝刺，會用體力，路上的水壺能補回來</dd><dt>C、B</dt><dd>換視角、按住回頭看</dd><dt>R、P</dt><dd>重新開始、暫停</dd></dl>
+  <div class="kbd"><div class="caps-row" id="keys-all"></div><p class="lab">WASD 也可以。衝刺會用體力，路上的水壺能補回來。</p></div>
   <dl class="keys" id="pads" hidden><dt>手把</dt><dd>左搖桿轉彎、右扳機踩踏、左扳機煞車、B 衝刺、Y 換視角</dd></dl>
   <p class="proto">設計討論用的雛形，不是捷安特官方產品。車架造型和 GIANT 字樣來自官網，賽道和人物是虛構的。</p>
   <button type="button" class="text" id="b-about2">關於我和這個遊戲</button>
@@ -292,13 +293,14 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="clock"><b class="n" id="time">0:00.0</b><span id="lapt"></span><span id="road"></span></div>
   <canvas id="map" width="300" height="300"></canvas>
   <div id="route" hidden aria-hidden="true"><canvas id="route-c" width="440" height="120"></canvas><span id="route-t"></span></div>
-  <div id="speed"><div id="meter" hidden><div id="mwt"><b class="n" id="mw">–</b><em>W</em></div><div id="mrt"><b class="n" id="mr">–</b><em>轉</em></div><div id="mht" hidden><b class="n" id="mh">–</b><em>bpm</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><span id="lost" aria-hidden="true"></span><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
+  <div id="speed"><p id="slip"><span></span><i><i></i></i></p><div id="meter" hidden><div id="mwt"><b class="n" id="mw">–</b><em>W</em></div><div id="mrt"><b class="n" id="mr">–</b><em>轉</em></div><div id="mht" hidden><b class="n" id="mh">–</b><em>bpm</em></div><div id="mkg"><b class="n" id="mk">–</b><em>W/kg</em></div></div><span id="lost" aria-hidden="true"></span><b class="n" id="kmh">0</b><em>km/h</em><div id="power"><i></i></div><span id="pw">體力</span></div>
   <div id="plan" hidden><p><span id="n-name"></span><b class="n" id="n-left"></b></p><p id="n-goal"><span><b class="n" id="n-w"></b><em id="n-unit">W</em></span><span id="n-say"></span></p><div id="n-bar"><i id="n-ok"></i><i id="n-mark"></i></div><div id="n-pic"></div><p id="n-foot"><span id="n-next"></span><span id="n-acts"><button type="button" id="n-less" aria-label="強度減 5%">−</button><span id="n-pct"></span><button type="button" id="n-more" aria-label="強度加 5%">＋</button><button type="button" id="n-skip">下一段</button></span></p></div>
   <div id="hold" hidden><button type="button" id="q-less" aria-label="少 5 瓦">−</button><span id="q-w"></span><button type="button" id="q-more" aria-label="多 5 瓦">＋</button></div>
   <div id="ahead" hidden><span>前方</span></div>
   <div id="big" aria-live="assertive"></div>
   <div id="say" hidden></div>
   <div id="tip" role="status" hidden></div>
+  <div id="hint" class="caps-row" hidden></div>
   <div id="cut" hidden><span id="c-t" role="status"></span><button type="button" id="c-go">馬上再試</button></div>
   <div id="sig" hidden role="group" aria-label="喊話"></div>
   <div id="tools"><button type="button" id="b-back">回看</button><button type="button" id="b-view">視角</button><button type="button" id="b-snd">聲音</button><button type="button" id="b-pause">暫停</button></div>
@@ -377,6 +379,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01012052"></script>
+<script type="module" src="./main.js?v=01012105"></script>
 </body>
 </html>

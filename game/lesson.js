@@ -1,10 +1,13 @@
 // The first ride explains itself: one short line at a time, gone as soon as the rider has done it. What was learned is kept, so nobody reads it twice. No drawing in Lesson, so the tests can ride with it.
+// the keys, in the order in which a rider needs them: a row of them stands on the screen while the countdown runs, and the page before the ride lists all
+export const KEYS=[['↑','踩踏'],['← →','轉彎'],['空白鍵','衝刺'],['↓','煞車'],['C','換視角'],['P','暫停']],MORE=[['B','按住回頭看'],['R','重新開始']];
+export const keyRow=l=>l.map(([k,t])=>`<span>${k.split(' ').map(c=>`<kbd>${c}</kbd>`).join('')}${t}</span>`).join('');
 export const STEPS=['go','turn','draft','sprint','drink','brake'];
 const any=t=>()=>t,by=(o,rest)=>w=>o[w]??rest,screen='車會自己往前騎，你只要轉彎和衝刺';
 export const WORDS={
  go:by({keys:'按住 ↑ 往前踩',pad:'按住右扳機往前踩'},screen),
  turn:by({keys:'按 ← → 轉彎',pad:'用左搖桿轉彎',tilt:'左右傾斜手機轉彎，拿平就會回正'},'按住左右箭頭轉彎，放開就會回正'),
- draft:any('貼在前面的車正後方，比較快，體力也回得快'),
+ draft:any('跟在前面的車正後方，破風會加速，體力也回得快'),
  sprint:by({keys:'直線時按住空白鍵衝刺，會用掉體力',pad:'直線時按住 B 衝刺，會用掉體力'},'直線時按住「衝刺」加速，會用掉體力'),
  drink:any('騎過路上的水壺，體力會補回來'),
  brake:by({keys:'彎很急，按 ↓ 先煞車',pad:'彎很急，按左扳機先煞車'},'彎很急，先按「煞車」')};

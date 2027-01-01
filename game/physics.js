@@ -3,9 +3,14 @@ import {Track,wrap} from './track.js?v=12301900';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:'輕鬆',pace:.87,assist:.62,effort:.78},mid:{name:'一般',pace:.94,assist:.38,effort:.92},hard:{name:'挑戰',pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting
+// Riding behind somebody: the air is already moving, so the same legs give more speed. Full up to SLIP[1] metres behind, gone at SLIP[2]; straight behind is best
+const SLIP=[1.5,6,13],TOW=2.6;          // TOW: m/s added to the top speed in full shelter
+export const shelter=(gap,side)=>gap<=SLIP[0]||gap>=SLIP[2]?0:clamp((SLIP[2]-gap)/(SLIP[2]-SLIP[1]),0,1)*clamp((1.35-Math.abs(side))/.5,0,1);
 // Riding with a trainer: real watts against slope, tyres and air. m is rider and bike in kg, draft 0 to 1
 // cda and crr: 1 for the bike as it comes, see parts.js
 export const pull=(watts,v,g,m,draft=0,cda=1,crr=1)=>watts*.97/(m*Math.max(v,1))-(v>.1||watts>0?G*(g+.004*crr):0)-.5*1.2*.32*cda*(1-.28*draft)*v*v/m;
+// the watts that shelter saves at this speed
+export const saved=(v,draft,cda=1)=>.5*1.2*.32*cda*.28*draft*v**3/.97;
 const NEAR=40;   // metres from the first to the last rider: closer than that counts as riding together
 export const BIKE=8;
 // how a rider in a shared race is told to the others
@@ -62,13 +67,15 @@ export class Race{
   const rate=(Math.abs(st)<Math.abs(p.steer)||st*p.steer<0)?6.5:3.6;p.steer+=clamp(st-p.steer,-rate*dt,rate*dt);
   p.off=Math.abs(p.d)>half+.25;const wantSprint=inp.sprint&&p.power>.02&&!p.tired;if(p.power<=.02)p.tired=true;if(p.tired&&(p.power>.22||!inp.sprint&&p.power>.08))p.tired=false;
   p.sprint=wantSprint?1:0;p.pedal=(inp.gas||wantSprint)&&!inp.brake?1:0;
-  p.power=clamp(p.power+dt*(p.sprint?-.17:((p.pedal?.062:.10)+(p.draft>.3?.05:0))*this.ride.rest),0,1);
+  p.power=clamp(p.power+dt*(p.sprint?-.17*(1-.35*p.draft):((p.pedal?.062:.10)+.09*p.draft)*this.ride.rest),0,1);
   const daze=p.daze>0?.4:1;   // after a knock it takes a moment to get going again
-  const along=Math.cos(p.h)*c.tx+Math.sin(p.h)*c.tz,grade=c.g*along,top=(p.sprint?SPRINT:FLAT)*this.ride.top+p.draft*1.3;let a=0;
+  const along=Math.cos(p.h)*c.tx+Math.sin(p.h)*c.tz,grade=c.g*along,top=(p.sprint?SPRINT:FLAT)*this.ride.top+p.draft*(p.sprint?TOW*.6:TOW);let a=0;
   if(H){const w=inp.watts||0;p.watts=w;p.power=1;p.tired=false;p.sprint=0;p.pedal=w>8?1:0;p.rpm=inp.cadence||0;a=pull(w,p.v,grade,H.kg+BIKE+(this.ride.kg||0),p.draft,this.ride.cda,this.ride.crr)}
   else{if(p.pedal)a+=(p.sprint?5.6:4.3)*this.ride.push*(1-p.v/top)*(typeof inp.gas==='number'&&!p.sprint?inp.gas:1)*daze;else a-=.22+.0024*p.v*p.v;
   a-=G*grade*(p.v>.6||p.pedal?1.35:0)*(grade>0?this.ride.climb||1:1)}// riding as a group: whoever has dropped back and keeps pedalling is helped up to the rider in front
   if(this.group&&p.pedal&&!inp.brake){let f=null;for(const o of this.riders)if(o!==p&&!o.out&&!o.done&&!o.still&&(!f||o.prog>f.prog))f=o;const gap=f?f.prog-p.prog:0;p.help=gap>10?clamp((gap-10)/50,0,1):0;a+=p.help*(H?clamp(p.watts/(.5*(H.ftp||150)),.3,1):1)*2.2*clamp((f?f.v+4-p.v:0)/4,0,1)}else p.help=0;
+  // close behind a wheel the rider eases off by themselves and stays there; a sprint or a turn of the bars goes past
+  const tow=p.tow;if(tow&&!H&&!p.sprint&&tow.r.v>4&&tow.gap<4.2&&Math.abs(tow.side)<.8&&p.v>tow.r.v)a=Math.min(a,Math.max(-6,(tow.r.v-p.v)*2.4+(tow.gap-2.5)*1.2));
   if(inp.brake)a-=9.5*inp.brake*(p.v>0?1:0);if(p.off)a-=Math.max(0,p.v-5.2)*1.7;
   if(!H)a-=.55*Math.abs(p.steer)*clamp(p.v/14,0,1.4);p.v=clamp(p.v+a*dt,0,27);p.braking=!!inp.brake&&p.v>1;
   // turning: tyres hold about 1.15 g sideways on the road and half of that beside it
@@ -82,7 +89,9 @@ export class Race{
    p.x+=o.tz*(p.d-sd*lim);p.z-=o.tx*(p.d-sd*lim);p.d=sd*lim;if(into>.02){const hit=into*p.v;p.v*=1-Math.min(.62,into*.95);p.h=th-sd*fwd*Math.min(.10,.03+into*.14);p.steer*=.2;if(hit>1)this.emit('hit',{power:Math.min(1,hit/6)})}else p.v-=Math.min(p.v,2*dt)}
   p.y=T.at(p.s,p.d).y;const want=Math.atan(p.v*yaw/G)*1.0;p.lean+=(want-p.lean)*(1-Math.exp(-dt*7.5))}
  // on a trainer the hands are not on the keys: the bike follows the road, brakes for bends and goes round slower riders. Keys still work
- steerer(p,inp){const T=this.track,safe=T.v[(p.i+Math.round(4+p.v*.5))%T.n]*(this.ride.hold||1);let lane=0,near=16;for(const o of this.riders){if(o===p)continue;let ds=o.prog-p.prog;ds-=Math.round(ds/T.L)*T.L;if(ds>-1&&ds<near&&p.v>o.v+.25&&Math.abs(o.d-p.d)<1.4){near=ds;const side=o.d>0?-1:1;lane=clamp(o.d+side*1.7,-(T.half-.8),T.half-.8)}}
+ steerer(p,inp){const T=this.track,safe=T.v[(p.i+Math.round(4+p.v*.5))%T.n]*(this.ride.hold||1);let lane=0,near=16,best=99;for(const o of this.riders){if(o===p||o.out||o.done||o.still)continue;let ds=o.prog-p.prog;ds-=Math.round(ds/T.L)*T.L;const more=p.v-o.v;
+   // much the same speed: sit in behind them, out of the wind. Faster: swing out in time
+   if(ds>-1&&ds<near&&more>.25&&ds<3.2+more*more*3&&Math.abs(o.d-p.d)<1.4){near=ds;best=0;const side=o.d>0?-1:1;lane=clamp(o.d+side*1.7,-(T.half-.8),T.half-.8)}else if(ds>2&&ds<SLIP[2]&&ds<best&&more>-2.5&&near===16){best=ds;lane=clamp(o.d,-(T.half-1),T.half-1)}}
   p.lane=(p.lane||0)+(lane-(p.lane||0))*.02;return{...inp,sprint:0,auto:1,lane:p.lane,brake:Math.max(inp.brake||0,p.v>safe*1.03?clamp((p.v-safe)*.35,.1,1):0)}}
  locate(r){const q=this.track.near(r.x,r.z,r.i);r.i=q.i;let ds=q.s-r.s;ds-=Math.round(ds/this.track.L)*this.track.L;r.prog+=ds;r.s=q.s;r.d=q.d}
  // someone else's rider: moves on at the last known speed and is drawn gently towards where it must be by now
@@ -91,10 +100,10 @@ export class Race{
    if(old>1.6)r.pedal=0;if(Math.abs(err)>14)adv=err;else adv=clamp((age<.8?along:0)+err*3,Math.min(0,along),34)*dt;
    r.braking=r.v-n.v>.4;r.v+=((old<.9?n.v:0)-r.v)*Math.min(1,dt*(old<.9?9:3));r.prog+=adv;r.s=wrap(r.s+adv,T.L);r.d+=(n.d+(n.v*Math.sin(n.e))*Math.min(age,.3)-r.d)*Math.min(1,dt*8);r.lean+=(n.lean-r.lean)*Math.min(1,dt*9);r.steer+=(n.steer-r.steer)*Math.min(1,dt*9);r.e=(r.e||0)+(n.e-(r.e||0))*Math.min(1,dt*9)}
   this.place(r,r.e||0)}
- // rides beside the player at an even speed; on real watts at an even effort, so slower uphill. Waits for a player who falls back, and closes a gap in front
+ // rides beside the player at an even speed, and holds a line in front, so that the player can sit in behind; on real watts at an even effort, so slower uphill. Waits for a player who falls back, and closes a gap in front
  company(r,dt){const T=this.track,me=this.me,ix=Math.floor(r.s/T.ds)%T.n,gap=r.prog-me.prog,safe=T.v[(ix+6)%T.n]*.94,wait=clamp(1-(gap-25)/30,0,1),chase=1+clamp((-gap-12)/60,0,.18),want=Math.min(safe,this.pal*wait*chase);
   if(this.human){const m=this.human.kg+BIKE,p=this.pal*chase,w=p*(m*G*.004+.5*1.2*.32*p*p)/.97*(me.v<.5&&gap>8?0:wait);r.v=Math.max(0,r.v+(r.v>safe?Math.max((safe-r.v)*1.6,-7.5):pull(w,r.v,T.g[ix],m))*dt)}else r.v=Math.max(0,r.v+clamp((want-r.v)*1.4,-6,3.2)*dt);
-  r.pedal=r.v>.6&&wait>.2?1:0;r.braking=r.v>safe+.5;const near=Math.abs(gap)<9?(me.d>0?-1.25:1.25):1.25,vd=clamp((near-r.d)*.9,-1,1)*clamp(r.v/5,0,1);if(Math.abs(gap)>2.2||Math.abs(me.d-r.d)>1.2)r.vd+=(vd-r.vd)*Math.min(1,dt*3);else r.vd*=.9;
+  r.pedal=r.v>.6&&wait>.2?1:0;r.braking=r.v>safe+.5;const near=gap>2&&gap<SLIP[2]+2?clamp(r.d,-1.25,1.25):Math.abs(gap)<9?(me.d>0?-1.25:1.25):1.25,vd=clamp((near-r.d)*.9,-1,1)*clamp(r.v/5,0,1);if(Math.abs(gap)>2.2||Math.abs(me.d-r.d)>1.2)r.vd+=(vd-r.vd)*Math.min(1,dt*3);else r.vd*=.9;
   r.d+=r.vd*dt;const adv=r.v*dt/(1-r.d*T.k[ix]);r.prog+=adv;r.s=wrap(r.s+adv,T.L);const o=T.at(r.s,r.d);r.x=o.x;r.y=o.y;r.z=o.z;r.h=Math.atan2(o.tz,o.tx)+Math.atan2(r.vd,Math.max(3,r.v));const lean=Math.atan(clamp(r.v*r.v*o.k,-12,12)/G);r.lean+=(lean-r.lean)*Math.min(1,dt*6);r.steer=clamp(o.k*14,-1,1);r.off=false}
  rival(r,dt){const T=this.track,n=T.n,ix=Math.floor(r.s/T.ds)%n,me=this.me,g=T.g[ix];const gap=r.prog-me.prog;
   let pace=this.L.pace*r.skill;if(this.phase==='race'){if(gap>14)pace*=1-Math.min(.13,(gap-14)/480);else if(gap<-22)pace*=1+Math.min(.10,(-gap-22)/600)}
@@ -114,9 +123,9 @@ export class Race{
   const lean=Math.atan(clamp(r.v*r.v*o.k,-12,12)/G)+clamp(r.vd*.05,-.1,.1);r.lean+=(lean-r.lean)*Math.min(1,dt*6);r.steer=clamp(o.k*14,-1,1);r.off=false}
  // speed across the road, to the right
  across(r){if(r.net)return r.net.v*Math.sin(r.net.e);if(!r.player)return r.vd;const o=this.track.at(r.s,0);return r.v*Math.sin(r.h-Math.atan2(o.tz,o.tx))}
- contact(dt){const R=this.riders,p=this.me;p.draft+=(0-p.draft)*Math.min(1,dt*2.2);
-  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.out||b.out||a.still||b.still||a.net&&b.net)continue;const ds=a.prog-b.prog,L=this.track.L,rs=ds-Math.round(ds/L)*L;if(Math.abs(rs)>12)continue;const dd=a.d-b.d,mine=a.player||b.player,pair=i*8+j;
-   if(mine){const o=a.player?b:a,q=(o===a?rs:-rs);if(q>1.5&&q<9.5&&Math.abs(dd)<1.1&&p.v>7)p.draft=Math.min(1,p.draft+dt*3.4)}
+ contact(dt){const R=this.riders,p=this.me;let slip=0;p.tow=null;
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.out||b.out||a.still||b.still||a.net&&b.net)continue;const ds=a.prog-b.prog,L=this.track.L,rs=ds-Math.round(ds/L)*L;if(Math.abs(rs)>14)continue;const dd=a.d-b.d,mine=a.player||b.player,pair=i*8+j;
+   if(mine){const o=a.player?b:a,q=(o===a?rs:-rs),w=p.v>5&&o.v>3?shelter(q,dd):0;if(w>slip)slip=w;if(q>0&&(!p.tow||q<p.tow.gap)&&Math.abs(dd)<1.35)p.tow={r:o,gap:q,side:dd}}
    if(Math.abs(rs)>1.85||Math.abs(dd)>.75)this.touching.delete(pair);
    if(Math.abs(rs)<1.65&&Math.abs(dd)<.62){const push=(.62-Math.abs(dd))*Math.min(1,dt*14),sg=dd>=0?1:-1,front=rs>0?a:b,rear=rs>0?b:a,e=rear.v-front.v,near=(this.across(b)-this.across(a))*sg,wheel=Math.abs(rs)>.9;
     if(mine&&!this.human&&this.phase==='race'&&!this.touching.has(pair)){
@@ -127,7 +136,8 @@ export class Race{
      if(power>0&&judge){this.touching.add(pair);this.knock(by,to,kind,power,true)}}
     for(const[r,m]of[[a,sg],[b,-sg]]){const mv=push*m*.5*(r.player?1:1.2);if(r.player){const o=this.track.at(r.s,0);r.x-=o.tz*mv;r.z+=o.tx*mv;this.locate(r)}else if(!r.net)r.d=clamp(r.d+mv,-this.track.half,this.track.half)}
     // nobody rides through anybody. On a trainer the speed is made by the legs, so there the riders only make room sideways
-    if(wheel&&rear.v>front.v&&!this.human){const e=rear.v-front.v;rear.v-=e*.8;front.v+=e*.15}}}}
+    if(wheel&&rear.v>front.v&&!this.human){const e=rear.v-front.v;rear.v-=e*.8;front.v+=e*.15}}}
+  p.draft+=clamp(slip-p.draft,-dt*.9,dt*2.4)}   // what it gave lasts for a second, enough to swing out and go past
  // by ran into to. Both lose speed, the one who did it more, and both wobble; whoever has just been hit loses nothing more for a second
  knock(by,to,kind,power,mine=false){const W=kind==='wheel',was=this.me.v;for(const r of[by,to]){const o=r===by?to:by,away=r.d>=o.d?1:-1,cut=(W?(r===by?.05+.17*power:.03+.09*power):(r===by?.03+.13*power:.02+.08*power))*(r.player&&this.L.assist>.5?.7:1);
    r.wob={t:0,a:(W?.09+.20*power:.08+.15*power)*(r===by||!W?1:.8),m:W&&r===by?-away:away};if(r.net||this.t<(r.safe||0))continue;r.safe=this.t+1;
