@@ -170,9 +170,7 @@ LINE 裡面的瀏覽器不支援藍牙。按畫面上的「用外部瀏覽器打
 我是 Mark Ku，寫程式超過十年的軟體工程師，2022 年完成 IRONMAN 澎湖 226。海豹是我部落格的標誌。
 
 - [部落格](https://blog.markkulab.net/)
-- [精選作品](https://blog.markkulab.net/works)
-- [eSIM 226 出國上網](https://blog.markkulab.net/esim)
-- [更多關於我](https://blog.markkulab.net/about)
+- [3D 展示間](https://markku636.github.io/propel-3d-showroom/)
 
 ## 更多說明
 

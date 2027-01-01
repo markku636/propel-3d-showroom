@@ -14,7 +14,7 @@ export function body(x,y,z){let d=ell(x+118,y-862,z,280,278,296);d=U(d,ell(x-60,
  return d}
 // a short stem, and on it two round lobes side by side that stand up like a small heart. The game wags it (seal.js)
 const TAIL=[-404,968],UP=1.02;
-const tail=(x,y,z)=>{const Z=abs(z),[u,v]=rot(x-TAIL[0],y-TAIL[1],PI-UP);let d=cap(x,y,z,[-330,905,0],[-412,975,0],74,42);const a=.56,p=u*cos(a)+Z*sin(a),q=-u*sin(a)+Z*cos(a);d=U(d,ell(p-106,v,q,124,36,80),28);return d};
+const tail=(x,y,z)=>{const Z=abs(z),[u,v]=rot(x-TAIL[0],y-TAIL[1],PI-UP);let d=cap(x,y,z,[-330,905,0],[-400,962,0],66,34);const a=.56,p=u*cos(a)+Z*sin(a),q=-u*sin(a)+Z*cos(a);d=U(d,ell(p-74,v,q,88,28,57),22);return d};
 const lump=(x,y,z)=>U(body(x,y,z),tail(x,y,z),40);
 // how far along the body: 0 at the hips, 390 at the shoulders. The jersey goes from WAIST to the neck and has a hoop in the second colour
 const along=(x,y)=>(x+118)*.91+(y-862)*.414,WAIST=-78,HOOP=[128,206];

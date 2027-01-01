@@ -7,18 +7,18 @@ import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01012118';
 import {NIGHT} from './human.js?v=01010920';
 import {older,read as readKit} from './kits.js?v=01010920';
 import {Wardrobe} from './wardrobe.js?v=01012118';
-import {buildWorld} from './world.js?v=01012118';
+import {buildWorld} from './world.js?v=01012130';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=01012118';
+import {Garage} from './garage.js?v=01012130';
 import {Sound} from './audio.js?v=01012105';
-import {Extras} from './fx.js?v=01012105';
+import {Extras} from './fx.js?v=01012130';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
-import {Podium} from './podium.js?v=12311213';
+import {Podium} from './podium.js?v=01012130';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12311232';
 import * as Ride from './ride.js?v=12311413';
@@ -33,7 +33,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01012105';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01012052';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01012130';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -506,7 +506,7 @@ function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(
   // what the player has chosen in the meantime counts, not what was chosen when this began
   peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on||riding)})().catch(e=>{riders=null;throw e})}
 // the seal, for whoever chose it: fetched the first time somebody in the group is one, or quietly beforehand while a new player is still choosing. Until it can be drawn, its rider looks like everyone else; a ride does not begin before it is here (sealed)
-let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01012052',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
+let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01012130',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
 let flock=null,asked_=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin('正在請海豹過來',{seen:()=>asked_});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
    // in the garage it comes out as soon as it can stand there; the road is made ready for it behind the scenes
    if(mode==='garage')await studio(Object.values(p.me.seal),undefined,q=>j.say('',.7+.15*q,false));else if(world)await road();p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);if(mode==='garage'&&world)await road();j.end();return}catch(e){console.error(e);await j.fail('海豹沒有過來，看一下網路')}}})();
@@ -527,5 +527,5 @@ async function boot(data){if(data?.pick)Object.assign(pick,data.pick);if(tour())
  setTrack(pick.track).then(()=>{drawRoads().catch(()=>{}).then(finer).catch(e=>console.warn('finer model',e));if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
-window.__ride={scene,set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
+window.__ride={scene,get fx(){return fx},set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
 window.__ride.dress=(i,code,kit)=>peloton?.dress(i,code,kit);window.__ride.suit=code=>peloton?.suit(code);

@@ -26,7 +26,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 /* choosing the bike */
 #garage{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}#garage>*{pointer-events:auto}
 #garage header{display:flex;align-items:center;gap:12px;pointer-events:none;padding:calc(26px + var(--st)) 0 0 calc(var(--gut) + var(--sl))}#garage h1,#menu h1{font-size:19px;font-weight:500}
-#garage header img{width:46px;height:auto}#b-about{pointer-events:auto;margin-left:26px;min-height:44px;font-size:15px;color:var(--mark)}#b-about2{color:var(--mark);justify-self:start;text-align:left;min-height:44px}#load img{width:104px;height:auto}
+#garage header img{width:46px;height:auto}#garage header .name{display:flex;align-items:center}#b-about{pointer-events:auto;margin:-11px 0 -11px 2px;padding:0 10px;min-height:44px;min-width:44px;font-size:12px;color:var(--dim)}#b-about:hover{color:var(--ink)}#b-about2{color:var(--mark);justify-self:start;text-align:left;min-height:44px}#load img{width:104px;height:auto}
 #g-views{position:absolute;right:calc(var(--gut) + var(--sr));top:calc(16px + var(--st));display:flex;gap:26px}#g-views button,.pick button{position:relative;font-size:15px}
 #g-views button::after,.pick button::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}#g-views button[aria-pressed=true]::after,.pick button[aria-pressed=true]::after{transform:none}
 #g-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.2fr) minmax(0,.95fr) auto;gap:clamp(24px,4vw,64px);align-items:end;padding:0 calc(var(--gut) + var(--sr)) calc(34px + var(--sb)) calc(var(--gut) + var(--sl))}
@@ -165,7 +165,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
 @media(max-width:1000px){#g-panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px}#g-go{grid-column:2;flex-direction:row}#g-stats{grid-row:2;grid-column:1}#bars+p{margin-top:5px}}
-@media(max-width:560px){#garage header{padding-top:calc(14px + var(--st));padding-right:calc(18px + var(--sr))}#garage header img{width:40px}#b-about{margin-left:auto}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-go{grid-column:1/-1}#g-fin{grid-column:1/-1}#g-fin>.lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:560px){#garage header{padding-top:calc(14px + var(--st));padding-right:calc(18px + var(--sr))}#garage header img{width:40px}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-go{grid-column:1/-1}#g-fin{grid-column:1/-1}#g-fin>.lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-height:800px){#menu{gap:18px}#o-track button{min-height:60px}.duo .pick button{min-height:38px}.keys{line-height:1.4}}
 @media(max-width:760px),(max-height:520px){#place #rank{font-size:34px}#place{gap:16px;left:calc(18px + var(--sl))}#gaps{top:calc(62px + var(--st));left:calc(18px + var(--sl));font-size:13px}#clock .n{font-size:21px}#map{width:92px;height:92px;right:calc(14px + var(--sr))}#big{font-size:92px}#say{font-size:16px}.touch #speed{left:calc(18px + var(--sl))}#tools{right:calc(8px + var(--sr))}}
 @media(max-width:700px) and (orientation:portrait){#big{top:max(31%,calc(272px + var(--st)))}.team #place,.planned #place{flex-direction:column;gap:4px;top:calc(14px + var(--st))}#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:calc(106px + var(--st))}#say{top:calc(210px + var(--st))}#crew:not([hidden])~#say{top:calc(322px + var(--st))}#crew:not([hidden])~#big{top:calc(350px + var(--st))}#crew:has(li:nth-child(5))~#say{top:calc(398px + var(--st))}#crew:has(li:nth-child(5))~#big{top:calc(424px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
@@ -177,9 +177,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01012118">
+<link rel="modulepreload" href="./main.js?v=01012130">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01012052">
+<link rel="modulepreload" href="./wait.js?v=01012130">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=01012105">
 <link rel="modulepreload" href="./track.js?v=12301900">
@@ -194,15 +194,15 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
 <link rel="modulepreload" href="./wardrobe.js?v=01012118">
-<link rel="modulepreload" href="./world.js?v=01012118">
+<link rel="modulepreload" href="./world.js?v=01012130">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=01012118">
+<link rel="modulepreload" href="./garage.js?v=01012130">
 <link rel="modulepreload" href="./audio.js?v=01012105">
-<link rel="modulepreload" href="./fx.js?v=01012105">
+<link rel="modulepreload" href="./fx.js?v=01012130">
 <link rel="modulepreload" href="./dare.js?v=12311158">
-<link rel="modulepreload" href="./podium.js?v=12311213">
+<link rel="modulepreload" href="./podium.js?v=01012130">
 <link rel="modulepreload" href="./tape.js?v=12301900">
 <link rel="modulepreload" href="./replay.js?v=12290900">
 <link rel="modulepreload" href="./trainer.js?v=12311232">
@@ -223,7 +223,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <canvas id="view" tabindex="0" aria-label="腳踏車賽道遊戲畫面"></canvas>
 
 <section id="garage" hidden>
-  <header><img src="./brand/seal.webp" alt="" width="352" height="364"><div><h1>海豹騎行</h1><p class="lab" id="g-hint">拖曳轉動，滾輪或兩指放大</p></div><button type="button" class="text" id="b-about">關於我</button></header>
+  <header><img src="./brand/seal.webp" alt="" width="352" height="364"><div><div class="name"><h1>海豹騎行</h1><button type="button" class="text" id="b-about">關於我</button></div><p class="lab" id="g-hint">拖曳轉動，滾輪或兩指放大</p></div></header>
   <div id="g-views" role="group" aria-label="看車的角度"><button type="button" class="text" data-view="front">正面</button><button type="button" class="text" data-view="side">側面</button><button type="button" class="text" data-view="rear">後面</button><button type="button" class="text" data-view="top">上面</button></div>
   <div id="g-panel">
     <div><div class="who"><span class="lab">車手</span><b id="w-now"></b><span class="do"><button type="button" class="text" id="b-suit">換車手</button><button type="button" class="text" id="b-hat">換帽子</button></span></div><div id="o-bike" role="group" aria-label="車款"></div><p id="g-spec"></p></div>
@@ -354,8 +354,8 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
   <div id="d-out"><label class="set"><span>你的名字<small>朋友會看到，最多八個字</small></span><input id="d-name" placeholder="車友" maxlength="8" autocomplete="off" enterkeyhint="done"></label><div class="acts"><button type="button" class="main" id="d-copy"></button><a class="text" id="d-line" target="_blank" rel="noopener">用 LINE 傳</a></div></div></dialog>
 <dialog id="about" aria-labelledby="a-title"><img src="./brand/seal.webp" alt="戴高帽的海豹，部落格的標誌" width="352" height="364"><h2 id="a-title" tabindex="-1" autofocus>關於我</h2>
 <p>我是 Mark Ku，寫程式超過十年的軟體工程師，2022 年完成 IRONMAN 澎湖 226。海豹是我部落格的標誌，現在也來騎車。</p>
-<nav aria-label="我的網站"><a href="https://blog.markkulab.net/" target="_blank" rel="noopener"><b>部落格</b><small>寫程式和工具的筆記</small></a><a href="https://blog.markkulab.net/works" target="_blank" rel="noopener"><b>精選作品</b><small>我做過的東西</small></a><a href="https://blog.markkulab.net/esim" target="_blank" rel="noopener"><b>eSIM 226</b><small>出國上網</small></a><a href="https://blog.markkulab.net/about" target="_blank" rel="noopener"><b>更多關於我</b><small>完整的自我介紹</small></a></nav>
-<p class="lab">海豹騎行（Seal Ride）是設計討論用的雛形，不是捷安特官方產品。想慢慢看車，可以去 <a href="../" target="_blank" rel="noopener">3D 展示間</a>。</p><button type="button" class="main" id="a-close">關閉</button></dialog>
+<nav aria-label="我的網站"><a href="https://blog.markkulab.net/" target="_blank" rel="noopener"><b>部落格</b><small>寫程式和工具的筆記</small></a><a href="../" target="_blank" rel="noopener"><b>3D 展示間</b><small>慢慢看車，換零件和車色</small></a></nav>
+<p class="lab">海豹騎行（Seal Ride）是設計討論用的雛形，不是捷安特官方產品。</p><button type="button" class="main" id="a-close">關閉</button></dialog>
 <dialog id="log" aria-labelledby="l-title"><h2 id="l-title">進步紀錄</h2><div id="l-prog"></div><div id="l-full" hidden><h3>每次騎乘</h3><p class="lab">最近 30 次的完整曲線。更早的只留下里程、時間和最佳功率。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div></div><p class="lab">紀錄只存在這台裝置的這個瀏覽器，不會跟著你換手機或電腦。清除瀏覽資料時會一起消失。iPhone 和 iPad 的 Safari 超過 7 天沒有打開這個遊戲，也可能自動清掉。</p><button type="button" class="text" id="l-close">關閉</button></dialog>
 <dialog id="room" aria-labelledby="m-title"><div class="m-top"><h2 id="m-title" tabindex="-1" autofocus>和朋友一起騎</h2><button type="button" class="text" id="m-close">關閉</button></div>
   <p id="m-state" role="status"></p><p id="m-err" role="alert" hidden></p>
@@ -384,6 +384,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01012118"></script>
+<script type="module" src="./main.js?v=01012130"></script>
 </body>
 </html>
