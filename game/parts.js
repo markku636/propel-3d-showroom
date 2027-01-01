@@ -2,7 +2,7 @@
 // Each part is described on its own; what counts is the difference from the part that the bike comes with. A bike with its own parts rides exactly as it did before there was a choice.
 import {tr} from './i18n.js?v=01020130';
 import {BIKES} from './paint.js?v=01020130';
-import {pull,BIKE,FLAT} from './physics.js?v=01020130';
+import {pull,BIKE,FLAT} from './physics.js?v=01020210';
 // by: who makes it. g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
 export const PARTS={
  wheels:{name:tr('輪組'),list:{
