@@ -1,6 +1,7 @@
 // What hazards.js puts on the road, drawn: small stones, bananas and the people who walk across.
 import * as THREE from 'three';
-import {geom} from './riders.js?v=01020130';
+import {geom} from './riders.js?v=01020225';
+import {Trucks} from './trucks.js?v=01020250';
 import {STONE} from './hazards.js?v=01012100';
 const C=l=>l.map(h=>new THREE.Color(h)),BARE='#c99a7c';
 // who they are: figure, height against the model, metres for two steps, swing of legs and arms, place of the head, then the colours of top, trousers or skirt, skin, hair, shoes, bag or stick, collar
@@ -40,10 +41,11 @@ export class Street{
  constructor(scene){this.scene=scene;this.O=new THREE.Object3D();this.figures=[];this.shapes={};
   const mk=(g,m)=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a=0.;')};const o=new THREE.InstancedMesh(g,m,16);o.count=0;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;scene.add(o);return o};
   this.stones=mk(pile(),new THREE.MeshStandardMaterial({color:0x8a8378,roughness:.95,emissive:0x24221f,emissiveIntensity:0}));this.fruit=mk(fruit(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide,emissive:0x3a2e0c,emissiveIntensity:0}));
+  this.trucks=new Trucks(mk);
   this.figures.push(new Figure(scene,this.stones.geometry))}   // one from the start, so that its shader is ready with the others
  // the packed figures, as soon as they are here
  take(file,fine){if(this.file===file&&this.fine===fine)return;this.file=file;this.fine=fine;this.shapes={};for(const k in file){const g=geom(file[k][fine?'hi':'lo']);g.scale(.001,.001,.001).translate(0,.9,0);this.shapes[k]=g}for(const f of this.figures)f.who=null}
- frame(race,dt,t,night,people=true){const H=race.hazards,T=race.track,O=this.O,me=race.me,far=o=>Math.abs(H.gap(o.s,me));let a=0,b=0;
+ frame(race,dt,t,night,people=true){this.trucks.frame(race,dt,night,people);const H=race.hazards,T=race.track,O=this.O,me=race.me,far=o=>Math.abs(H.gap(o.s,me));let a=0,b=0;
   if(H)for(const o of H.items){const gone=t-(o.back-20);if(o.back>t&&gone>.8||far(o)>150||a>15||b>15)continue;const fly=o.back>t?gone:0,q=T.at(o.s,o.d+(o.turn>3.14?1:-1)*fly*2.4);O.position.set(q.x+q.tx*fly*3,q.y+.012+Math.max(0,fly*2.2-fly*fly*3.1),q.z+q.tz*fly*3);O.rotation.set(fly*9,o.turn,fly*5);O.scale.setScalar(o.size*(o.kind===STONE?1.15:1.35)*(o.back>t?Math.max(.01,1-fly):1));O.updateMatrix();if(o.kind===STONE)this.stones.setMatrixAt(a++,O.matrix);else this.fruit.setMatrixAt(b++,O.matrix)}
   for(const m of[this.stones.material,this.fruit.material])m.emissiveIntensity=night?1:0;this.stones.count=a;this.fruit.count=b;this.stones.instanceMatrix.needsUpdate=this.fruit.instanceMatrix.needsUpdate=true;
   const near=people&&H&&this.file?H.walkers.filter(w=>far(w)<(T.long?220:170)).sort((x,y)=>far(x)-far(y)).slice(0,3):[];

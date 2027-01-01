@@ -1,8 +1,8 @@
 // Parts to change on the own bike: names, sizes and weights are from Giant's, CADEX's and Shimano's public pages (docs/game.md lists them). Nobody publishes what one part does to the speed, so every effect here is a setting of this game, small on purpose.
 // Each part is described on its own; what counts is the difference from the part that the bike comes with. A bike with its own parts rides exactly as it did before there was a choice.
-import {tr} from './i18n.js?v=01020130';
-import {BIKES} from './paint.js?v=01020130';
-import {pull,BIKE,FLAT} from './physics.js?v=01020210';
+import {tr} from './i18n.js?v=01020225';
+import {BIKES} from './paint.js?v=01020225';
+import {pull,BIKE,FLAT} from './physics.js?v=01020310';
 // by: who makes it. g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
 export const PARTS={
  wheels:{name:tr('輪組'),list:{
@@ -26,21 +26,32 @@ export const PARTS={
   amp:{name:'CADEX AMP 3D',spec:tr('147 克'),say:tr('最輕，體力回得慢一點'),g:147,rest:-4},
   fleet:{name:'Giant Fleet SLR',spec:tr('180 克'),say:tr('重量和舒服各一半'),g:180,rest:0},
   approach:{name:'Giant Approach SL',spec:tr('240 克'),say:tr('坐得最舒服，體力回得快'),g:240,rest:7}}},
+ // max: the largest sprocket it can reach, from the makers' pages
+ shift:{name:tr('變速器'),list:{
+  da:{by:'Shimano',name:'DURA-ACE',spec:tr`最大飛輪 ${34}T`,say:tr('換檔最快，加速最好'),max:34,push:.8,climb:1},
+  ultegra:{by:'Shimano',name:'ULTEGRA',spec:tr`最大飛輪 ${34}T`,say:tr('加速和平路都不錯'),max:34,top:.1,push:.5,climb:.6},
+  r105:{by:'Shimano',name:'105 Di2',spec:tr`最大飛輪 ${36}T`,say:tr('爬坡最省力'),max:36,push:.1,climb:1.6},
+  red:{by:'SRAM',name:'RED AXS',spec:tr`最大飛輪 ${36}T`,say:tr('平路最快'),max:36,top:.3,push:.6,climb:.3},
+  force:{by:'SRAM',name:'Force AXS',spec:tr`最大飛輪 ${36}T`,say:tr('什麼路都平均'),max:36,top:.2,push:.3,climb:.9},
+  rival:{by:'SRAM',name:'Rival AXS',spec:tr`最大飛輪 ${36}T`,say:tr('爬坡輕鬆，體力回得快一點'),max:36,climb:1.2,rest:1}}},
  gears:{name:tr('齒比'),list:{
-  tall:{name:tr('50/37T，飛輪 10-33T'),spec:tr('最重的一檔 5.0'),say:tr('極速最高，起步和爬坡吃力一點'),top:.9,push:-2.5,climb:-9,tall:1.06},
-  mid:{name:tr('52/36T，飛輪 11-34T'),spec:tr('最重的一檔 4.7'),say:tr('極速和爬坡各一半'),top:.3,push:-.5,climb:-3,tall:1.02},
-  low:{name:tr('46/33T，飛輪 10-36T'),spec:tr('最重的一檔 4.6'),say:tr('爬坡和加速輕鬆，極速低一點'),top:0,push:0,climb:0,tall:1}}}};
+  tall:{name:tr('50/37T，飛輪 10-33T'),spec:tr('最重的一檔 5.0'),say:tr('極速最高，起步和爬坡吃力一點'),top:.9,push:-2.5,climb:-9,tall:1.06,big:33},
+  mid:{name:tr('52/36T，飛輪 11-34T'),spec:tr('最重的一檔 4.7'),say:tr('極速和爬坡各一半'),top:.3,push:-.5,climb:-3,tall:1.02,big:34},
+  low:{name:tr('46/33T，飛輪 10-36T'),spec:tr('最重的一檔 4.6'),say:tr('爬坡和加速輕鬆，極速低一點'),top:0,push:0,climb:0,tall:1,big:36}}}};
 export const KINDS=Object.keys(PARTS);
 // what each bike comes with, as this game counts it. The words are what the garage already says about the bike
-const STOCK={sl:{wheels:{mark:'ultra',by:'CADEX',g:1349,air:-1.8,rim:50,spec:tr('CADEX 輪組')},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},gears:{spec:'46/33T'}},
- tcr:{wheels:{mark:'max',by:'CADEX',g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},gears:{spec:'46/33T'}},
- pro:{wheels:{mark:'slr0',g:1440,air:-1.2,rim:50,spec:'Giant SLR 0 50'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},gears:{spec:'48/35T',top:.1,push:-.2,climb:-1,tall:1.01}}};
+const STOCK={sl:{wheels:{mark:'ultra',by:'CADEX',g:1349,air:-1.8,rim:50,spec:tr('CADEX 輪組')},tyres:{},bars:{g:325,air:-.2,push:.2,climb:2},saddle:{g:180},shift:{top:.2,push:.3,climb:.9},gears:{spec:'46/33T',big:36}},
+ tcr:{wheels:{mark:'max',by:'CADEX',g:1249,air:0,push:1.8,climb:9,rim:40,spec:'CADEX Max 40'},tyres:{roll:2,grip:1.5},bars:{g:256,air:.9,push:.5,climb:4},saddle:{g:180},shift:{top:.2,push:.3,climb:.9},gears:{spec:'46/33T',big:36}},
+ pro:{wheels:{mark:'slr0',g:1440,air:-1.2,rim:50,spec:'Giant SLR 0 50'},tyres:{roll:4,grip:2.5},bars:{g:350,air:-.4,climb:1},saddle:{g:210,rest:3},shift:{top:.2,push:.3,climb:.9},gears:{spec:'48/35T',big:36,top:.1,push:-.2,climb:-1,tall:1.01}}};
 // what stands on the rims that a bike comes with: a name from rimmark.js, or nothing
 export const stockMark=bike=>STOCK[bike].wheels.mark||'';
 export const stockOf=(bike,kind)=>STOCK[bike][kind].spec||tr('車子原本的');
 // keeps only what exists; an empty text is the part that came with the bike
 export const clean=o=>Object.fromEntries(KINDS.map(k=>[k,typeof o?.[k]==='string'&&Object.hasOwn(PARTS[k].list,o[k])?o[k]:'']));
 export const changed=o=>KINDS.filter(k=>o?.[k]).length;
+// a derailleur that does not reach the largest sprocket: the part that was not just chosen gives way. Says so in the second value
+export function pair(bike,o,kind){const d=PARTS.shift.list[o.shift],g=PARTS.gears.list[o.gears]||STOCK[bike].gears;if(!d||d.max>=g.big)return[o,''];
+ return kind==='gears'?[{...o,shift:''},tr`${d.name} 最大到 ${d.max}T，所以變速器換回原廠`]:[{...o,gears:'mid'},tr`${d.name} 最大到 ${d.max}T，所以齒比一起換成 52/36T，飛輪 11-34T`]}
 const WHAT=['g','air','roll','grip','rest','top','push','climb'];
 // the difference from the bike as it comes, for one kind of part or for all of them
 export function differ(bike,o,kinds=KINDS){const d=Object.fromEntries(WHAT.map(k=>[k,0]));for(const k of kinds){const p=PARTS[k].list[o[k]],s=STOCK[bike][k];if(p)for(const w of WHAT)d[w]+=(p[w]||0)-(s[w]||0)}return d}
@@ -65,15 +76,15 @@ export class Fitting{
   const ring=d=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" class="t"/><circle cx="32" cy="32" r="${(29-d*.07).toFixed(1)}" stroke-width="${(d*.14).toFixed(1)}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r=29-d*.14;return`<path d="M32 32L${(32+Math.cos(a)*r).toFixed(1)} ${(32+Math.sin(a)*r).toFixed(1)}"/>`}).join('')}</svg>`;
   this.ring=ring;$('f-tabs').innerHTML=KINDS.map(k=>`<button type="button" data-k="${k}">${PARTS[k].name}</button>`).join('');$('f-tabs').onclick=e=>{const b=e.target.closest('button');if(b)this.turn(b.dataset.k)};
   const card=(k,v,p)=>`<button type="button" data-v="${v}">${k==='wheels'?`<span class="ring">${ring(p?p.rim:0)}</span>`:''}<b>${p?p.name:tr('原廠')}</b><small>${!p?'':k==='wheels'?tr`${p.rim} mm，${p.g} 克`:p.spec}</small><small>${p?p.say:''}</small></button>`;
-  $('f-list').innerHTML=KINDS.map(k=>{const l=Object.entries(PARTS[k].list);let by='';return`<div role="group" aria-label="${PARTS[k].name}" data-k="${k}"${k==='wheels'?' class="rims"':''}>${card(k,'',null)}${l.map(([v,p])=>(p.by&&p.by!==by?`<h3>${by=p.by}</h3>`:'')+card(k,v,p)).join('')}</div>`}).join('');
-  $('f-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('[data-k]').dataset.k;if(this.now[k]===b.dataset.v)return;this.set({...this.now,[k]:b.dataset.v})};
-  $('b-parts').onclick=()=>this.open();$('f-ok').onclick=()=>this.close();$('f-old').onclick=()=>this.set(clean());addEventListener('keydown',e=>{if(this.shown&&e.code==='Escape'&&!$('garage').hidden)this.close()})}
+  $('f-list').innerHTML=KINDS.map(k=>{const l=Object.entries(PARTS[k].list);let by='';return`<div role="group" aria-label="${PARTS[k].name}" data-k="${k}"${k==='wheels'?' class="rims"':k==='shift'?' class="rims plain"':''}>${card(k,'',null)}${l.map(([v,p])=>(p.by&&p.by!==by?`<h3>${by=p.by}</h3>`:'')+card(k,v,p)).join('')}</div>`}).join('');
+  $('f-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('[data-k]').dataset.k;if(this.now[k]===b.dataset.v)return;const[o,note]=pair(this.pick.bike,{...this.now,[k]:b.dataset.v},k);this.set(o);$('f-note').textContent=note};
+  $('b-parts').onclick=()=>this.open();$('f-ok').onclick=()=>this.close();$('f-old').onclick=()=>{$('f-note').textContent='';this.set(clean())};addEventListener('keydown',e=>{if(this.shown&&e.code==='Escape'&&!$('garage').hidden)this.close()})}
  get now(){return clean(this.store.get('parts-'+this.pick.bike,null))}
  set(o){this.store.set('parts-'+this.pick.bike,o);this.mark();this.on.changed()}
- turn(k){this.kind=k;for(const b of $('f-tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);for(const g of $('f-list').children)g.hidden=g.dataset.k!==k;$('fits').scrollTop=$('f-list').scrollTop=0;if(k==='wheels')this.on.side?.();$('f-list').querySelector(`[data-k=${k}] [aria-pressed=true]`)?.scrollIntoView({block:'nearest'})}
+ turn(k){this.kind=k;for(const b of $('f-tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);for(const g of $('f-list').children)g.hidden=g.dataset.k!==k;$('fits').scrollTop=$('f-list').scrollTop=0;$('f-note').textContent='';this.on.side?.(k);$('f-list').querySelector(`[data-k=${k}] [aria-pressed=true]`)?.scrollIntoView({block:'nearest'})}
  get effect(){return effect(this.pick.bike,this.now)}
  open(){this.panel(true);this.mark();this.turn('wheels');$('f-t').focus({preventScroll:true})}
- close(){this.panel(false);$('b-parts').focus({preventScroll:true})}
+ close(){this.panel(false);this.on.side?.('');$('b-parts').focus({preventScroll:true})}
  panel(on){this.shown=on;$('g-panel').hidden=on;$('fits').hidden=!on;$('garage').classList.toggle('shopping',on);$('f-list').scrollTop=0;$('fits').scrollTop=0;this.on.moved?.()}
  mark(){const o=this.now,bike=this.pick.bike,n=changed(o),e=this.effect,{kg,watts}=this.on.rider(),l=tell(BIKES[bike].ride,e),s=[steady(watts,kg,0),steady(watts,kg,0,e),steady(watts,kg,.05),steady(watts,kg,.05,e)].map(v=>v.toFixed(1));
   for(const g of $('f-list').children){const k=g.dataset.k,first=g.firstElementChild;first.querySelector('small').textContent=stockOf(bike,k);if(k==='wheels'){const s=STOCK[bike].wheels;first.querySelector('.ring').innerHTML=this.ring(s.rim);first.querySelector('small').textContent=tr`${s.spec}，框高 ${s.rim} mm`}for(const b of g.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===o[k])}
