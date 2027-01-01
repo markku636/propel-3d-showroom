@@ -31,7 +31,7 @@
 
 ![選帽子，左邊是戴安全帽的海豹](docs/img/outfit.jpg)
 
-按「換輪組和零件」可以換輪組（CADEX、Shimano DURA-ACE 和 Giant，共八款）、輪胎、把手、坐墊和齒比。每一種都有好處和代價，上面會寫換完快多少、慢多少。
+按「換輪組和零件」可以換輪組（CADEX、Shimano DURA-ACE 和 Giant，共八款）、輪胎、把手、坐墊、變速器（Shimano 和 SRAM，共六款）和齒比。每一種都有好處和代價，上面會寫換完快多少、慢多少。
 
 ![換零件，左邊的車換上比較高的輪框](docs/img/parts.jpg)
 

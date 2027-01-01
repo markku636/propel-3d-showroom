@@ -44,6 +44,7 @@
 - `game/seal.js`、`game/seal.json`：海豹的動作和模型。模型由 `rider-src/seal.mjs` 用公式算出來，`npm i meshoptimizer` 後執行 `node rider-src/seal.mjs`。有人選海豹時才下載
 - `game/helmets.json`：後來加的三款安全帽，由 `rider-src/helmets.mjs` 算出來，選到或要看清單時才下載。重做這兩個檔案後，要改 `game/wait.js` 的 `SIZE`
 - `rider-src/preview/seal.html`：只看海豹和安全帽的預覽頁
+- `game/derail.js`：後變速器的樣子。選了別款才下載，原廠的那顆從車子的模型裡找出來，換顏色或收起來
 - `game/parts.js`：零件清單、每個零件的遊戲數值、換算成比賽用的數字，還有「換輪組和零件」面板。零件的差別都是和那台車的原廠零件比，所以全部用原廠時等於沒有這個檔案
 - `game/goals.js`：金銀銅的目標時間、每日挑戰選哪條賽道、每週達標，還有陪騎的速度
 - `game/human.js`：騎士的車衣圖案、配件和動作

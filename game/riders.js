@@ -1,11 +1,11 @@
 // Bikes and riders: loads the light models and puts every moving part in place each frame; what the riders look like and how they move is in human.js. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch,ZONE,FACTORY} from './paint.js?v=01020130';
+import {patch,ZONE,FACTORY} from './paint.js?v=01020225';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
-import {read,colours,inks} from './finish.js?v=01020130';
-import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01020130';
+import {read,colours,inks} from './finish.js?v=01020225';
+import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01020225';
 import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01012118';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01020130';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01020225';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 import {RimMark} from './rimmark.js?v=01012213';
@@ -90,7 +90,7 @@ export class Bike{
   for(const g of['sl','pro','tcr'])if(this.models.has(g))once(g,()=>{for(const k in parts[g]){const c=k==='coat'||k==='coat2';add(geom(parts[g][k]),c?pf:k==='coatf'?pk:this.mat,c?'body':k==='coatf'||k==='steer2'?'steer':k,g)}});
   const mark=(n,g)=>{const m=add(g,new THREE.MeshStandardMaterial({...FADE,roughness:.42,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),/^(fork|.fork)/.test(n)?'steer':'body');m.name=n;m.castShadow=false;m.renderOrder=2;if(n[0]==='t')m.userData.grade='tcr';else m.userData.not='tcr';if(/^t?(giant|symbol|big)/.test(n))this.foilOn(m.material);this.logos.push(m)};
   once('words',()=>{const l=this.words.parts.logo;for(const n in l)mark(n,geom(l[n]))});for(const k in LAID){const l=LAID[k],src=(l.of?this.models.has(l.of)&&parts[l.of]:parts)?.[l.on==='steer'?'coatf':'coat'];if(src)once(k,()=>{for(const s of[0,1])mark(k+'_'+s,wrap(geom(src),l,s?-1:1))})}
-  if(this.all.length>was){if(this.rim||this.word)this.rims();if(this.P)this.place(this.P)}}
+  if(this.all.length>was){if(this.rim||this.word)this.rims();if(this.gear)this.mech();if(this.P)this.place(this.P)}}
  foilOn(m){m.onBeforeCompile=s=>{s.uniforms.uFoil=this.foil;s.uniforms.uMark=this.mark;s.uniforms.uAt=this.at;s.uniforms.uMarkA=this.markA;s.uniforms.uMarkB=this.markB;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vSide;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSide=abs(normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz).z);');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vSide;uniform float uFoil;uniform vec4 uMark;uniform float uAt;uniform vec3 uMarkA,uMarkB;
 vec3 band(float t){t=fract(t)*7.;vec3 c[8];c[0]=vec3(.115,.115,.20);c[1]=vec3(.10,.17,.34);c[2]=vec3(.27,.46,.58);c[3]=vec3(.50,.60,.56);c[4]=vec3(.46,.33,.11);c[5]=vec3(.24,.10,.06);c[6]=vec3(.125,.10,.17);c[7]=c[0];int i=int(floor(t));float f=smoothstep(0.,1.,fract(t));for(int k=0;k<7;k++)if(k==i)return mix(c[k],c[k+1],f);return c[0];}
@@ -124,6 +124,9 @@ if(uFoil>2.5){vec3 V=normalize(vViewPosition);vec2 q=vMapUv,m=vec2(q.x*9.,q.y);f
   for(let i=0;i<p.count;i++){const x=w.old[i*3]-cx,y=w.old[i*3+1]-AY,r=Math.hypot(x,y);if(r<92||r>311.9)continue;const k=(r<was?92+(r-92)*(now-92)/(was-92):now+(r-was)*(312-now)/(312-was))/r;p.setXY(i,cx+x*k,AY+y*k)}p.needsUpdate=true}
   // word: which marks stand on the rims, a name from rimmark.js, or nothing
   if(word&&this.svg.cadex){const mk=this.marked??=new RimMark(this.scene,this.svg,FADE,this.hd?8192:4096),now2=d?312-d:this.grade==='tcr'?272:264;mk.look(word,now2);for(const[i,on]of['wf','wr'].entries()){const w=this.all.find(m=>m.userData.on===on&&(!m.userData.grade||m.userData.grade===this.grade)&&m.userData.not!==this.grade);if(w)mk.lay(i,on,w,i?RX:FX,now2)}if(this.P)mk.place(this.P)}this.vis()}
+ // the derailleur: a name from derail.js, or nothing for the one that the bike came with
+ async mech(k=this.gear||''){this.gear=k;if(!k&&!this.rd)return;const D=this.rd??=await import('./derail.js?v=01020225');if(this.gear!==k)return;for(const m of this.all)if(m.userData.on==='body'&&m.material===this.mat&&m.userData.grade&&!m.userData.rd)D.dress(m.geometry,k);
+  for(const m of this.all)if(m.userData.rd)m.userData.off=m.userData.rd!==k;if(D.own(k)&&!this.all.some(m=>m.userData.rd===k)){const o=new THREE.Mesh(D.build(k,this.hd),this.mat);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false;o.userData={on:'body',rd:k};this.scene.add(o);this.all.push(o);if(this.P)this.place(this.P)}this.vis()}
  // how far the wheels turn while the picture is open, in radians: the word on the rims smears by that much
  turning(v){if(this.marked)this.marked.spin.value=Math.min(3,Math.max(0,v-.6)*.032)}
  vis(on=this.shown){this.shown=on;for(const m of this.all){const u=m.userData;m.visible=on&&!u.off&&u.not!==this.grade&&(!u.grade||u.grade===this.grade)}this.marked?.show(on&&!!this.word)}

@@ -1,42 +1,42 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01020130';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01020225';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01020130';
-import * as Kind from './kind.js?v=01020130';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020130';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020130';
-import {NIGHT} from './human.js?v=01020130';
-import {older,read as readKit} from './kits.js?v=01020130';
-import {Wardrobe} from './wardrobe.js?v=01020130';
-import {buildWorld} from './world.js?v=01020130';
-import {BIKES} from './paint.js?v=01020130';
+import {TRACKS,Track,wrap} from './track.js?v=01020225';
+import * as Kind from './kind.js?v=01020225';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020225';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020225';
+import {NIGHT} from './human.js?v=01020225';
+import {older,read as readKit} from './kits.js?v=01020225';
+import {Wardrobe} from './wardrobe.js?v=01020225';
+import {buildWorld} from './world.js?v=01020225';
+import {BIKES} from './paint.js?v=01020225';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01020130';
-import {Shop} from './shop.js?v=01020130';
-import {Garage} from './garage.js?v=01020130';
+import {safe,read,nameOf} from './finish.js?v=01020225';
+import {Shop} from './shop.js?v=01020225';
+import {Garage} from './garage.js?v=01020225';
 import {Sound} from './audio.js?v=01012201';
 import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020130';
+import {Street} from './street.js?v=01020225';
 import {BANANA} from './hazards.js?v=01012100';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
 import {Podium} from './podium.js?v=01012130';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01020130';
-import * as Ride from './ride.js?v=01020130';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01020130';
-import * as Goals from './goals.js?v=01020130';
-import {Coach} from './coach.js?v=01020130';
-import * as Progress from './progress.js?v=01020130';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020130';
-import {Lobby} from './lobby.js?v=01020130';
+import {Trainer,SLOTS} from './trainer.js?v=01020225';
+import * as Ride from './ride.js?v=01020225';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01020225';
+import * as Goals from './goals.js?v=01020225';
+import {Coach} from './coach.js?v=01020225';
+import * as Progress from './progress.js?v=01020225';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020225';
+import {Lobby} from './lobby.js?v=01020225';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Tilt} from './tilt.js?v=01020130';
-import {Card} from './card.js?v=01020130';
-import {NAME} from './name.js?v=01020130';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020130';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020130';
+import {Tilt} from './tilt.js?v=01020225';
+import {Card} from './card.js?v=01020225';
+import {NAME} from './name.js?v=01020225';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020225';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020225';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -119,7 +119,7 @@ function teach(){const hint=hintNow();if($('hint').hidden===hint)$('hint').hidde
 // own parts count when nobody else is measured against them: not in a room, not in the challenge of the day, not in a friend's challenge
 const fitted=()=>!duel&&!room.in&&!daily()&&!dared()&&changed(fitting.now)>0;
 // the rims that are to be seen: in the garage the chosen ones, on the road those of this ride
-function rims(){const d=mode==='garage'?fitting.effect.rim:race?.own?fitting.effect.rim:0;for(const b of new Set([peloton?.bike,garage?.proxy,garage?.close]))b?.rims(d,mode==='garage'||race?.own?fitting.effect.mark:stockMark(pick.bike))}
+function rims(){const d=mode==='garage'?fitting.effect.rim:race?.own?fitting.effect.rim:0;for(const b of new Set([peloton?.bike,garage?.proxy,garage?.close])){b?.rims(d,mode==='garage'||race?.own?fitting.effect.mark:stockMark(pick.bike));b?.mech(mode==='garage'||race?.own?fitting.now.shift:'').catch(()=>{})}}
 function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(),pal=free?palOf()/3.6:0,others=D?D.field.length-1:free?(pal?1:0):trial()||plan?0:5;race=new Race(pick.track,{laps:plan||free?999:pick.laps,pal,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:daily()?Goals.today().seed:trial()?11:Date.now()%1e6,ride:own?mount(BIKES[pick.bike].ride,fitting.effect):BIKES[pick.bike].ride,human:D?(D.set.kind==='watt'?gear:null):human(),slot:D?D.slot:null,group:D?.set.ride==='group',hazards:!trial()&&!plan});race.n=D?D.n:0;race.own=own;rims();race.roam=free;race.day=daily()?Goals.key():'';race.goal=D||plan||free?null:Goals.targets(race.track,race.laps,race.human);session=coach.begin(plan&&pedals());$('power').hidden=pedals();$('route').hidden=!pedals()||!Ride.hilly(race.track);document.documentElement.classList.toggle('watts',pedals());document.documentElement.classList.toggle('team',!!race.group);work={t:0,w:0,top:0,rt:0,r:0,rtop:0,ht:0,h:0,htop:0};$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:pal?['',tr('陪騎')]:[];fx?.sprint(D?race.track:null);line=0;climbing=-1;fx?.names(named.length?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=!D&&!plan&&!free&&!tour()?new Tape(race.track.long?3:8):null;podium.stop();rival=trial()?dared()&&Dare.shadow(dare,race.track)||Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());{const l=D?D.field.filter((_,i)=>i!==D.slot):[];if(peloton)peloton.guests=!!D;for(let i=0;i<5;i++)peloton?.dress(i,l[i]?.look,kitOf(l[i]))}fx?.clear();showLap();holdShow();lesson.begin(wayOf(),!pedals()&&!session);hinting=wayOf()==='keys'&&!pedals()}
 
 // ---- menu
@@ -136,7 +136,7 @@ const BAR=[tr('極速'),tr('加速'),tr('過彎'),tr('體力恢復')],MOVES=[['t
 function bikeInfo(){const b=BIKES[pick.bike],e=fitting.effect,n=changed(fitting.now);put('g-parts',n?tr`換了 ${n} 樣零件`:tr('原廠零件'));$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${clamp(b.bars[i]+(e[MOVES[i][0]]-1)*100*MOVES[i][1],30,100)}%"></i></dd>`).join('');shop.show()}
 let dressing=null;const repaint=(live=false)=>{const g=read(pick.prod)?.bike;if(garage&&g&&!light.has(g)){const j=wait.begin(tr`正在下載 ${BIKES[g].name}`);let n=0;light.get(g,k=>j.say('',(n+=k)/bytes('light',g))).then(()=>j.end(),async()=>{await j.fail(tr('這台車沒有下載成功，看一下網路'));j.end();repaint()})}
  peloton?.paint(pick.prod).catch(()=>{});if(garage){garage.live=live;garage.paint(pick.prod).catch(e=>console.warn('model',e))}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{if(wardrobe.on&&garage&&!garage.crew&&!dressing){dressing=wait.begin(tr('正在準備騎士'));const done=()=>{dressing?.end();dressing=null};(riders??=ridersIn()).then(done,done)}peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on||riding);room.tellMe({kit:older(wardrobe.code),suit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod,()=>ridden());
-fitting=new Fitting(pick,store,{rider:()=>({kg:gear.kg,watts:gear.ftp}),moved:()=>bikeInfo(),side:()=>{garage?.view('side');markView('side')},changed:()=>{bikeInfo();rims();if(world)newRace()}});
+fitting=new Fitting(pick,store,{rider:()=>({kg:gear.kg,watts:gear.ftp}),moved:()=>bikeInfo(),side:k=>{if(!garage)return;if(k==='shift')garage.gears();else if(k==='wheels'||garage.geared)garage.view('side');else return;markView('side')},changed:()=>{bikeInfo();rims();if(world)newRace()}});
 let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
 {const el=$('o-tier');el.innerHTML=[tr('低'),tr('中'),tr('高')].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();moreText();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
