@@ -18,11 +18,11 @@ const lump=(x,y,z)=>U(body(x,y,z),tail(x,y,z),40);
 const along=(x,y)=>(x+118)*.91+(y-862)*.414,WAIST=-78,HOOP=[128,206];
 const cloud=(x,y,z)=>blend(blend(WHITE,GREY,.62*ss(900,1090,y-x*.35)),SLATE,.75*ss(-430,-560,x));
 const jersey=(x,y,z,o=9)=>I(body(x,y,z)-o,WAIST-along(x,y)-5*sin(z*.03)*0,7),bare=(x,y,z)=>I(lump(x,y,z),along(x,y)-WAIST-14,3),hoop=(x,y,z)=>{const s=along(x,y);return I(I(body(x,y,z)-12.5,-body(x,y,z)-14,1),abs(s-(HOOP[0]+HOOP[1])/2)-(HOOP[1]-HOOP[0])/2,3)},hem=(x,y,z)=>I(I(body(x,y,z)-13,-body(x,y,z)-14,1),abs(along(x,y)-WAIST-9)-11,4);
-// ---- head: round, with full cheeks
+// ---- head: round like a rice ball, widest low down where the cheeks are; the muzzle hardly stands out
 const HX=398,HY=1236;
-export function skull(x,y,z){const u=x-HX,v=y-HY,Z=abs(z);let d=ell(u,v,z,172,156,192);d=U(d,ell(u-40,v+52,Z-70,126,92,112),64);                       // cheeks
- d=U(d,ell(u-146,v+42,Z-28,48,36,42),18);d=U(d,ell(u-132,v+74,z,44,24,34),24);                                                                      // the two halves of the muzzle, the chin
- d=U(d,ell(u+90,v+95,z,165,140,170),100);return d}                                                                                                    // back of the neck, inside the body
+export function skull(x,y,z){const u=x-HX,v=y-HY,Z=abs(z);let d=ell(u+2,v,z,176,157,196);d=U(d,ell(u+4,v+62,Z-58,156,112,150),90);                      // full cheeks, which go on under the chin
+ d=U(d,ell(u-146,v+46,Z-20,32,24,31),22);                                                                                                            // the two halves of the muzzle
+ d=U(d,ell(u+100,v+105,z,150,130,160),90);return d}                                                                                                   // back of the neck, inside the body
 // ---- the hat, a little to the back and to one side. In its own axes: v up from the brim
 const HO=[HX-32,HY+137,0],TA=.14,TS=.13;const inHat=(x,y,z)=>{const[a,b]=rot(x-HO[0],y-HO[1],TA),[c,e]=rot(z-HO[2],b,TS);return[a,e,c]};
 const R0=104,R1=122,HH=150,wall=v=>mix(R0,R1,ss(-20,HH+40,v))-5*G(v-70,50);
@@ -36,19 +36,19 @@ const line=(f,at,l,w,h=2.6)=>(x,y,z)=>{const d=f(x,y,z);if(abs(d)>14)return abs(
 const arc=(cx,cy,r,a0,a1,sy=1,n=9)=>Array.from({length:n},(_,i)=>{const a=mix(a0,a1,i/(n-1));return[cx+r*cos(a),cy+r*sin(a)*sy]});
 // a place on the surface, seen from inside the body in a given direction
 const on=(f,o,dir)=>{const n=hypot(...dir),d=dir.map(v=>v/n);let t=20;while(f(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t)<0&&t<600)t+=1;return o.map((v,i)=>v+d[i]*t)};
-const EZ=82,EY=4;   // how far apart the eyes are, and how high
+const EZ=77,EY=-4;   // how far apart the eyes are, and how high
 const front=(x,y,z)=>[z,y-HY,x-HX],front2=(x,y,z)=>[abs(z),y-HY,x-HX];
-const eyes=line(skull,front2,arc(EZ,-6,38,PI*.06,PI*.94,.95),8.6,3.6);                                                 // closed, smiling: when it wins, and for a blink
+const eyes=line(skull,front2,arc(EZ,-14,42,PI*.06,PI*.94,.95),8.6,3.6);                                                 // closed, smiling: when it wins, and for a blink
 // a flat drop on the surface at a place of the face, w wide, h high, turned to look out from it. lift: how far it stands out
 const drop=(side,z0,y0,w,h,deep,lift=0)=>{const o=on(skull,[HX,HY,0],faceDir(z0*side,y0)),e=2,gr=[[e,0,0],[0,e,0],[0,0,e]].map(d=>skull(o[0]+d[0],o[1]+d[1],o[2]+d[2])-skull(o[0]-d[0],o[1]-d[1],o[2]-d[2])),n=hypot(...gr),N=gr.map(v=>v/n),q=hypot(N[0],N[2]),A=[-N[2]/q,0,N[0]/q],B=[A[1]*N[2]-A[2]*N[1],A[2]*N[0]-A[0]*N[2],A[0]*N[1]-A[1]*N[0]].map(v=>-v);
  return(x,y,z)=>{const a=x-o[0],b=y-o[1],c=z-o[2];return ell(a*A[0]+b*A[1]+c*A[2],a*B[0]+b*B[1]+c*B[2],a*N[0]+b*N[1]+c*N[2]-lift,w,h,deep)}};
 const faceDir=(z,y)=>[Math.sqrt(max(.05,1-(z/196)**2-(y/170)**2))*176,y,z];
 const pair=f=>{const a=f(1),b=f(-1);return(x,y,z)=>z>0?a(x,y,z):b(x,y,z)};
-const bigEyes=pair(s=>drop(s,EZ,EY,31,40,13)),glint=pair(s=>{const a=drop(s,EZ+s*9,EY+15,10.5,12.5,3.4,11.4),b=drop(s,EZ-s*10,EY-16,5.5,6.5,3,11.6);return(x,y,z)=>min(a(x,y,z),b(x,y,z))}),blush=pair(s=>drop(s,126,-46,30,19,3.2,0));
-const mouth=line(skull,front2,arc(17,-56,17,-PI*.98,-PI*.04,1),4.8,3);
-const nose=(x,y,z)=>ell(x-HX-186,y-HY+22,z,17,14*(1-.15*Math.sign(y-HY+22)),22);
+const bigEyes=pair(s=>drop(s,EZ,EY,38,47,14)),glint=pair(s=>{const a=drop(s,EZ+s*10,EY+17,13.5,16,3.6,12.2),b=drop(s,EZ-s*12,EY-20,7,8,3.2,12.4);return(x,y,z)=>min(a(x,y,z),b(x,y,z))}),blush=pair(s=>drop(s,134,-58,33,21,3.4,0));
+const mouth=line(skull,front2,arc(15,-55,15,-PI*.98,-PI*.04,1),4.8,3);
+const NX=on(skull,[HX,HY-31,0],[1,0,0])[0],nose=(x,y,z)=>ell(x-NX+4,y-HY+31,z,15,12.5*(1-.15*Math.sign(y-HY+31)),19);
 const sign=(s)=>{const at=(x,y,z)=>{const[u,v,w]=inHat(x,y,z);return[-s*atan2(w*s,u*s)*R1*s,v-98,u*s]};const L=[[[-38,30],[-67,0],[-38,-30]],[[38,30],[67,0],[38,-30]],[[14,40],[-14,-40]]].map(l=>line(crown,at,l,6.4,2.4));return(x,y,z)=>min(L[0](x,y,z),L[1](x,y,z),L[2](x,y,z))};
-const hairs=[];for(const s of[1,-1])for(const[a,b]of[[8,30],[-10,6],[-26,-20]]){const P=[HX+146,HY-44+a*.6,s*66],m=[HX+134,HY-42+a+b*.35,s*150],e=[HX+112,HY-46+a+b*.8,s*212];hairs.push([P,m,e])}
+const hairs=[];for(const s of[1,-1])for(const[a,b]of[[16,26],[-4,4]]){const P=[HX+146,HY-48+a*.6,s*92],m=[HX+150,HY-46+a+b*.35,s*150],e=[HX+118,HY-50+a+b*.7,s*208];hairs.push([P,m,e])}
 const whiskers=(x,y,z)=>{let d=1e9;for(const[a,m,e]of hairs)d=min(d,cap(x,y,z,a,m,2.9,2.4),cap(x,y,z,m,e,2.4,1.1));return d};
 const spots=(f,l,h)=>(x,y,z)=>{let m=1e9;for(const[a,b,c,r]of l)m=min(m,hypot(x-a,y-b,z-c)-r);return m>20?m:I(m,abs(f(x,y,z)+3)-3-h,h)};
 const BACK=[[-1,.35,.75,30],[-1,.02,.95,22],[-1,.55,.35,20],[-1,-.12,.60,18],[-1,.30,-.80,28],[-1,.60,-.35,22],[-1,-.05,-.95,20]].map(([a,b,c,r])=>[...on(body,[-120,930,0],[a,b,c]),r]);
@@ -76,7 +76,7 @@ export function parts(grade){const H=grade==='hi',n=(a,b)=>H?a:b,h=n(1,1.7),out=
   make(hat,[160,1320,-215,600,1600,215],3.6,n(1500,320),hatColour,{e:1.2,ao:40,err:n(.014,.03)},FELT,1),make(fat(band,5),[215,1340,-150,540,1440,150],2.6,n(640,170),paint(BAND),{e:.8,ao:12,sky:hat},FELT,2),
   make(sign(1),[370,1410,-100,560,1570,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.012,.03)},FELT,3),make(sign(-1),[190,1380,-100,380,1560,100],n(1.7,2.6),n(560,110),paint(SIGN),{e:.6,ao:4,err:n(.012,.03)},FELT,3),
   make(eyes,[440,1190,-160,620,1320,160],n(1.6,2.6),n(420,90),paint(INK),{e:.6,ao:4,err:n(.012,.03)},GLOSS,5),
-  make(bigEyes,[440,1180,-160,620,1300,160],n(1.8,3),n(420,110),paint(EYE),{e:.6,ao:4,err:n(.012,.03)},[0,.24],4),make(glint,[440,1180,-160,630,1300,160],n(1.1,1.9),n(220,56),paint(GLINT),{e:.4,ao:255,err:n(.012,.03)},[0,.3],4),make(fat(blush,3),[400,1130,-215,600,1240,215],n(1.8,3),n(200,80),paint(BLUSH),{e:.6,ao:255,err:n(.012,.03)},FUR),make(mouth,[490,1130,-70,625,1215,70],n(1.4,2.2),n(300,60),paint(INK),{e:.6,ao:4,err:n(.012,.03)},GLOSS),
+  make(bigEyes,[440,1180,-160,620,1300,160],n(1.5,3),n(640,110),paint(EYE),{e:.6,ao:4,err:n(.004,.03)},[0,.24],4),make(glint,[440,1180,-160,630,1300,160],n(1.1,1.9),n(300,56),paint(GLINT),{e:.4,ao:255,err:n(.005,.03)},[0,.3],4),make(fat(blush,3),[400,1130,-215,600,1240,215],n(1.8,3),n(260,80),paint(BLUSH),{e:.6,ao:255,err:n(.006,.03)},FUR),make(mouth,[490,1130,-70,625,1215,70],n(1.4,2.2),n(300,60),paint(INK),{e:.6,ao:4,err:n(.012,.03)},GLOSS),
   make(nose,[555,1180,-34,615,1245,34],n(1.8,3),n(300,60),paint(INK),{e:.8,ao:6},[0,.22]),make(fat(whiskers,1.6),[490,1130,-235,560,1290,235],n(1.7,2.2),n(420,170),paint(INK),{e:.5,ao:4,err:n(.014,.012)},GLOSS),
   make(spots(skull,NAPE,n(.7,1.6)),[190,1100,-220,500,1360,220],n(2.4,4.2),n(300,80),paint(SPOT),{e:.8,ao:3,err:n(.012,.03)},FUR)]);
  const lf=limbf(leg),af=limbf(arm);out.leg=as(build(lf,rings(leg,-120,866,n(40,20),n(30,14)),{tris:n(1200,340),err,e:3,code:0,ao:40,mark:(x,y)=>root(blend(WHITE,SLATE,.10*ss(0,500,y)+.72*ss(520,840,y)))}),FUR);

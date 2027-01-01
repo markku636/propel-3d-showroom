@@ -1,7 +1,7 @@
 // The choosing screen: one bike in a dark photo studio. Drag to turn, wheel or pinch to zoom, four fixed views. A long lens, soft boxes above and behind, and a floor that takes a soft contact shadow and a blurred reflection.
 import * as THREE from 'three';
 import {Bike,standing,surfaces} from './riders.js?v=01010920';
-import {turns,lit} from './wait.js?v=01010920';
+import {turns,lit} from './wait.js?v=01011100';
 import {read} from './finish.js?v=12292400';
 import {still} from './human.js?v=01010920';
 const gradeOf=code=>(read(code)??read('day')).bike,D=Math.PI/180,FOV=15,VIEWS={front:[84,5,1],side:[0,2.5,1],rear:[-62,9,1],top:[-14,62,1]};   // angle round the bike (0 = chain side), height angle, share of the distance at which the whole bike fits
