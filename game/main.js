@@ -4,19 +4,19 @@ import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=01020400';
 import * as Kind from './kind.js?v=01020400';
 import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020400';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020700';
-import {NIGHT} from './human.js?v=01020700';
-import {older,read as readKit} from './kits.js?v=01020700';
-import {Wardrobe} from './wardrobe.js?v=01020700';
-import {buildWorld} from './world.js?v=01020700';
-import {BIKES} from './paint.js?v=01020700';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020720';
+import {NIGHT} from './human.js?v=01020720';
+import {older,read as readKit} from './kits.js?v=01020720';
+import {Wardrobe} from './wardrobe.js?v=01020720';
+import {buildWorld} from './world.js?v=01020720';
+import {BIKES} from './paint.js?v=01020720';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01020700';
-import {Shop} from './shop.js?v=01020700';
-import {Garage} from './garage.js?v=01020700';
+import {safe,read,nameOf} from './finish.js?v=01020720';
+import {Shop} from './shop.js?v=01020720';
+import {Garage} from './garage.js?v=01020720';
 import {Sound} from './audio.js?v=01012201';
 import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020700';
+import {Street} from './street.js?v=01020720';
 import {BANANA} from './hazards.js?v=01012100';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
@@ -25,7 +25,7 @@ import {Podium} from './podium.js?v=01012130';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=01020400';
 import * as Ride from './ride.js?v=01020400';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01020700';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01020720';
 import * as Goals from './goals.js?v=01020400';
 import {Coach} from './coach.js?v=01020400';
 import * as Progress from './progress.js?v=01020400';
@@ -122,7 +122,7 @@ function teach(){const hint=hintNow();if($('hint').hidden===hint)$('hint').hidde
 const fitted=()=>!duel&&!room.in&&!daily()&&!dared()&&changed(fitting.now)>0;
 // the rims that are to be seen: in the garage the chosen ones, on the road those of this ride
 function rims(){const d=mode==='garage'?fitting.effect.rim:race?.own?fitting.effect.rim:0;for(const b of new Set([peloton?.bike,garage?.proxy,garage?.close])){b?.rims(d,mode==='garage'||race?.own?fitting.effect.mark:stockMark(pick.bike));b?.mech(mode==='garage'||race?.own?fitting.now.shift:'').catch(()=>{})}}
-function newRace(){endRide();document.documentElement.classList.toggle('bynight',place(pick.track)==='city');const D=duel,plan=planned(),free=roam(),own=fitted(),pal=free?palOf()/3.6:0,others=D?D.field.length-1:free?(pal?1:0):trial()||plan?0:5;race=new Race(pick.track,{laps:plan||free?999:pick.laps,pal,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:daily()?Goals.today().seed:trial()?11:Date.now()%1e6,ride:own?mount(BIKES[pick.bike].ride,fitting.effect):BIKES[pick.bike].ride,human:D?(D.set.kind==='watt'?gear:null):human(),slot:D?D.slot:null,group:D?.set.ride==='group',hazards:!trial()&&!plan});race.n=D?D.n:0;race.own=own;rims();race.roam=free;race.day=daily()?Goals.key():'';race.goal=D||plan||free?null:Goals.targets(race.track,race.laps,race.human);session=coach.begin(plan&&pedals());$('power').hidden=pedals();$('route').hidden=!pedals()||!Ride.hilly(race.track);document.documentElement.classList.toggle('watts',pedals());document.documentElement.classList.toggle('team',!!race.group);work={t:0,w:0,top:0,rt:0,r:0,rtop:0,ht:0,h:0,htop:0};$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:pal?['',tr('陪騎')]:[];fx?.sprint(D?race.track:null);line=0;climbing=-1;fx?.names(named.length?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=!D&&!plan&&!free&&!tour()?new Tape(race.track.long?3:8):null;podium.stop();rival=trial()?dared()&&Dare.shadow(dare,race.track)||Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());{const l=D?D.field.filter((_,i)=>i!==D.slot):[];if(peloton)peloton.guests=!!D;for(let i=0;i<5;i++)peloton?.dress(i,l[i]?.look,kitOf(l[i]))}fx?.clear();showLap();holdShow();lesson.begin(wayOf(),!pedals()&&!session);hinting=wayOf()==='keys'&&!pedals()}
+function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(),pal=free?palOf()/3.6:0,others=D?D.field.length-1:free?(pal?1:0):trial()||plan?0:5;race=new Race(pick.track,{laps:plan||free?999:pick.laps,pal,level:pick.level,rivals:others,rev:back(),seed:D?D.seed:daily()?Goals.today().seed:trial()?11:Date.now()%1e6,ride:own?mount(BIKES[pick.bike].ride,fitting.effect):BIKES[pick.bike].ride,human:D?(D.set.kind==='watt'?gear:null):human(),slot:D?D.slot:null,group:D?.set.ride==='group',hazards:!trial()&&!plan});race.n=D?D.n:0;race.own=own;rims();race.roam=free;race.day=daily()?Goals.key():'';race.goal=D||plan||free?null:Goals.targets(race.track,race.laps,race.human);session=coach.begin(plan&&pedals());$('power').hidden=pedals();$('route').hidden=!pedals()||!Ride.hilly(race.track);document.documentElement.classList.toggle('watts',pedals());document.documentElement.classList.toggle('team',!!race.group);work={t:0,w:0,top:0,rt:0,r:0,rtop:0,ht:0,h:0,htop:0};$('crew').hidden=$('sig').hidden=!D;named=D?['',...D.field.filter((_,i)=>i!==D.slot).map(p=>p.name)]:pal?['',tr('陪騎')]:[];fx?.sprint(D?race.track:null);line=0;climbing=-1;fx?.names(named.length?named.slice(1):NAMES.slice(1));{let n=1;for(const r of race.riders)r.name=r.player?0:n++}prev=race.riders.map(snap);camYaw=race.me.h;lastRank=race.rank();replay.clear();tape=!D&&!plan&&!free&&!tour()?new Tape(race.track.long?3:8):null;podium.stop();rival=trial()?dared()&&Dare.shadow(dare,race.track)||Tape.from(store.get(tapeKey(),null)):null;peloton?.show(trial()?(rival?1:0):others,trial());{const l=D?D.field.filter((_,i)=>i!==D.slot):[];if(peloton)peloton.guests=!!D;for(let i=0;i<5;i++)peloton?.dress(i,l[i]?.look,kitOf(l[i]))}fx?.clear();showLap();holdShow();lesson.begin(wayOf(),!pedals()&&!session);hinting=wayOf()==='keys'&&!pedals()}
 
 // ---- menu
 const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerHTML=items.map(([v,t,s,sw,off])=>`<button type="button" data-v="${v}" ${off?'disabled':''} ${sw&&key==='prod'?`aria-label="${t}" title="${t}"`:''}>${sw?(key==='prod'?`<i style="background:${sw}"></i>`:sw+`<b>${t}</b>`):t}${s?`<small>${s}</small>`:''}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(pick_[key]))};mark();if(pick_===pick)marks.push(mark);

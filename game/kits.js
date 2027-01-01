@@ -3,7 +3,7 @@
 // r3 is for everything that came on 2026-12-31: the seal, three helmets, four colours, matt and pearl. It has two more fields, and pages from before cannot read it, so the others in a room get the closest older rider beside it (older).
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
 import {tr} from './i18n.js?v=01020400';
-import {colours} from './finish.js?v=01020700';
+import {colours} from './finish.js?v=01020720';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
  {name:tr('跟車同色'),note:tr('顏色跟著車架走，胸口斜斜分成兩色'),c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
