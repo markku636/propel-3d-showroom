@@ -5,7 +5,7 @@ const many=(n,one,more=one+'s')=>`${n} ${Number(n)===1?one:more}`,nth=n=>n+(n%10
 export default {
 // ---- marks and small words
 '，':', ','、':', ','。':'. ','：':': ','／':' / ','＋':'+',
-'大家':'everyone','你':'You','它':'it','朋友':'a friend','開':'On','關':'Off','高':'High','中':'Medium','低':'Low','有':'yes','沒有':'none','能':'yes','不能':'no','前':'Ahead','後':'Behind','自動':'Auto','其他':'other','時間':'Time','公里':'km','圈':'laps','轉':'rpm','轉／分':'rpm',
+'大家':'everyone','你':'You','它':'it','朋友':'a friend','開':'On','關':'Off','高':'High','中':'Medium','低':'Low','有':'yes','沒有':'none','能':'yes','不能':'no','前':'Ahead','後':'Behind','自動':'Auto','其他':'other','時間':'Time','公里':'km','圈':'Lap','轉':'rpm','轉／分':'rpm',
 '完成':'Done','取消':'Cancel','關閉':'Close','繼續':'Continue','設定':'Settings','連接':'Connect','加入':'Join','刪除':'Delete','複製':'Copy','開始':'Start','測試':'Test','跳過':'Skip','上一步':'Back',
 ' 公里':' km',' 秒':' s','{0} 圈':n=>many(n,'lap'),'{0} 公里':'{0} km','{0} 秒':'{0} s','{0} 轉':'{0} rpm','{0} 分鐘':'{0} min','{0}，{1}':'{0}, {1}','{0}：{1}':'{0}: {1}',
 '5 秒':'5 s','1 分鐘':'1 min','5 分鐘':'5 min','20 分鐘':'20 min',

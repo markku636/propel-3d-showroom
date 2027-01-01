@@ -1,11 +1,11 @@
 // Bikes and riders: loads the light models and puts every moving part in place each frame; what the riders look like and how they move is in human.js. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch,ZONE,FACTORY} from './paint.js?v=01020225';
+import {patch,ZONE,FACTORY} from './paint.js?v=01020340';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
-import {read,colours,inks} from './finish.js?v=01020225';
-import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01020225';
+import {read,colours,inks} from './finish.js?v=01020340';
+import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01020340';
 import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01012118';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01020225';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01020340';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 import {RimMark} from './rimmark.js?v=01012213';
