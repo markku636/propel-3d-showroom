@@ -6,12 +6,12 @@ import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01010920';
 import {NIGHT} from './human.js?v=01010920';
 import {older,read as readKit} from './kits.js?v=01010920';
 import {Wardrobe} from './wardrobe.js?v=01010920';
-import {buildWorld} from './world.js?v=01011100';
+import {buildWorld} from './world.js?v=01012043';
 import {BIKES} from './paint.js?v=12292400';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=12292400';
 import {Shop} from './shop.js?v=12292400';
-import {Garage} from './garage.js?v=01011100';
+import {Garage} from './garage.js?v=01012043';
 import {Sound} from './audio.js?v=12311421';
 import {Extras} from './fx.js?v=12311101';
 import {Post} from './post.js?v=12311358';
@@ -32,7 +32,7 @@ import {Tilt} from './tilt.js?v=12292200';
 import {Card} from './card.js?v=12311413';
 import {NAME} from './name.js?v=12311405';
 import {Lesson,STEPS} from './lesson.js?v=12311321';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01011100';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01012043';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 // what someone else wears: the newer form if this page can read it
 const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -67,7 +67,7 @@ function garageFree(){const H=innerHeight,W=innerWidth;if(riding){const b=$('w-s
 const getJSON=pullJSON;
 let wanting=0,folk=null,riders=null,fitting=null;
 // the free middle of the screen, for the panel that says what is being prepared
-const wait=new Wait($('wait'),()=>{const w=innerWidth,h=innerHeight;if($('card').open){const r=$('s-frame').getBoundingClientRect();return[r.left+r.width/2,Math.min(h-60,r.top+Math.max(40,r.height/2))]}if(document.querySelector('dialog[open]'))return[w/2,h-70];if(mode==='garage'){const g=garageFree();return[g.x+g.w/2,g.top+g.h-24]}const id={menu:'menu',result:'res',pause:'pause'}[mode];if(!id)return[w/2,h*.45];const r=(id==='menu'?$(id):$(id).firstElementChild).getBoundingClientRect();return r.width>w*.8?[w/2,Math.max(60,r.top/2)]:[r.left<w-r.right?(r.right+w)/2:r.left/2,h*.5]});
+const wait=new Wait($('wait'));
 let laying=null;const goPart=p=>{$('go').style.setProperty('--p',p.toFixed(3));if($('go').disabled)$('go').textContent=`正在準備賽道 ${Math.round(Math.min(.99,p)*100)}%`},lightsOf=g=>{const l=[];g.traverse(o=>o.isLight&&l.push(o));return l};
 // everything that stands on the road besides the road itself
 const crowd=()=>[...scene.children.filter(o=>o!==world?.group&&!o.isLight),...(garage?.bike.all||[]),...(peloton?peloton.mine:[])],targets=()=>[tier&&!plain?post.rt:null];

@@ -41,11 +41,11 @@ button:focus-visible,.file:focus-within,canvas:focus-visible,a:focus-visible,sum
 .pick:first-child{flex-grow:1.35}.pick button{gap:7px;min-height:46px;padding:5px 7px;justify-content:center;text-align:left;font-size:14px;line-height:1.2}.pick i{flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1px light-dark(#0003,#fff5)}.pick small{display:none}
 .pick [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--on);font-weight:700}
 #game img{width:26px;height:auto;margin-right:8px;vertical-align:middle}.me{display:flex;align-items:center;gap:16px;margin:28px 0 0;font-size:15px;line-height:1.7}.me img{width:64px;height:auto;flex:none}.me a{display:inline-block;margin-right:20px;min-height:32px;color:var(--hot);text-underline-offset:3px}
-#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;font-size:15px;pointer-events:none}#load[hidden]{display:none}#load button{pointer-events:auto;min-height:44px;padding:0 18px}
-.run{position:relative;overflow:hidden;height:3px;border-radius:2px;background:light-dark(#0002,#fff3)}#load .run{width:min(240px,60vw)}.run i{position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}.run::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#8fb7ff,transparent);animation:run 1.5s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}@media(prefers-reduced-motion:reduce){.run::after{animation:none;display:none}}.stuck .run{display:none}#msg .run{margin-top:7px;background:#fff3}
+#msg{position:absolute;left:14px;top:68px;max-width:min(calc(100% - 28px),420px);padding:8px 14px;border-radius:8px;background:#06038d;color:#fff;font-size:14px;z-index:4}#load,#msg.busy{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;width:max-content;max-width:calc(100vw - 28px);pointer-events:none}#load{display:grid;justify-items:center;gap:12px;padding:16px 22px;border-radius:10px;background:var(--bg);box-shadow:0 6px 28px #0003;text-align:center;font-size:15px}#load[hidden]{display:none}#load button{pointer-events:auto;min-height:44px;padding:0 18px}
+.run{position:relative;overflow:hidden;height:3px;border-radius:2px;background:light-dark(#0002,#fff3)}#load .run{width:min(240px,60vw)}.run i{position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}.run::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#8fb7ff,transparent);animation:run 1.5s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}@media(prefers-reduced-motion:reduce){.run::after{animation:none;display:none}}.stuck .run{display:none}#msg.busy{text-align:center;padding:12px 20px 14px}#msg .run{margin-top:7px;background:#fff3}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;padding:3px 8px;border-radius:5px;background:#06038d;color:#fff;font-size:13px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
-#msg{position:absolute;left:14px;top:68px;max-width:min(calc(100% - 28px),420px);padding:8px 14px;border-radius:8px;background:#06038d;color:#fff;font-size:14px;z-index:4}
+
 #config{overflow-y:auto;padding:20px 22px 28px;display:flex;flex-direction:column}
 h1{margin:0 0 16px;font-size:23px;line-height:1.25;font-weight:700}
 h2{font-size:clamp(22px,2.4vw,30px);line-height:1.25;margin:0 0 18px;font-weight:700}
@@ -136,6 +136,6 @@ main p{margin:0 0 14px;max-width:62ch}
 </main>
 <script>// until the page's own code is here: say so when the line is slow, and offer another try when it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('lr'),late=setTimeout(()=>{if(!window.__bikeUp)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__bikeUp)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./viewer.js?v=12311350"></script>
+<script type="module" src="./viewer.js?v=01012043"></script>
 </body>
 </html>

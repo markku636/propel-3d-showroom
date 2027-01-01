@@ -154,11 +154,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #pause .acts{margin-top:0}#pause>div{justify-content:center}
 #res ol{list-style:none}#res li{display:grid;grid-template-columns:28px 1fr auto;padding:9px 0;border-top:1px solid var(--line);color:var(--dim)}#res li:last-child{border-bottom:1px solid var(--line)}#res li.me{color:var(--ink);font-weight:500}#res li .n{align-self:center;font-weight:inherit}
 #res .sum{display:flex;gap:20px 40px;flex-wrap:wrap}#res .sum div{font-size:14px;color:var(--dim)}#res .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin-top:6px}
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;background:var(--ground);z-index:5;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load h1{font-size:24px;font-weight:400}#load span{font-size:14px;color:var(--dim)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;background:var(--ground);z-index:5;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load h1{font-size:24px;font-weight:400}#load span{font-size:14px;color:var(--dim)}
 /* the line fills with what has really arrived. The light that runs along it is moved by the compositor, so it keeps moving while the page itself is busy */
 .run{position:relative;overflow:hidden;height:2px;background:var(--line)}#load .run{width:min(260px,70vw)}.run i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .25s}.run::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(169,203,216,.95),transparent);animation:run 1.5s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}.stuck .run::after{display:none}
-#load button,#wait button{min-height:44px;padding:0 18px;border:1px solid var(--dim);justify-self:start}
-#wait{position:fixed;z-index:4;transform:translate(-50%,-50%);display:grid;gap:9px;justify-items:center;width:max-content;min-width:190px;max-width:calc(100vw - 28px);padding:12px 18px 14px;background:rgba(16,17,19,.88);font-size:15px;pointer-events:none}#wait[hidden]{display:none}#wait .run{width:100%}#wait button{justify-self:center;pointer-events:auto}#wait.stuck .run{display:none}
+#load button,#wait button{min-height:44px;padding:0 18px;border:1px solid var(--dim);justify-self:center}
+#wait{position:fixed;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);display:grid;gap:9px;justify-items:center;width:max-content;min-width:190px;max-width:calc(100vw - 28px);padding:12px 18px 14px;background:rgba(16,17,19,.88);font-size:15px;pointer-events:none}#wait[hidden]{display:none}#wait .run{width:100%}#wait button{pointer-events:auto}#wait.stuck .run{display:none}
 #go:disabled{position:relative;overflow:hidden}#go:disabled::before{content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor;transform:scaleX(var(--p,0));transform-origin:left;transition:transform .25s}
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
@@ -175,9 +175,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01011100">
+<link rel="modulepreload" href="./main.js?v=01012043">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01011100">
+<link rel="modulepreload" href="./wait.js?v=01012043">
 <link rel="modulepreload" href="./name.js?v=12311405">
 <link rel="modulepreload" href="./lesson.js?v=12311321">
 <link rel="modulepreload" href="./track.js?v=12301900">
@@ -192,11 +192,11 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
 <link rel="modulepreload" href="./wardrobe.js?v=01010920">
-<link rel="modulepreload" href="./world.js?v=01011100">
+<link rel="modulepreload" href="./world.js?v=01012043">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
 <link rel="modulepreload" href="./shop.js?v=12292400">
-<link rel="modulepreload" href="./garage.js?v=01011100">
+<link rel="modulepreload" href="./garage.js?v=01012043">
 <link rel="modulepreload" href="./audio.js?v=12311421">
 <link rel="modulepreload" href="./fx.js?v=12311101">
 <link rel="modulepreload" href="./dare.js?v=12311158">
@@ -377,6 +377,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),late=setTimeout(()=>{if(!window.__ride)t.textContent='網路比較慢，還在下載'},8000);addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent='沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01011100"></script>
+<script type="module" src="./main.js?v=01012043"></script>
 </body>
 </html>

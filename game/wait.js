@@ -20,13 +20,12 @@ export class Jobs{
    fail:t=>new Promise(r=>{j.text=t;j.late=0;j.again=()=>{j.again=null;j.part=0;j.moved=this.now();r()};this.show()})}}
  get now_(){const t=this.now(),l=this.list.filter(j=>j.seen());return l.findLast(j=>j.again)||l.findLast(j=>t-j.t0>=j.late)||null}
  get text(){const j=this.now_;if(!j)return'';return j.again?j.text:this.now()-j.moved>QUIET?j.net?'網路比較慢，還在下載':'這個裝置要多一點時間，還在準備':`${j.text}${j.part>.005?` ${Math.round(Math.min(.99,j.part)*100)}%`:''}`}}
-// The small panel. area() gives the middle of the free part of the screen: [x, y]
+// The small panel, always in the middle of the screen
 export class Wait extends Jobs{
- constructor(el,area){super();Object.assign(this,{el,area});this.show=()=>this.paint();el.querySelector('button').onclick=()=>this.now_?.again?.();setInterval(()=>this.list.length&&this.paint(),240)}
+ constructor(el){super();this.el=el;this.show=()=>this.paint();el.querySelector('button').onclick=()=>this.now_?.again?.();setInterval(()=>this.list.length&&this.paint(),240)}
  paint(){const el=this.el,j=this.now_,t=this.text;if(el.hidden!==!j)el.hidden=!j;if(!j)return;
   // an open dialog lies above everything else, so the panel goes into it
   const home=document.querySelector('dialog[open]')||document.body;if(el.parentElement!==home)home.append(el);
-  const[x,y]=this.area();el.style.left=x+'px';el.style.top=y+'px';
   const s=el.querySelector('span');if(s.textContent!==t)s.textContent=t;el.querySelector('i').style.transform=`scaleX(${j.part})`;el.querySelector('button').hidden=!j.again;el.classList.toggle('stuck',!!j.again)}}
 
 // the material for shadows as three.js makes it: it draws the far side of things that are drawn from the front
