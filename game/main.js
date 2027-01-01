@@ -1,42 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01020400';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01020640';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01020400';
-import * as Kind from './kind.js?v=01020400';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020400';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020720';
-import {NIGHT} from './human.js?v=01020720';
-import {older,read as readKit} from './kits.js?v=01020720';
-import {Wardrobe} from './wardrobe.js?v=01020720';
-import {buildWorld} from './world.js?v=01020720';
-import {BIKES} from './paint.js?v=01020720';
+import {TRACKS,Track,wrap} from './track.js?v=01020640';
+import * as Kind from './kind.js?v=01020640';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01020640';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01020740';
+import {NIGHT} from './human.js?v=01020740';
+import {older,read as readKit} from './kits.js?v=01020740';
+import {Wardrobe} from './wardrobe.js?v=01020740';
+import {buildWorld} from './world.js?v=01020740';
+import {BIKES} from './paint.js?v=01020740';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01020720';
-import {Shop} from './shop.js?v=01020720';
-import {Garage} from './garage.js?v=01020720';
-import {Sound} from './audio.js?v=01012201';
-import {Extras} from './fx.js?v=01012130';
-import {Street} from './street.js?v=01020720';
-import {BANANA} from './hazards.js?v=01012100';
+import {safe,read,nameOf} from './finish.js?v=01020740';
+import {Shop} from './shop.js?v=01020740';
+import {Garage} from './garage.js?v=01020740';
+import {Sound} from './audio.js?v=01020640';
+import {Extras} from './fx.js?v=01020640';
+import {Street} from './street.js?v=01020740';
+import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
-import {Podium} from './podium.js?v=01012130';
+import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01020400';
-import * as Ride from './ride.js?v=01020400';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01020720';
-import * as Goals from './goals.js?v=01020400';
-import {Coach} from './coach.js?v=01020400';
-import * as Progress from './progress.js?v=01020400';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020400';
-import {Lobby} from './lobby.js?v=01020400';
+import {Trainer,SLOTS} from './trainer.js?v=01020640';
+import * as Ride from './ride.js?v=01020640';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01020740';
+import * as Goals from './goals.js?v=01020640';
+import {Coach} from './coach.js?v=01020640';
+import * as Progress from './progress.js?v=01020640';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01020640';
+import {Lobby} from './lobby.js?v=01020640';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Tilt} from './tilt.js?v=01020400';
-import {Card} from './card.js?v=01020400';
-import {NAME} from './name.js?v=01020400';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020400';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020400';
+import {Tilt} from './tilt.js?v=01020640';
+import {TiltCard} from './tiltcard.js?v=01020640';
+import {Card} from './card.js?v=01020640';
+import {NAME} from './name.js?v=01020640';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01020640';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01020640';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -173,7 +174,7 @@ let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:redu
 const rematch=()=>{if(!duel||!room.in||!room.host||room.state!=='on')return 0;const P=room.players.filter(p=>!p.away&&room.may(p));return P.length>1&&room.players.every(p=>!p.busy||p.away||room.over(p.id))?P.length:0};
 function start(){if(duel){if(mode==='result'){if(rematch()){sound.wake();room.begin()}else toMenu()}return}if(room.in){roomOpen();return}if(!world||mode==='load')return;if(kind==='watt'&&!trainer.on&&trainer.state!=='lost'){gearOpen();return}if(kind==='watt'&&trainer.state==='lost'){trainer.hurry();say(tr('訓練台斷線了，正在重新連接。踩幾下可以叫醒它'),3500);return}sound.wake();newRace();open('race');race.start();say();if(trial()&&!rival)say(tr('先留下一次成績，下次就能和自己的影子比'),5200);if(tour())say(tr`第 ${leg+1} 站，${TRACKS[race.key].name}`,3200);$('view').focus({preventScroll:true})}
 function toMenu(){if(duel){quit();return}if(tour()&&(race.key!=='mountain'||leg)){leg=0;sums.fill(0);if(race.key!=='mountain'){pick.track='mountain';setTrack('mountain').then(stages).catch(fail)}}newRace();open('menu')}
-$('go').onclick=async()=>{sound.wake();if(room.in){roomOpen();return}if(sealed()){const b=$('go');b.disabled=true;b.textContent=tr('正在請海豹過來');await Promise.race([Promise.resolve(riders).then(()=>flock),rest_(12000)]).catch(()=>{});b.disabled=false;goText();if(mode!=='menu')return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}tilt.ready(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
+$('go').onclick=async()=>{sound.wake();if(room.in){roomOpen();return}if(sealed()){const b=$('go');b.disabled=true;b.textContent=tr('正在請海豹過來');await Promise.race([Promise.resolve(riders).then(()=>flock),rest_(12000)]).catch(()=>{});b.disabled=false;goText();if(mode!=='menu')return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}offerTilt.before(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
 const markView=n=>{for(const b of $('g-views').children)b.setAttribute('aria-pressed',b.dataset.view===n)};markView();$('g-views').onclick=e=>{const v=e.target.closest('button')?.dataset.view;if(v){garage.view(v);markView(v)}};
 $('p-on').onclick=()=>{if(pedals()&&!trainer.on&&!duel){if(trainer.state==='lost')trainer.hurry();else gearOpen();return}open('race');$('view').focus()};$('p-re').onclick=$('r-st').onclick=start;$('r-re').onclick=()=>{if(!tour())return start();if(leg===2)return stage(0).catch(fail);for(const r of race.riders)sums[r.name]+=race.guess(r);stage(leg+1).catch(fail)};$('r-menu').onclick=()=>via(toMenu);
 // a workout that is left on the way still shows what was ridden
@@ -187,10 +188,12 @@ $('b-pause').onclick=()=>pause();$('b-view').onclick=nextView;$('b-snd').onclick
 let was=[];function pad(k){const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return k;const b=i=>g.buttons[i]?.value||0,x=g.axes[0]||0,dz=Math.abs(x)<.12?0:(Math.abs(x)-.12)/.88;
  if(k){k.left=Math.max(k.left,x<0?dz:0,b(14)>.5?1:0);k.right=Math.max(k.right,x>0?dz:0,b(15)>.5?1:0);k.gas=Math.max(k.gas,b(7)>.1?1:0,b(0)>.5?1:0);k.brake=Math.max(k.brake,b(6)>.1?b(6):0,b(2)>.5?1:0);k.sprint=Math.max(k.sprint,b(1)>.5||b(5)>.5?1:0)}
  return k}
-const asking=()=>$('gear').open||$('room').open||$('about').open||$('log').open||$('plans').open;function padKeys(){if(asking())return;const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return;const now=g.buttons.map(b=>b.pressed),hit=i=>now[i]&&!was[i];
+const asking=()=>$('gear').open||$('room').open||$('about').open||$('log').open||$('plans').open||$('lean').open;function padKeys(){if(asking())return;const g=[...navigator.getGamepads?.()||[]].find(g=>g?.connected&&g.mapping==='standard');if(!g)return;const now=g.buttons.map(b=>b.pressed),hit=i=>now[i]&&!was[i];
  if(hit(9)){if(mode==='race')pause();else if(mode==='pause')$('p-on').click()}else if(hit(3)&&mode==='race')nextView();else if(hit(0)){if(mode==='garage')$('next').click();else if(mode==='menu'&&!$('go').disabled)$('go').click();else if(mode==='pause')$('p-on').click();else if(mode==='result')$('r-re').click()}peekPad=now[4]?1:was[4]?-1:0;if(peekPad)peek=peekPad>0?1:0;was=now}let peekPad=0;addEventListener('gamepadconnected',e=>{if(e.gamepad.mapping==='standard')$('pads').hidden=false});
 // ---- tilting the phone, for touch screens
 const tilt=new Tilt(store,touch,()=>!!race&&pedals());tilt.panel($('o-tilt'));tilt.panel($('p-tilt'),true);for(const id of['m-new','m-yes','m-join','m-go','m-hop'])$(id).addEventListener('click',()=>tilt.ready());
+// offered before the first ride alone; in a room, where the others wait, it is a line in the list instead
+const offerTilt=new TiltCard($('lean'),tilt,store,{pad:()=>[...navigator.getGamepads?.()||[]].some(g=>g?.connected&&g.mapping==='standard')});tilt.trying=$('m-tiltb').onclick=()=>offerTilt.open();$('lean').addEventListener('close',()=>roomShow());
 // ---- keys and touch
 const key={left:0,right:0,gas:0,brake:0,sprint:0},MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'sprint',ShiftLeft:'sprint',ShiftRight:'sprint'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||asking())return;const k=MAP[e.code];if(mode==='race'){if(k){key[k]=1;if(k==='left'||k==='right')thumbs=0;e.preventDefault();return}if(e.repeat)return;if(e.code==='KeyR'){e.preventDefault();session||race.roam?pause():start()}else if(session&&e.code==='KeyN')coach.skip();else if(session&&/^(Minus|NumpadSubtract)$/.test(e.code))coach.harder(-5);else if(session&&/^(Equal|NumpadAdd)$/.test(e.code))coach.harder(5);else if(holding()&&/^(Minus|NumpadSubtract|Equal|NumpadAdd)$/.test(e.code))holdBy(/Minus|Subtract/.test(e.code)?-5:5);else if(e.code==='KeyH'&&hintNow()){keysShow(false);say(tr('按鍵提示已關閉，可以在「更多設定」打開'),2600)}else if(e.code==='KeyC')nextView();else if(duel&&/^Digit[06-9]$/.test(e.code))shout((+e.code[5]||10)-6);else if(/^Digit[1-5]$/.test(e.code))setView(+e.code[5]-1);else if(e.code==='KeyB')peek=1;else if(e.code==='KeyM')mute();else if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();pause()}return}
@@ -313,7 +316,7 @@ const room=new Room({
  closed(t){if(duel?.at&&race.n===duel.n){for(const r of race.riders)if(r.net&&!r.done)r.out=1;if(mode==='race')say(tr('連線沒有恢復，你可以自己騎完'),4500);return}if(duel){duel=null;newRace();open('menu')}roomOpen()},
  async load(D,late){sound.wake();duel={...D,slot:D.field.findIndex(p=>p.id===room.id),at:0};const mine=duel,was=late?tab.get('seat'):null;warned=-1;Object.assign(pick,D.set,{mode:'race'});for(const m of marks)m();stages();if(!late)roomOpen();
   try{if(built===worldKey()&&world)newRace();else await setTrack(pick.track)}catch(e){console.error(e);if(duel===mine){quit();room.error=tr('賽道沒有載入成功，請再試一次。');roomShow()}return}
-  if(duel!==mine||race.n!==D.n)return;last=performance.now();acc=0;$('room').close();open('race');put('g-up','');put('g-dn','');
+  if(duel!==mine||race.n!==D.n)return;last=performance.now();acc=0;offerTilt.close();$('room').close();open('race');put('g-up','');put('g-dn','');
   // what happened while the road was being built
   for(const[id,a]of room.last)rider(D.n,id)&&race.hear(seat(id),a);for(const o of room.log){if(o.t==='sprint'&&o.id===room.id)race.cross(race.me,o.k,o.time);else if(o.t==='sprint'||o.t==='fin'||o.t==='out')tell_[o.t](o.n,o.id,o.t==='fin'?o.time:o.k,o.t==='fin'?o.tally:o.time)}
   if(late){race.enter(room.clock,was?.code===room.code&&was.n===D.n?{...was,laps:was.laps.map(t=>t??Infinity)}:undefined);race.since={clock:race.clock,prog:race.me.prog};prev=race.riders.map(snap);camYaw=race.me.h;showLap();say(was?.n===D.n?tr('回到剛才的位置'):tr('從隊伍後面加入'),2600)}
@@ -362,7 +365,7 @@ const KIND=Kind.NAMES;
 // in a trainer room: what this rider still needs before they can ride
 function needShow(){const watt=room.set?.kind==='watt',help=gearHelp();put('m-needt',!watt?tr('這間是一般版，感測器只顯示數字，不影響車速。'):trainer.on?tr`功率來自${SLOTS[trainer.source('watts')]||tr('感測器')}：${figures()}`:help||tr('連上訓練台或功率計才能騎。只有踏頻感測器不夠，因為它沒有功率。'));put('m-gear',help?tr('怎麼辦'):trainer.any?tr('設定'):tr('連接'));$('m-gear').hidden=!watt&&!trainer.any}
 function roomShow(){const on=room.in,wait=room.state==='wait',lost=room.state==='lost',host=room.host,P=room.players,S=room.set,watt=on&&S?.kind==='watt',building=!!duel&&!duel.at,fit=P.filter(p=>!p.away&&room.may(p)).length,old=on&&P.some(p=>!room.knows(p)),riding=P.filter(p=>p.busy&&!room.over(p.id)).length,mine_=room.me,back=!!mine_?.seat,R=document.documentElement.classList;R.toggle('inroom',on);R.toggle('guest',on&&!host);R.toggle('wattroom',watt);if(on&&host&&pick.mode!=='race'){pick.mode='race';for(const m of marks)m();stages();if(world&&!duel)newRace()}
- put('b-room-t',on?tr`${KIND[S?.kind]||''}房間 ${room.code.toUpperCase()}，${P.length} 人`:tr('開房間，傳連結邀請'));put('b-palt',on?tr`${KIND[S?.kind]||''}房間`:tr('和朋友一起騎'));put('b-paln',on?tr`${room.code.toUpperCase()}，${P.length} 人`:lobby.up&&!asked&&lobby.rooms.some(r=>r.n<6)?tr`有 ${lobby.rooms.filter(r=>r.n<6).length} 間公開的房間，也可以自己開`:tr('開房間，傳連結邀請'));if(!$('go').disabled)goText();put('m-title',on&&S?tr`${KIND[S.kind]}房間`:asked?tr('朋友邀你一起騎'):tr('和朋友一起騎'));$('m-inv').hidden=on||!asked;$('m-yes').disabled=wait;put('m-yes',tr`加入房間 ${asked.toUpperCase()}`);$('m-out').hidden=on||!!asked;$('m-in').hidden=!on;$('m-acts').hidden=!on&&!wait;$('m-go').hidden=!on||!host;$('m-edit').hidden=!on||!host||building;$('m-new').disabled=$('m-join').disabled=wait;put('m-new',wait?tr('正在開房間'):tr('開房間'));for(const b of kinds)b.setAttribute('aria-pressed',b.dataset.kind===pick.kind);trShow();R.toggle('hosting',on&&host);$('m-who').hidden=$('m-go-on').hidden=!on;$('m-you').hidden=wait;if(on)sendShow();put('m-s1',host?tr('把連結傳給朋友'):tr('再找朋友來'));put('m-s2',P.length<2?tr('朋友點開連結，就會出現在這裡'):tr`房間裡有 ${P.length} 個人`);put('m-s3',host?tr('選賽道，按開始'):tr('房主選的賽道'));pubShow();$('m-err').hidden=!room.error;put('m-err',room.error);put('m-no',room.code);put('m-leave',wait?tr('取消'):tr('離開房間'));
+ put('b-room-t',on?tr`${KIND[S?.kind]||''}房間 ${room.code.toUpperCase()}，${P.length} 人`:tr('開房間，傳連結邀請'));put('b-palt',on?tr`${KIND[S?.kind]||''}房間`:tr('和朋友一起騎'));put('b-paln',on?tr`${room.code.toUpperCase()}，${P.length} 人`:lobby.up&&!asked&&lobby.rooms.some(r=>r.n<6)?tr`有 ${lobby.rooms.filter(r=>r.n<6).length} 間公開的房間，也可以自己開`:tr('開房間，傳連結邀請'));if(!$('go').disabled)goText();put('m-title',on&&S?tr`${KIND[S.kind]}房間`:asked?tr('朋友邀你一起騎'):tr('和朋友一起騎'));$('m-inv').hidden=on||!asked;$('m-yes').disabled=wait;put('m-yes',tr`加入房間 ${asked.toUpperCase()}`);$('m-out').hidden=on||!!asked;$('m-in').hidden=!on;$('m-acts').hidden=!on&&!wait;$('m-go').hidden=!on||!host;$('m-tilt').hidden=!on||watt||!touch||tilt.wanted||tilt.state==='never';$('m-edit').hidden=!on||!host||building;$('m-new').disabled=$('m-join').disabled=wait;put('m-new',wait?tr('正在開房間'):tr('開房間'));for(const b of kinds)b.setAttribute('aria-pressed',b.dataset.kind===pick.kind);trShow();R.toggle('hosting',on&&host);$('m-who').hidden=$('m-go-on').hidden=!on;$('m-you').hidden=wait;if(on)sendShow();put('m-s1',host?tr('把連結傳給朋友'):tr('再找朋友來'));put('m-s2',P.length<2?tr('朋友點開連結，就會出現在這裡'):tr`房間裡有 ${P.length} 個人`);put('m-s3',host?tr('選賽道，按開始'):tr('房主選的賽道'));pubShow();$('m-err').hidden=!room.error;put('m-err',room.error);put('m-no',room.code);put('m-leave',wait?tr('取消'):tr('離開房間'));
  const mayRide=!watt||trainer.on;$('m-hop').hidden=!on||lost||building||!!duel||!mayRide||!(room.roomy||back);put('m-hop',back?tr('回到騎乘'):tr('加入這場團騎'));$('m-go').disabled=fit<2||building||lost;put('m-go',building?tr('準備中'):P.length<2?tr('等朋友加入'):fit<2?(old?tr('等朋友重新整理'):tr('等大家連好功率')):riding?tr`重新開始（${fit} 人）`:tr`開始（${fit} 人）`);
  put('m-state',wait?room.note||tr('正在連線'):!on?(asked?inviteText:''):lost?tr('連線中斷，正在重新連'):building?tr('正在鋪路，大家都好了就倒數'):newsText&&P.length<2?newsText+tr('。'):back?(mayRide?tr('你的位置還留著。'):tr('你的位置還留著，連上功率就能回去。')):host?(P.length<2?tr('房間開好了。'):riding?tr('還有人在騎。重新開始會讓全部的人回到起點。'):old?tr('有人開的是舊版頁面，重新整理後才能一起騎長途。'):watt&&fit<P.length?tr('還沒有功率的人會留在房間裡，連上就能騎。'):tr('人到齊就按開始。')):room.roomy?(mayRide?tr('團騎正在進行，可以中途加入。'):tr('團騎正在進行，連上功率就能中途加入。')):riding?(mayRide?tr('他們還在騎，下一場就能一起出發。'):tr('他們正在騎。')):tr('等房主按開始。'));
  $('m-list').replaceChildren(...P.map(p=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('small');a.textContent=p.name;c.textContent=[p.wins>0?tr`${p.wins} 勝`:'',bikeText(p.look)].filter(Boolean).join(tr('，'));a.append(c);b.textContent=[p.id===room.id?tr('你'):'',p.host?tr('房主'):'',watt?(p.watt?tr('有功率'):tr('還沒有功率')):'',on&&!room.knows(p)?tr('頁面是舊版'):'',p.away?tr('重新連線中'):building&&p.busy?(p.ok?tr('準備好了'):mine_?.ok?tr('正在鋪路'):''):p.busy&&!building?(room.over(p.id)?tr('騎完了'):tr('還在騎')):''].filter(Boolean).join(tr('，'));if(p.id===room.id)li.className='me';li.append(a,b);return li}),...(on&&P.length<2?[Object.assign(document.createElement('li'),{className:'empty',textContent:tr('等朋友加入')})]:[]));
@@ -395,7 +398,7 @@ $('d-name').value=myName();$('d-name').oninput=()=>dareLink();$('d-name').onchan
 $('d-copy').onclick=async()=>{const l=dareLink(),t=tr`${TRACKS[race.key].name} ${race.laps} 圈，我騎了 ${fmt(race.me.done,2)}，換你`;if(handOver)try{await navigator.share({title:tr('來追我的影子'),text:t,url:l});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(l);$('d-copy').textContent=tr('已複製，貼給朋友')}catch{$('d-copy').textContent=tr('複製不了，請按「用 LINE 傳」');$('d-line').hidden=false}};
 // the choices of the ride are taken over at once, so the right road is the first one built
 function daring(){const q=new URLSearchParams(location.search);if(q.get('room'))return;const d=Dare.read(q.get('dare'));if(!d||!Dare.shadow(d,new Track(d.track,d.dir==='b')))return;dare={...d,name:cleanName(q.get('by'))};delete pick.kept;Object.assign(pick,{track:d.track,dir:d.dir,laps:d.laps,mode:'trial'});for(const m of marks)m();stages();dareShow(false)}
-$('d-go').onclick=()=>{sound.wake();const b=$('d-go'),go=()=>{if(!$('dare').open)return;if($('go').disabled){b.disabled=true;b.textContent=tr('正在鋪路');setTimeout(go,200);return}b.disabled=false;b.textContent=tr('接受挑戰');$('dare').close();tilt.ready(()=>via(start))};go()};
+$('d-go').onclick=()=>{sound.wake();const b=$('d-go'),go=()=>{if(!$('dare').open)return;if($('go').disabled){b.disabled=true;b.textContent=tr('正在鋪路');setTimeout(go,200);return}b.disabled=false;b.textContent=tr('接受挑戰');$('dare').close();offerTilt.before(()=>via(start))};go()};
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000)room.wake()});
 let inviteText='';function invited(){const c=cleanCode(new URLSearchParams(location.search).get('room')),was=tab.get('room');if(c.length!==6)return;asked=c;$('m-code').value=c;{const w=new URLSearchParams(location.search).get('kind')==='watt';inviteText=w?tr('朋友邀你進訓練台版房間。')+(gearHelp()||tr('要連訓練台或功率計才能騎，進房後再連也可以。')):tr('朋友邀你進一般版房間。用手機螢幕、鍵盤或手把就能騎。')}roomOpen();if(was?.code===c&&tab.get('key'))room.join(c,mine(),was.n);}
 addEventListener('pagehide',()=>{lobby.bye();room.leave(true)});addEventListener('pageshow',e=>{if(e.persisted)invited()});
