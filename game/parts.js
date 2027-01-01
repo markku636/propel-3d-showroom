@@ -1,13 +1,18 @@
-// Parts to change on the own bike: names, sizes and weights are from Giant's and CADEX's public pages (docs/game.md lists them). Nobody publishes what one part does to the speed, so every effect here is a setting of this game, small on purpose.
+// Parts to change on the own bike: names, sizes and weights are from Giant's, CADEX's and Shimano's public pages (docs/game.md lists them). Nobody publishes what one part does to the speed, so every effect here is a setting of this game, small on purpose.
 // Each part is described on its own; what counts is the difference from the part that the bike comes with. A bike with its own parts rides exactly as it did before there was a choice.
 import {BIKES} from './paint.js?v=12292400';
 import {pull,BIKE,FLAT} from './physics.js?v=12312211';
-// g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
+// by: who makes it. g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
 export const PARTS={
  wheels:{name:'輪組',list:{
-  max40:{name:'CADEX Max 40',spec:'框高 40 mm，1249 克',say:'最輕，爬坡和加速最好',g:1249,air:0,push:1.8,climb:9,rim:40},
-  ultra50:{name:'CADEX Ultra 50',spec:'框高 50 mm，1349 克',say:'平路和爬坡都不錯',g:1349,air:-1.8,rim:50},
-  slr65:{name:'Giant SLR 1 65',spec:'框高 65 mm，1639 克',say:'平路最快，比較重，轉彎比較鈍',g:1639,air:-3.8,grip:-1.5,push:-1.5,climb:-8,rim:65}}},
+  max40:{by:'CADEX',name:'Max 40',spec:'框高 40 mm，1249 克',say:'爬坡和加速都好',g:1249,air:0,push:1.8,climb:9,rim:40},
+  max50:{by:'CADEX',name:'Max 50',spec:'框高 50 mm，1290 克',say:'同框高裡最輕',g:1290,air:-1.6,push:1.1,climb:5.5,rim:50},
+  ultra50:{by:'CADEX',name:'Ultra 50',spec:'框高 50 mm，1349 克',say:'平路爬坡都不錯',g:1349,air:-1.8,rim:50},
+  cadex65:{by:'CADEX',name:'65 Disc',spec:'框高 65 mm，1501 克',say:'平路很快',g:1501,air:-3.5,grip:-1.4,push:-.9,climb:-4.5,rim:65},
+  c36:{by:'Shimano DURA-ACE',name:'C36',spec:'框高 36 mm，1172 克',say:'最輕，爬坡最好',g:1172,air:.6,push:2.4,climb:11,rim:36},
+  c50:{by:'Shimano DURA-ACE',name:'C50',spec:'框高 50 mm，1302 克',say:'什麼路都好騎',g:1302,air:-1.7,push:.9,climb:4.5,rim:50},
+  c60:{by:'Shimano DURA-ACE',name:'C60',spec:'框高 60 mm，1391 克',say:'平路快又不重',g:1391,air:-2.9,grip:-1,push:-.4,climb:-1.5,rim:60},
+  slr65:{by:'Giant',name:'SLR 1 65',spec:'框高 65 mm，1639 克',say:'平路最快，最重',g:1639,air:-3.8,grip:-1.5,push:-1.5,climb:-8,rim:65}}},
  tyres:{name:'輪胎',list:{
   cotton:{name:'CADEX Aero Cotton',spec:'棉質胎體，320 TPI',say:'滾得最快，抓地少一點',roll:-10,grip:-4},
   race:{name:'CADEX Race GC',spec:'30 mm，240 TPI',say:'過彎穩，滾得也不慢',roll:2,grip:1.5},
@@ -53,16 +58,22 @@ const $=id=>document.getElementById(id);
 export class Fitting{
  // on.changed(): the choice is another one; on.rider(): {kg, watts} for the example with a trainer
  constructor(pick,store,on){Object.assign(this,{pick,store,on,shown:false});
-  $('f-list').innerHTML=KINDS.map(k=>`<section><h3>${PARTS[k].name}</h3><div role="group" aria-label="${PARTS[k].name}" data-k="${k}">${[['',null],...Object.entries(PARTS[k].list)].map(([v,p])=>`<button type="button" data-v="${v}"><b>${p?p.name:'原廠'}</b><small>${p?p.spec:''}</small><small>${p?p.say:''}</small></button>`).join('')}</div></section>`).join('');
-  $('f-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k;if(this.now[k]===b.dataset.v)return;this.set({...this.now,[k]:b.dataset.v})};
+  // a wheel seen from the side, its rim drawn a little deeper than it is, to tell them apart
+  const ring=d=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" class="t"/><circle cx="32" cy="32" r="${(29-d*.07).toFixed(1)}" stroke-width="${(d*.14).toFixed(1)}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r=29-d*.14;return`<path d="M32 32L${(32+Math.cos(a)*r).toFixed(1)} ${(32+Math.sin(a)*r).toFixed(1)}"/>`}).join('')}</svg>`;
+  this.ring=ring;$('f-tabs').innerHTML=KINDS.map(k=>`<button type="button" data-k="${k}">${PARTS[k].name}</button>`).join('');$('f-tabs').onclick=e=>{const b=e.target.closest('button');if(b)this.turn(b.dataset.k)};
+  const card=(k,v,p)=>`<button type="button" data-v="${v}">${k==='wheels'?`<span class="ring">${ring(p?p.rim:0)}</span>`:''}<b>${p?p.name:'原廠'}</b><small>${!p?'':k==='wheels'?`${p.rim} mm，${p.g} 克`:p.spec}</small><small>${p?p.say:''}</small></button>`;
+  $('f-list').innerHTML=KINDS.map(k=>{const l=Object.entries(PARTS[k].list);let by='';return`<div role="group" aria-label="${PARTS[k].name}" data-k="${k}"${k==='wheels'?' class="rims"':''}>${card(k,'',null)}${l.map(([v,p])=>(p.by&&p.by!==by?`<h3>${by=p.by}</h3>`:'')+card(k,v,p)).join('')}</div>`}).join('');
+  $('f-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('[data-k]').dataset.k;if(this.now[k]===b.dataset.v)return;this.set({...this.now,[k]:b.dataset.v})};
   $('b-parts').onclick=()=>this.open();$('f-ok').onclick=()=>this.close();$('f-old').onclick=()=>this.set(clean());addEventListener('keydown',e=>{if(this.shown&&e.code==='Escape'&&!$('garage').hidden)this.close()})}
  get now(){return clean(this.store.get('parts-'+this.pick.bike,null))}
  set(o){this.store.set('parts-'+this.pick.bike,o);this.mark();this.on.changed()}
+ turn(k){this.kind=k;for(const b of $('f-tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);for(const g of $('f-list').children)g.hidden=g.dataset.k!==k;$('fits').scrollTop=$('f-list').scrollTop=0;if(k==='wheels')this.on.side?.();$('f-list').querySelector(`[data-k=${k}] [aria-pressed=true]`)?.scrollIntoView({block:'nearest'})}
  get effect(){return effect(this.pick.bike,this.now)}
- open(){this.panel(true);this.mark();$('f-t').focus({preventScroll:true})}
+ open(){this.panel(true);this.mark();this.turn('wheels');$('f-t').focus({preventScroll:true})}
  close(){this.panel(false);$('b-parts').focus({preventScroll:true})}
  panel(on){this.shown=on;$('g-panel').hidden=on;$('fits').hidden=!on;$('garage').classList.toggle('shopping',on);$('f-list').scrollTop=0;$('fits').scrollTop=0;this.on.moved?.()}
  mark(){const o=this.now,bike=this.pick.bike,n=changed(o),e=this.effect,{kg,watts}=this.on.rider(),l=tell(BIKES[bike].ride,e),s=[steady(watts,kg,0),steady(watts,kg,0,e),steady(watts,kg,.05),steady(watts,kg,.05,e)].map(v=>v.toFixed(1));
-  for(const g of $('f-list').querySelectorAll('[data-k]')){g.firstElementChild.querySelector('small').textContent=stockOf(bike,g.dataset.k);for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===o[g.dataset.k])}
+  for(const g of $('f-list').children){const k=g.dataset.k,first=g.firstElementChild;first.querySelector('small').textContent=stockOf(bike,k);if(k==='wheels'){const s=STOCK[bike].wheels;first.querySelector('.ring').innerHTML=this.ring(s.rim);first.querySelector('small').textContent=`${s.spec}，框高 ${s.rim} mm`}for(const b of g.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===o[k])}
+  for(const b of $('f-tabs').children)b.classList.toggle('new',!!o[b.dataset.k])
   $('f-play').textContent=n?l.join('，')||'和原廠一樣':'全部是原廠零件';$('f-watt').textContent=`${watts} W 平路 ${s[1]} km/h，5% 上坡 ${s[3]} km/h`+(n?`（原廠 ${s[0]} 和 ${s[2]}）`:'');$('f-old').disabled=!n}
 }

@@ -21,7 +21,7 @@ import {Podium} from './podium.js?v=12311213';
 import {Replay} from './replay.js?v=12290900';
 import {Trainer,SLOTS} from './trainer.js?v=12311232';
 import * as Ride from './ride.js?v=12311413';
-import {Fitting,mount,changed} from './parts.js?v=12312211';
+import {Fitting,mount,changed} from './parts.js?v=01011020';
 import * as Goals from './goals.js?v=12312211';
 import {Coach} from './coach.js?v=12311225';
 import * as Progress from './progress.js?v=12311413';
@@ -126,7 +126,7 @@ const BAR=['極速','加速','過彎','體力恢復'],MOVES=[['top',9],['push',4
 function bikeInfo(){const b=BIKES[pick.bike],e=fitting.effect,n=changed(fitting.now);put('g-parts',n?`換了 ${n} 樣零件`:'原廠零件');$('g-spec').textContent=b.spec;$('bars').innerHTML=BAR.map((n,i)=>`<dt>${n}</dt><dd><i style="width:${clamp(b.bars[i]+(e[MOVES[i][0]]-1)*100*MOVES[i][1],30,100)}%"></i></dd>`).join('');shop.show()}
 let dressing=null;const repaint=(live=false)=>{const g=read(pick.prod)?.bike;if(garage&&g&&!light.has(g)){const j=wait.begin(`正在下載 ${BIKES[g].name}`);let n=0;light.get(g,k=>j.say('',(n+=k)/bytes('light',g))).then(()=>j.end(),async()=>{await j.fail('這台車沒有下載成功，看一下網路');j.end();repaint()})}
  peloton?.paint(pick.prod).catch(()=>{});if(garage){garage.live=live;garage.paint(pick.prod).catch(e=>console.warn('model',e))}room.tellMe({look:lookCode()})},shop=new Shop(pick,store,repaint),wardrobe=new Wardrobe(store,()=>{if(wardrobe.on&&garage&&!garage.crew&&!dressing){dressing=wait.begin('正在準備騎士');const done=()=>{dressing?.end();dressing=null};(riders??=ridersIn()).then(done,done)}peloton?.suit(wardrobe.code);garage?.rider(wardrobe.on||riding);room.tellMe({kit:older(wardrobe.code),suit:wardrobe.code})},near=>{if(garage){garage.near=near;garage.look(near)}},()=>pick.prod,()=>ridden());
-fitting=new Fitting(pick,store,{rider:()=>({kg:gear.kg,watts:gear.ftp}),moved:()=>bikeInfo(),changed:()=>{bikeInfo();rims();if(world)newRace()}});
+fitting=new Fitting(pick,store,{rider:()=>({kg:gear.kg,watts:gear.ftp}),moved:()=>bikeInfo(),side:()=>{garage?.view('side');markView('side')},changed:()=>{bikeInfo();rims();if(world)newRace()}});
 let wasBike=pick.bike;seg('o-bike',Object.entries(BIKES).map(([k,b])=>[k,b.name]),'bike',()=>{store.set('prod-'+wasBike,pick.prod);wasBike=pick.bike;pick.prod=safe(store.get('prod-'+pick.bike,''),pick.bike);store.set('pick',pick);bikeInfo();repaint();world&&newRace()});bikeInfo();
 seg('o-level',Object.entries(LEVELS).map(([k,l])=>[k,l.name]),'level',()=>world&&newRace());
 {const el=$('o-tier');el.innerHTML=['低','中','高'].map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.v===tier)};mark();el.onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===tier)return;const was=tier;tier=+b.dataset.v;store.set('tier',tier);plain=lean=false;setPixels();mark();moreText();if(!touch||(was<1)!==(tier<1))setTrack(pick.track).catch(fail)}}
