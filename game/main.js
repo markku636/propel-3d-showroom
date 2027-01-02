@@ -1,43 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01021229';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01021240';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01021229';
-import * as Kind from './kind.js?v=01021229';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021229';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021229';
-import {NIGHT} from './human.js?v=01021229';
-import {older,read as readKit} from './kits.js?v=01021229';
-import {Wardrobe} from './wardrobe.js?v=01021229';
-import {buildWorld} from './world.js?v=01021229';
-import {BIKES} from './paint.js?v=01021229';
+import {TRACKS,Track,wrap} from './track.js?v=01021240';
+import * as Kind from './kind.js?v=01021240';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021240';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021240';
+import {NIGHT} from './human.js?v=01021240';
+import {older,read as readKit} from './kits.js?v=01021240';
+import {Wardrobe} from './wardrobe.js?v=01021240';
+import {buildWorld} from './world.js?v=01021240';
+import {BIKES} from './paint.js?v=01021240';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01021229';
-import {Shop} from './shop.js?v=01021229';
-import {Garage} from './garage.js?v=01021229';
+import {safe,read,nameOf} from './finish.js?v=01021240';
+import {Shop} from './shop.js?v=01021240';
+import {Garage} from './garage.js?v=01021240';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01020640';
-import {Street} from './street.js?v=01021229';
+import {Street} from './street.js?v=01021240';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
 import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01021229';
-import * as Ride from './ride.js?v=01021229';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01021229';
-import * as Goals from './goals.js?v=01021229';
-import {Coach} from './coach.js?v=01021229';
-import * as Progress from './progress.js?v=01021229';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021229';
-import {Lobby} from './lobby.js?v=01021229';
+import {Trainer,SLOTS} from './trainer.js?v=01021240';
+import * as Ride from './ride.js?v=01021240';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01021240';
+import * as Goals from './goals.js?v=01021240';
+import {Coach} from './coach.js?v=01021240';
+import * as Progress from './progress.js?v=01021240';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021240';
+import {Lobby} from './lobby.js?v=01021240';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Tilt} from './tilt.js?v=01021229';
-import {TiltCard} from './tiltcard.js?v=01021229';
-import {Card} from './card.js?v=01021229';
-import {NAME} from './name.js?v=01021229';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021229';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021229';
+import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021240';
+import {TiltCard} from './tiltcard.js?v=01021240';
+import {Card} from './card.js?v=01021240';
+import {NAME} from './name.js?v=01021240';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021240';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021240';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -73,6 +73,12 @@ let riding=false,overRide=()=>{};
 async function ridden(){if(riding||matchMedia('(prefers-reduced-motion:reduce)').matches)return;riding=true;const box=$('w-show'),say=box.firstElementChild,seal=!!readKit(wardrobe.code)?.seal,end=()=>{if(!riding)return;riding=false;removeEventListener('keydown',key,true);box.hidden=true;$('garage').classList.remove('riding');garage.stop();garage.rider(wardrobe.on);if(mode==='garage'&&!wardrobe.on)$('next').focus({preventScroll:true})},key=e=>{if(['Enter','Space','Escape'].includes(e.code)){e.preventDefault();e.stopPropagation();end()}};overRide=end;
  addEventListener('keydown',key,true);$('w-skip').onclick=end;$('garage').classList.add('riding');say.textContent='';box.hidden=false;garage.rider(true);const t0=performance.now();while(riding&&(!garage.crew||sealed())&&performance.now()-t0<9000)await rest_(80);if(!riding)return;if(!garage.crew||sealed()){end();return}
  garage.rider(true);say.textContent=seal?tr('海豹上車了'):tr('準備出發');garage.show_(end)}
+// a phone held another way: alone the ride stands still and counts down again, with others the bike keeps to the road by itself for a moment
+const heldAs=()=>(innerWidth>innerHeight?'l':'p')+turned(),turn_=new Turn(heldAs());let leftAs='';
+function phoneTurned(){if(!touch)return;const riding=mode==='race'&&race?.phase==='race',s=turn_.to(heldAs(),{riding,together:riding&&!!duel});if(turn_.at[0]==='l'){$('turn').hidden=true;store.set('sideways',true)}if(!s)return;for(const k in key)key[k]=0;held.clear();turn();tilt.aim.centre();cut=1;say(s==='hold'?tr('手機轉向了，倒數完繼續騎'):tr('畫面轉好之前，車子會自己騎直'),s==='hold'?2400:1500)}
+if(touch){addEventListener('resize',phoneTurned);addEventListener('orientationchange',phoneTurned);screen.orientation?.addEventListener?.('change',phoneTurned)}
+// the hint that the game can be held sideways: on a phone held upright, once a visit, until somebody has done it. An iPhone turns the picture only by itself, a page cannot
+let hinted=false;function turnHint(){const on=touch&&!hinted&&mode==='menu'&&turn_.at[0]==='p'&&Math.min(innerWidth,innerHeight)<=560&&store.get('sideways',false)!==true;$('turn').hidden=!on;if(!on)return;hinted=true;$('turn').lastElementChild.textContent=APPLE()?tr('轉不過去時，先到控制中心關掉直向鎖定'):tr('轉不過去時，先打開手機的自動旋轉');setTimeout(()=>$('turn').hidden=true,7000)}
 const small_=matchMedia('(max-width:560px),(max-height:520px) and (orientation:landscape)');if(touch)$('g-hint').textContent=tr('拖曳轉動，兩指放大');
 function garageFree(){const H=innerHeight,W=innerWidth;if(riding){const b=$('w-show').getBoundingClientRect().top;return{top:H*.04,h:Math.max(80,b-H*.04-18),x:0,w:W,H,W}}const p=$(shop.on?'shop':wardrobe.on?'suits':fitting?.shown?'fits':'g-panel').getBoundingClientRect(),side=p.left>1,v=$('g-views').getBoundingClientRect(),snug=small_.matches,t=snug?$('garage').querySelector('header').getBoundingClientRect().bottom:Math.min(46,H*.07),b=snug&&v.height?v.top:side?H-t:p.top;return{top:t,h:Math.max(80,b-t),x:0,w:side?p.left:W,H,W,snug}}
 const getJSON=pullJSON;
@@ -173,7 +179,7 @@ const sorry=t=>new Promise(r=>{$('load').hidden=false;$('load').classList.remove
 function fail(e){console.error(e);sorry(tr('這裡出了問題，沒有準備好')).then(()=>location.reload())}
 // close to the camera and not in a hurry (menu, pause, replay): the choosing screen lends its finely made bike
 let lent=false;function lend(on){on=on&&tier>0&&!plain&&!!garage?.fine&&garage.bike!==garage.proxy;if(on===lent)return;lent=on;const to=on?scene:garage.scene;for(const m of garage.bike.all)to.add(m);if(!on)garage.bike.place(garage.P);garage.bike.vis(true);peloton.bike.vis(!on)}
-function open(m){if(m!=='garage')overRide();if(m==='garage')lend(false);if(m!=='pause')cutOff=false;mode=m;$('menu').hidden=m!=='menu';$('garage').hidden=m!=='garage';if(garage)garage.active=m==='garage';rims();$('hud').hidden=['menu','load','garage','result','pause'].includes(m);$('pad').hidden=!(touch&&m==='race');$('pause').hidden=m!=='pause';$('res').hidden=m!=='result';peek=0;for(const k in key)key[k]=0;held.clear();for(const b of $('pad').children)b.classList.remove('on');size();if(m!=='garage'){cam.near=.12;cam.far=2500}cam.updateProjectionMatrix();if(m==='menu')best();awake(m==='race'&&pedals());if(m!=='race')trainer.flat();tilt.hold(m)}
+function open(m){if(m==='pause')leftAs=turn_.held?'':turn_.at;turn_.drop();if(m!=='garage')overRide();if(m==='garage')lend(false);if(m!=='pause')cutOff=false;mode=m;$('menu').hidden=m!=='menu';$('garage').hidden=m!=='garage';if(garage)garage.active=m==='garage';rims();$('hud').hidden=['menu','load','garage','result','pause'].includes(m);$('pad').hidden=!(touch&&m==='race');$('pause').hidden=m!=='pause';$('res').hidden=m!=='result';peek=0;for(const k in key)key[k]=0;held.clear();for(const b of $('pad').children)b.classList.remove('on');size();if(m!=='garage'){cam.near=.12;cam.far=2500}cam.updateProjectionMatrix();if(m==='menu')best();awake(m==='race'&&pedals());if(m!=='race')trainer.flat();tilt.hold(m);turnHint()}
 function teachText(){$('b-teach').textContent=lesson.over?tr('下一場再教一次怎麼騎'):tr('下一場會邊騎邊教')}$('b-teach').onclick=()=>{lesson.done.clear();lesson.onlearn();teachText()};
 // a short dip to the ground colour between screens
 let veilT=0;function via(f){if(testing||matchMedia('(prefers-reduced-motion:reduce)').matches){f();return}clearTimeout(veilT);$('veil').classList.add('on');veilT=setTimeout(()=>{f();requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').classList.remove('on')))},290)}
@@ -183,7 +189,7 @@ function start(){if(duel){if(mode==='result'){if(rematch()){sound.wake();room.be
 function toMenu(){if(duel){quit();return}if(tour()&&(race.key!=='mountain'||leg)){leg=0;sums.fill(0);if(race.key!=='mountain'){pick.track='mountain';setTrack('mountain').then(stages).catch(fail)}}newRace();open('menu')}
 $('go').onclick=async()=>{sound.wake();if(room.in){roomOpen();return}if(sealed()){const b=$('go');b.disabled=true;b.textContent=tr('正在請海豹過來');await Promise.race([Promise.resolve(riders).then(()=>flock),rest_(12000)]).catch(()=>{});b.disabled=false;goText();if(mode!=='menu')return}if(tour()){leg=0;sums.fill(0)}if(planned()&&!trainer.on){start();return}offerTilt.before(()=>via(start))};$('next').onclick=()=>shop.on?shop.close():wardrobe.on?wardrobe.close():fitting.shown?fitting.close():via(()=>{open('menu')});$('back').onclick=()=>via(()=>open('garage'));
 const markView=n=>{for(const b of $('g-views').children)b.setAttribute('aria-pressed',b.dataset.view===n)};markView();$('g-views').onclick=e=>{const v=e.target.closest('button')?.dataset.view;if(v){garage.view(v);markView(v)}};
-$('p-on').onclick=()=>{if(pedals()&&!trainer.on&&!duel){if(trainer.state==='lost')trainer.hurry();else gearOpen();return}open('race');$('view').focus()};$('p-re').onclick=$('r-st').onclick=start;$('r-re').onclick=()=>{if(!tour())return start();if(leg===2)return stage(0).catch(fail);for(const r of race.riders)sums[r.name]+=race.guess(r);stage(leg+1).catch(fail)};$('r-menu').onclick=()=>via(toMenu);
+$('p-on').onclick=()=>{if(pedals()&&!trainer.on&&!duel){if(trainer.state==='lost')trainer.hurry();else gearOpen();return}open('race');if(touch&&!duel&&race.phase==='race'&&leftAs!==turn_.at){turn_.hold();tilt.aim.centre()}$('view').focus()};$('p-re').onclick=$('r-st').onclick=start;$('r-re').onclick=()=>{if(!tour())return start();if(leg===2)return stage(0).catch(fail);for(const r of race.riders)sums[r.name]+=race.guess(r);stage(leg+1).catch(fail)};$('r-menu').onclick=()=>via(toMenu);
 // a workout that is left on the way still shows what was ridden
 const worth=()=>session&&!session.done&&session.t>=60||race.roam&&race.clock>=60;
 $('p-menu').onclick=()=>{if(worth()){endRide(false);race.me.done=race.clock;race.phase='done';finishAt=performance.now()-9e3;result();return}via(toMenu)};
@@ -207,7 +213,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||asking())retur
  if(e.repeat)return;if(e.code==='Enter'&&!document.activeElement?.closest('button')){if(mode==='garage')$('next').click();else if(mode==='menu')$('go').click()}if(mode==='pause'){if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();$('p-on').click()}else if(e.code==='KeyR')start()}else if(mode==='result'&&e.code==='KeyR')start()});
 addEventListener('keyup',e=>{if(e.code==='KeyB')peek=0;const k=MAP[e.code];if(k){key[k]=0;if(mode==='race')e.preventDefault()}});
 // on real watts a click in another window does not stop the ride, only hiding the page does
-addEventListener('blur',()=>{for(const k in key)key[k]=0;held.clear();peek=0;if(!pedals())pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+addEventListener('blur',()=>{for(const k in key)key[k]=0;held.clear();peek=0;if(!pedals()&&!tilt.asking)pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 // what steered last: 1 the buttons on the screen, 0 keys or a pad, which want quicker bars
 let thumbs=touch?1:0;
 // left and right are one pair: a thumb that slides over to the other button steers the other way without being lifted
@@ -511,13 +517,14 @@ function aheadView(r){const b=$('ahead').getBoundingClientRect(),fx=Math.cos(r.h
 const FIX=1/120,snap=r=>({x:r.x,y:r.y,z:r.z,h:r.h,lean:r.lean+(r.sway||0),crank:r.crank,wheel:r.wheel,steer:r.steer,twist:r.twist||0});let prev=[],acc=0,last=0,slow=0,fast=0;const shown=Array.from({length:6},()=>({}));
 // the rules, for the time that has passed
 function advance(dt,now){const most=duel?260:14;
- acc+=dt;const hand=pad({...key});if(hand.left!==key.left||hand.right!==key.right)thumbs=0;const inp=tilt.steer(hand,dt,{settle:race.phase==='grid'||race.phase==='count',live:mode==='race'});inp.soft=!thumbs?0:tilt.state==='on'&&!key.left&&!key.right?2:1;if(touch)inp.gas=key.brake||mode==='pause'?0:1;if(pedals()){inp.watts=trainer.watts;inp.cadence=trainer.cadence;const w=race.phase!=='race'||mode!=='race'?null:holding()?gear.holdw:erg()&&session&&session.state==='on'&&!session.done?session.want():null;if(w!==null){const was=trainer.eased;if(trainer.hold(w)&&!was)say(session?tr('轉速太低，先幫你放輕。踩快一點就會回到課表'):tr('轉速太低，先幫你放輕。踩快一點就會恢復'),3500)}else if(gear.slope&&!session&&race.phase==='race'&&mode==='race')trainer.slope((shown[race.riders.indexOf(race.me)].grade||0)*gear.feel);else trainer.flat()}if(session&&race.phase==='race'&&mode==='race'&&trainer.on&&coach.ride(dt,trainer.watts)){race.me.done=race.clock;race.phase='done';race.emit('finish',{time:race.clock,rank:1})}const held=session&&session.state!=='on'&&!session.done;if(race.phase==='race'&&trainer.any&&!held){const w=trainer.watts,c=trainer.cadence;if(trainer.on){work.t+=dt;work.w+=w*dt;work.top=Math.max(work.top,w)}if(c>0){work.rt+=dt;work.r+=c*dt;work.rtop=Math.max(work.rtop,c)}const h=trainer.heart;if(h){work.ht+=dt;work.h+=h*dt;work.htop=Math.max(work.htop,h)}if(pedals()){const m=race.me;if(!race.rec){race.rec=true;rec.begin({...(session?{plan:session.key}:{}),name:logName()})}rec.add(dt,{dist:Math.max(0,m.prog),y:m.y,v:m.v,watts:w,rpm:c,bpm:h})}}let i=0;while(acc>=FIX&&i++<most){prev=race.riders.map(snap);{const i=auto?auto(race):inp;race.step(FIX,i);lesson.tick(FIX,race,i)}if(tape&&race.phase==='race')tape.add(race.clock,race.me);acc-=FIX}if(i>=most)acc=0;if(mode==='race'&&race.phase==='race'){const t=tilt.note();if(t)say(t,5000)}if(duel)together(now);events()}
+ acc+=dt;const hand=pad({...key});if(hand.left!==key.left||hand.right!==key.right)thumbs=0;const inp=tilt.steer(hand,dt,{settle:race.phase==='grid'||race.phase==='count'||turn_.free>0,live:mode==='race'});if(turn_.free>0){inp.left=inp.right=0;inp.auto=1;inp.lane=race.me.d}inp.soft=!thumbs?0:tilt.state==='on'&&!key.left&&!key.right?2:1;if(touch)inp.gas=key.brake||mode==='pause'?0:1;if(pedals()){inp.watts=trainer.watts;inp.cadence=trainer.cadence;const w=race.phase!=='race'||mode!=='race'?null:holding()?gear.holdw:erg()&&session&&session.state==='on'&&!session.done?session.want():null;if(w!==null){const was=trainer.eased;if(trainer.hold(w)&&!was)say(session?tr('轉速太低，先幫你放輕。踩快一點就會回到課表'):tr('轉速太低，先幫你放輕。踩快一點就會恢復'),3500)}else if(gear.slope&&!session&&race.phase==='race'&&mode==='race')trainer.slope((shown[race.riders.indexOf(race.me)].grade||0)*gear.feel);else trainer.flat()}if(session&&race.phase==='race'&&mode==='race'&&trainer.on&&coach.ride(dt,trainer.watts)){race.me.done=race.clock;race.phase='done';race.emit('finish',{time:race.clock,rank:1})}const held=session&&session.state!=='on'&&!session.done;if(race.phase==='race'&&trainer.any&&!held){const w=trainer.watts,c=trainer.cadence;if(trainer.on){work.t+=dt;work.w+=w*dt;work.top=Math.max(work.top,w)}if(c>0){work.rt+=dt;work.r+=c*dt;work.rtop=Math.max(work.rtop,c)}const h=trainer.heart;if(h){work.ht+=dt;work.h+=h*dt;work.htop=Math.max(work.htop,h)}if(pedals()){const m=race.me;if(!race.rec){race.rec=true;rec.begin({...(session?{plan:session.key}:{}),name:logName()})}rec.add(dt,{dist:Math.max(0,m.prog),y:m.y,v:m.v,watts:w,rpm:c,bpm:h})}}let i=0;while(acc>=FIX&&i++<most){prev=race.riders.map(snap);{const i=auto?auto(race):inp;race.step(FIX,i);lesson.tick(FIX,race,i)}if(tape&&race.phase==='race')tape.add(race.clock,race.me);acc-=FIX}if(i>=most)acc=0;if(mode==='race'&&race.phase==='race'){const t=tilt.note();if(t)say(t,5000)}if(duel)together(now);events()}
 // while a road is being prepared, a chip that needs long for one picture draws fewer of them and gets on with the road
 let drewAt=0,dear=0,drew=false;const spare=now=>{if(laying&&dear>.1&&now-drewAt<Math.max(900,dear*4000))return true;drewAt=now;drew=true;return false};
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,t1=performance.now();last=now;if(drew){dear=raw;drew=false}if(document.hidden)return;padKeys();const dt=Math.min(duel?2:.1,Math.max(0,raw));if(mode==='garage'){if(touch&&!testing&&!laying&&heavy<40&&raw<.5){heavy=Math.max(0,heavy+(raw>1/26?1:-.5));if(heavy>=40)size()}garage.frame(cam,dt,garageFree());if(!spare(now)&&(!skip||drawn++%skip===0))garage.render(cam);return}if(!race||!world)return;
- if(!(tilt.asking&&!duel)&&(mode==='race'||mode==='result'||mode==='pause'&&duel))advance(dt,now);   // alone, the race waits while iPhone asks about the tilt
+ if(mode==='race'&&touch){const n=turn_.step(dt);if(n!==null){big(n||'GO');sound.event({type:n?'beep':'go',n})}if(turn_.held)tilt.steer({left:0,right:0},dt,{settle:true,live:true})}
+ if(!turn_.held&&!(tilt.asking&&!duel)&&(mode==='race'||mode==='result'||mode==='pause'&&duel))advance(dt,now);   // alone, the race waits while iPhone asks about the tilt
  const t=clamp(acc/FIX,0,1),T=race.track;race.riders.forEach((r,i)=>{const a=prev[i],o=shown[i];for(const k of['x','y','z','crank','wheel','steer'])o[k]=lerp(a[k],r[k],t);o.lean=lerp(a.lean,r.lean+(r.sway||0),t);o.y+=T.crown(r.d)-(r.out?900:0);o.h=angle(a.h,r.h,t);o.v=r.v;o.sprint=r.sprint;o.pedal=r.pedal;o.barAngle=o.steer*lerp(.34,.05,clamp(r.v/9,0,1))+lerp(a.twist,r.twist||0,t);const g=T.at(r.s,0);o.grade=g.g*(Math.cos(r.h)*g.tx+Math.sin(r.h)*g.tz);o.lean=o.lean+g.bank*.6;const tk=r.v>16&&!r.pedal||r.v>18.5&&r.sprint<.5?1:0;r.tk=lerp(r.tk||0,tk,1-Math.exp(-dt*3));o.tuck=r.tk;o.cheer=race.phase==='done'&&r.done&&!race.roam&&!(session&&!session.done)&&(r.player?race.rank()<=3:race.order()[0]===r)?1:0;o.look=clamp((r.player?r.yaw||0:0)*.35,-.5,.5)});
- const me=race.riders.indexOf(race.me);if(mode==='race'&&race.phase!=='count')replay.add(now,shown,race.riders.length,me);onPodium=mode==='result'&&podium.now(now,replay.on?replay.len+500:0);for(const o of shown)o.feet=0;if(mode==='result'&&!onPodium)replay.play(now,shown);if(onPodium)podium.place(shown,now);const list=[shown[me],...shown.filter((_,i)=>i!==me&&i<race.riders.length)];if(rival&&mode!=='result'){const g=rival.at(race.phase==='race'?race.clock:race.phase==='done'?race.me.done+race.after:0,T,shown[1]);g.y+=.02;list.push(g)};peloton.firstPerson(view===4&&!peek&&!(mode==='pause'&&orb.used)&&mode!=='menu'&&!(race.phase==='done'));peloton.update(list,dt,now/1000);lend(mode==='menu'||mode==='pause'||mode==='result'&&tier>1);if(lent)garage.bike.place(peloton.poses[0].parts);camera(shown[me],dt,now);fix?.(cam);peloton.fade(cam,list,dt,view<2&&!peek&&race.phase!=='done'?cam.position.distanceTo(tmp.set(shown[me].x,shown[me].y+1,shown[me].z))*.70:.95);const inset=view===3&&!peek&&mode==='race'&&race.phase!=='done';if($('ahead').hidden===inset)$('ahead').hidden=!inset;fx.rain=world.rain;if(street){if(walkers_)street.take(walkers_,!touch&&tier>1);street.frame(race,mode==='pause'?0:dt,race.now,world.night,mode!=='result')}fx.frame(race,list,cam,mode==='pause'?0:dt,now,{night:world.night,low:touch||tier<1,tags:!trial()&&mode==='race'&&race.phase!=='done',h:innerHeight*quality/(2*Math.tan(cam.fov*Math.PI/360))});
+ const me=race.riders.indexOf(race.me);if(mode==='race'&&race.phase!=='count'&&!turn_.held)replay.add(now,shown,race.riders.length,me);onPodium=mode==='result'&&podium.now(now,replay.on?replay.len+500:0);for(const o of shown)o.feet=0;if(mode==='result'&&!onPodium)replay.play(now,shown);if(onPodium)podium.place(shown,now);const list=[shown[me],...shown.filter((_,i)=>i!==me&&i<race.riders.length)];if(rival&&mode!=='result'){const g=rival.at(race.phase==='race'?race.clock:race.phase==='done'?race.me.done+race.after:0,T,shown[1]);g.y+=.02;list.push(g)};peloton.firstPerson(view===4&&!peek&&!(mode==='pause'&&orb.used)&&mode!=='menu'&&!(race.phase==='done'));peloton.update(list,dt,now/1000);lend(mode==='menu'||mode==='pause'||mode==='result'&&tier>1);if(lent)garage.bike.place(peloton.poses[0].parts);camera(shown[me],dt,now);fix?.(cam);peloton.fade(cam,list,dt,view<2&&!peek&&race.phase!=='done'?cam.position.distanceTo(tmp.set(shown[me].x,shown[me].y+1,shown[me].z))*.70:.95);const inset=view===3&&!peek&&mode==='race'&&race.phase!=='done';if($('ahead').hidden===inset)$('ahead').hidden=!inset;fx.rain=world.rain;if(street){if(walkers_)street.take(walkers_,!touch&&tier>1);street.frame(race,mode==='pause'?0:dt,race.now,world.night,mode!=='result')}fx.frame(race,list,cam,mode==='pause'?0:dt,now,{night:world.night,low:touch||tier<1,tags:!trial()&&mode==='race'&&race.phase!=='done',h:innerHeight*quality/(2*Math.tan(cam.fov*Math.PI/360))});
  world.tick(cam,tmp.set(shown[me].x+Math.cos(shown[me].h)*(mode==='menu'?0:9),shown[me].y,shown[me].z+Math.sin(shown[me].h)*(mode==='menu'?0:9)),now/1000);if(bigT&&now>bigT){$('big').textContent='';bigT=0}
  if(mode!=='menu')hud(now);teach();const nearStart=Math.min(race.me.s,T.L-race.me.s);sound.frame(race.me,dt,{quiet:mode!=='race',crowd:mode==='pause'?0:clamp(1-nearStart/70,0,1),sea:T.place==='coast'&&mode!=='pause'?1:0,wet:world.rain?1.7:world.night?1:0,rain:world.rain?1:0,birds:T.place==='mountain'?1:0,near:beside()});
  if((mode==='race'||mode==='pause'&&duel)&&race.phase==='done'&&now-finishAt>3400)result();

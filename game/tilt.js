@@ -1,5 +1,5 @@
 // Steering by tilting the phone: the maths, the permission that iPhone asks for, and the switch in the menu and on the pause screen.
-import {tr} from './i18n.js?v=01021229';
+import {tr} from './i18n.js?v=01021240';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 export const DEAD=2.5;                                   // degrees around the middle that do nothing
 export const FULL={low:34,mid:25,high:17};               // degrees for the bars all the way over; below the angle at which a phone turns its picture
@@ -40,8 +40,8 @@ export class Aim{
   this.out+=(want-this.out)*(1-Math.exp(-dt/.06));return this.out}}
 
 // how far the picture is turned on the phone. iPhone has always told the first one the right way round
-const turned=()=>{const a=typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0;return(a%360+360)%360};
-const APPLE=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+export const turned=()=>{const a=typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0;return(a%360+360)%360};
+export const APPLE=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const SAY={
  off:tr('按畫面上的左右鈕轉彎。體感是左右傾斜手機來轉彎。'),
  on:tr('左右傾斜手機就能轉彎，左右按鈕會收起來。'),
@@ -78,10 +78,12 @@ export class Tilt{
  // once for each new state: what the rider has to know on the road
  note(){const s=this.watts()||this.state===this.told?'':this.state;if(s!=='ask'&&s!=='none'&&s!=='denied')return'';this.told=s;return s==='ask'?tr('體感還沒打開，按左下的「按鍵」就能換'):tr('體感不能用，請用左右按鈕轉彎')}
  // the picture stays the way it is while riding. Only in full screen, and not at all on iPhone and iPad
- async hold(mode){this.show();if(mode==='menu'||mode==='garage')return this.free();if(mode!=='race'||!this.wanted||this.watts()||this.locked&&document.fullscreenElement||APPLE()||!screen.orientation?.lock)return;
+ async hold(mode){this.show();if(mode==='menu'||mode==='garage')return this.free();
+  // on the pause screen the phone may be turned; going on keeps it as it is held then
+  if(mode==='pause'&&this.locked){this.locked=false;try{screen.orientation.unlock()}catch{}return}if(mode!=='race'||!this.wanted||this.watts()||this.locked&&document.fullscreenElement||APPLE()||!screen.orientation?.lock)return;
   this.locked=true;try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen({navigationUI:'hide'});this.full=true}await screen.orientation.lock(screen.orientation.type)}catch{}
   if(!this.locked)this.free(true)}
- free(force){if(!this.locked&&!force)return;this.locked=false;try{screen.orientation.unlock()}catch{}if(this.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.full=false}
+ free(force){if(!this.locked&&!this.full&&!force)return;this.locked=false;try{screen.orientation.unlock()}catch{}if(this.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.full=false}
  // the switch, the same in the menu and on the pause screen
  panel(el,middle){if(!this.touch){el.hidden=true;return}
   el.innerHTML=`<div class="row"><span class="lab">${tr('轉彎')}</span><div class="pick" role="group" aria-label="${tr('轉彎的方式')}"><button type="button" data-on="1">${tr('體感')}</button><button type="button" data-on="0">${tr('螢幕按鍵')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:`<button type="button" class="text" data-try>${tr('試一下')}</button>`}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;

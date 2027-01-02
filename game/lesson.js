@@ -1,6 +1,6 @@
 // The first ride explains itself: one short line at a time, gone as soon as the rider has done it. What was learned is kept, so nobody reads it twice. No drawing in Lesson, so the tests can ride with it.
 // the keys, in the order in which a rider needs them: a row of them stands on the screen while the countdown runs, and the page before the ride lists all
-import {tr} from './i18n.js?v=01021229';
+import {tr} from './i18n.js?v=01021240';
 export const KEYS=[['↑',tr('踩踏')],['← →',tr('轉彎')],[tr('空白鍵'),tr('衝刺')],['↓',tr('煞車')],['C',tr('換視角')],['P',tr('暫停')]],MORE=[['B',tr('按住回頭看')],['R',tr('重新開始')]];
 export const keyRow=l=>l.map(([k,t])=>`<span>${k.split(' ').map(c=>`<kbd>${c}</kbd>`).join('')}${t}</span>`).join('');
 export const STEPS=['go','turn','draft','sprint','drink','brake'];
