@@ -1,7 +1,7 @@
 // Two languages, one source. The code keeps its text in Traditional Chinese, and that text is also the key: en.js holds the English for each. index.html decides the language before anything else loads (the last choice, else the browser's) and leaves it in globalThis.__lang; without a page, as in the tests, it is Chinese.
 // A change of language loads the page again, so every line, also those that are made only once, comes out in the new one.
 export const LANG=globalThis.__lang==='en'?'en':'zh',missing=new Set();   // missing: what en.js does not know, for the tests
-const EN=LANG==='en'?(await import('./en.js?v=01021240')).default:null;
+const EN=LANG==='en'?(await import('./en.js?v=01021328')).default:null;
 // values can bring their own spaces along, so doubled ones are taken out again
 const fill=(s,v)=>s.replace(/\{(\d)\}/g,(_,i)=>v[i]).replace(/ {2,}/g,' ').replace(/ (?=[,.](?: |$))/g,'');
 const bare=s=>s.replace(/~\w+$/,'');   // '金~hair': the same word with two meanings

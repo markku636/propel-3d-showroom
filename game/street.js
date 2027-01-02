@@ -1,6 +1,6 @@
 // What hazards.js puts on the road, drawn: small stones, bananas and the people who walk across.
 import * as THREE from 'three';
-import {geom} from './riders.js?v=01021312';
+import {geom} from './riders.js?v=01021328';
 import {Trucks} from './trucks.js?v=01020640';
 import {STONE} from './hazards.js?v=01020640';
 const C=l=>l.map(h=>new THREE.Color(h)),BARE='#c99a7c';

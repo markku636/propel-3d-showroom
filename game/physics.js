@@ -1,7 +1,7 @@
 // Race rules and movement. No drawing here, so whole races can also be run without a screen. Units: metres, seconds.
-import {tr} from './i18n.js?v=01021240';
+import {tr} from './i18n.js?v=01021328';
 import {Hazards,BANANA} from './hazards.js?v=01020640';
-import {Track,wrap} from './track.js?v=01021240';
+import {Track,wrap} from './track.js?v=01021328';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
 export const LEVELS={easy:{name:tr('輕鬆'),pace:.87,assist:.62,effort:.78},mid:{name:tr('一般'),pace:.94,assist:.38,effort:.92},hard:{name:tr('挑戰'),pace:1.01,assist:.12,effort:1.06}};
 export const FLAT=14.8,SPRINT=19.2;          // top speed on the flat: 53 km/h pedalling, 69 km/h sprinting

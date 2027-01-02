@@ -1,43 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01021240';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01021328';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01021240';
-import * as Kind from './kind.js?v=01021240';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021240';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021312';
-import {NIGHT} from './human.js?v=01021240';
-import {older,read as readKit} from './kits.js?v=01021240';
-import {Wardrobe} from './wardrobe.js?v=01021312';
-import {buildWorld} from './world.js?v=01021312';
-import {BIKES} from './paint.js?v=01021240';
+import {TRACKS,Track,wrap} from './track.js?v=01021328';
+import * as Kind from './kind.js?v=01021328';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021328';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021328';
+import {NIGHT} from './human.js?v=01021328';
+import {older,read as readKit} from './kits.js?v=01021328';
+import {Wardrobe} from './wardrobe.js?v=01021328';
+import {buildWorld} from './world.js?v=01021328';
+import {BIKES} from './paint.js?v=01021328';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01021240';
-import {Shop} from './shop.js?v=01021240';
-import {Garage} from './garage.js?v=01021312';
+import {safe,read,nameOf} from './finish.js?v=01021328';
+import {Shop} from './shop.js?v=01021328';
+import {Garage} from './garage.js?v=01021328';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01021255';
-import {Street} from './street.js?v=01021312';
+import {Street} from './street.js?v=01021328';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
-import * as Dare from './dare.js?v=12311158';
+import * as Dare from './dare.js?v=01021328';
 import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01021240';
-import * as Ride from './ride.js?v=01021240';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01021240';
-import * as Goals from './goals.js?v=01021240';
-import {Coach} from './coach.js?v=01021240';
-import * as Progress from './progress.js?v=01021240';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021240';
-import {Lobby} from './lobby.js?v=01021240';
+import {Trainer,SLOTS} from './trainer.js?v=01021328';
+import * as Ride from './ride.js?v=01021328';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01021328';
+import * as Goals from './goals.js?v=01021328';
+import {Coach} from './coach.js?v=01021328';
+import * as Progress from './progress.js?v=01021328';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021328';
+import {Lobby} from './lobby.js?v=01021328';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021240';
-import {TiltCard} from './tiltcard.js?v=01021240';
-import {Card} from './card.js?v=01021240';
-import {NAME} from './name.js?v=01021240';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021240';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021312';
+import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021328';
+import {TiltCard} from './tiltcard.js?v=01021328';
+import {Card} from './card.js?v=01021328';
+import {NAME} from './name.js?v=01021328';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021328';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021328';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -89,7 +89,7 @@ let laying=null;const goPart=p=>{$('go').style.setProperty('--p',p.toFixed(3));i
 // everything that stands on the road besides the road itself
 const crowd=()=>[...scene.children.filter(o=>o!==world?.group&&!o.isLight),...(garage?.bike.all||[]),...(peloton?peloton.mine:[])],targets=()=>[tier&&!plain?post.rt:null];
 // a road: fetched, built, and its shaders made ready while the old picture stays on the screen. Without a line it waits here until the player asks for another try
-async function setTrack(k){const my=++wanting,wanted=()=>my===wanting,p_=place(k),name=TRACKS[p_].name;$('r-light').hidden=p_==='city'||tour();$('r-sky').hidden=p_!=='city'&&!tour();$('go').disabled=true;goPart(0);laying?.end();const job=laying=wait.begin(tr`正在下載${name}`,{seen:()=>mode!=='garage'||$('room').open});
+async function setTrack(k){const my=++wanting,wanted=()=>my===wanting,p_=place(k),name=TRACKS[TRACKS[k].look?k:p_].name;$('r-light').hidden=p_==='city'||tour();$('r-sky').hidden=p_!=='city'&&!tour();/* the blue road is known for its lamps: night instead of day */$('o-light').firstElementChild.textContent=TRACKS[k].look==='blue'?tr('晚上'):tr('白天');$('go').disabled=true;goPart(0);laying?.end();const job=laying=wait.begin(tr`正在下載${name}`,{seen:()=>mode!=='garage'||$('room').open});
  const part=(t,p,net)=>{if(!wanted())return;job.say(t,p,net);goPart(p)};let w,got=0;
  for(;;)try{got=0;await rest_(30);w=await buildWorld(new Track(k,back()),{renderer,url:`./scene-${p_}.json?v=12290643`,low:touch||tier<1,fine:!touch&&tier>1,dusk:tour()?k==='coast':pick.light==='dusk',rain:pick.sky==='rain',people:await (folk??=folkIn()),onto:n=>part(tr`正在下載${name}`,.35*(got+=n)/SIZE['scene-'+p_],true),step:async p=>{part(tr('正在鋪路'),.35+.2*p,false);await rest_()}});if(!wanted()){w.dispose();return}part(tr('正在準備騎士'),.55,true);await (riders??=ridersIn());
   // the things of the new road first, then the riders and bikes in its light
@@ -142,7 +142,7 @@ function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(
 const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerHTML=items.map(([v,t,s,sw,off])=>`<button type="button" data-v="${v}" ${off?'disabled':''} ${sw&&key==='prod'?`aria-label="${t}" title="${t}"`:''}>${sw?(key==='prod'?`<i style="background:${sw}"></i>`:sw+`<b>${t}</b>`):t}${s?`<small>${s}</small>`:''}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(pick_[key]))};mark();if(pick_===pick)marks.push(mark);
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=key==='laps'?+b.dataset.v:b.dataset.v;if(String(pick_[key])===String(v))return;pick_[key]=v;mark();if(pick_===pick){store.set('pick',pick);best();room.change(pick);room.tellMe({look:lookCode()})}cb?.(v)}};
 // the lengths are written down here so that nothing has to be worked out before the first picture; tests/routes.test.mjs checks them. The line drawings follow when the page has a moment
-const KM={mountain:'1.5',coast:'1.5',city:'1.2',mountainL:'6.3',coastL:'6.0',cityL:'4.8'};
+const KM={mountain:'1.5',coast:'1.5',city:'1.2',mountainL:'6.3',coastL:'6.0',cityL:'4.8',blueL:'7.5'};
 seg('o-track',Object.entries(TRACKS).map(([k,t])=>[k,t.name,tr`${KM[k]} 公里`,'<svg viewBox="0 0 58 46" aria-hidden="true"></svg>']),'track',k=>setTrack(k).catch(fail));
 async function drawRoads(){for(const b of [...$('o-track').children].sort((a,b)=>a.hidden-b.hidden)){await rest_(20);b.querySelector('svg').outerHTML=outline(new Track(b.dataset.v))}}
 // short or long: the same three places. Each length remembers its own number of laps
@@ -464,7 +464,7 @@ function result(){$('r-goal').hidden=!race.goal||!race.me.done;if(race.goal&&rac
  $('r-list').innerHTML=trial()?p.laps.map((t,i)=>`<li class="${t===Math.min(...p.laps)?'me':''}"><span class="n">${i+1}</span><span>${tr`第 ${i+1} 圈`}</span><span class="n">${fmt(t,2)}</span></li>`).join(''):[...race.riders].sort((a,b)=>race.guess(a)-race.guess(b)).map((r,i)=>`<li class="${r.player?'me':''}"><span class="n">${i+1}</span><span>${called(r)}${extra(r)}</span><span class="n">${r.player?fmt(r.done,2):r.out&&!r.done?tr('退出'):(q=>(r.done?'':tr('約 '))+(q>=0?'+':'−')+Math.abs(q).toFixed(1))(race.guess(r)-p.done)}</span></li>`).join('');{const again=rematch();$('r-re').textContent=again?tr`再騎一場（${again} 人）`:duel?tr('回房間'):tr('再騎一次');$('r-wait').hidden=!duel||!room.in;if(duel)put('r-wait',again?'':room.host?tr('大家都騎完，就能從這裡再騎一場。'):tr('房主開下一場時，你會直接一起出發。'));if(again)$('r-wait').hidden=true}$('r-st').hidden=!tour();$('r-menu').textContent=duel?tr('回房間'):tour()?tr('回選單'):tr('換賽道');$('r-menu').hidden=!!duel&&!rematch();if(tour())standings();if(mode!=='result'){const now=performance.now(),l=race.riders.filter(r=>!r.out||r.done).sort((a,b)=>race.guess(a)-race.guess(b)).map(r=>race.riders.indexOf(r)),me=race.riders.indexOf(race.me);replay.start(now);podium.stop();if(!trial()&&!race.group&&l.indexOf(me)<3){podium.start(now,race.track,l,me);fx.burst(race.track)}open('result')}}
 // ---- the picture of the result
 // where on each road the photograph is taken, in shares of a lap ridden forwards
-const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3};
+const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3,blueL:.46};
 // the rider's own bike on the road that was just ridden, seen by a photographer beside it: n goes through the angles. Draws one picture on the game's canvas in this size, copies it, and puts the size back before anything is shown
 function photo(w,h,n){const T=race.track,L=T.L,k=SPOT[race.key]??.3,s=back()?L-k*L:k*L,put_=(ds,d,i)=>{const o=T.at((s+ds+L)%L,d);return{x:o.x,y:o.y+T.crown(d),z:o.z,h:Math.atan2(o.tz,o.tx),lean:0,crank:1.15+i*1.9,wheel:.4+i,steer:0,barAngle:0,v:11,sprint:0,pedal:1,grade:o.g||0,tuck:0,cheer:0,look:0,feet:0}};
  const me=put_(0,-.6,0),list=[me,...race.riders.slice(1).map((r,i)=>{const o=put_(n%3===2?7+i*4.5:-6.5-i*5,i%2?1.1:-1.5,i+1);if(trial()||session||r.out||i>2)o.y-=900;return o})],fx_=Math.cos(me.h),fz=Math.sin(me.h),V=[[.25,4.9,.80,.86,29],[4.45,2.15,.92,.86,29],[-4.2,2.35,1.2,.90,29]][n%3],at=(a,b,y)=>[me.x+fx_*a-fz*b,me.y+y,me.z+fz*a+fx_*b];
@@ -529,7 +529,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,t1=pe
  const t=clamp(acc/FIX,0,1),T=race.track;race.riders.forEach((r,i)=>{const a=prev[i],o=shown[i];for(const k of['x','y','z','crank','wheel','steer'])o[k]=lerp(a[k],r[k],t);o.lean=lerp(a.lean,r.lean+(r.sway||0),t);o.y+=T.crown(r.d)-(r.out?900:0);o.h=angle(a.h,r.h,t);o.v=r.v;o.sprint=r.sprint;o.pedal=r.pedal;o.barAngle=o.steer*lerp(.34,.05,clamp(r.v/9,0,1))+lerp(a.twist,r.twist||0,t);const g=T.at(r.s,0);o.grade=g.g*(Math.cos(r.h)*g.tx+Math.sin(r.h)*g.tz);o.lean=o.lean+g.bank*.6;const tk=r.v>16&&!r.pedal||r.v>18.5&&r.sprint<.5?1:0;r.tk=lerp(r.tk||0,tk,1-Math.exp(-dt*3));o.tuck=r.tk;o.cheer=race.phase==='done'&&r.done&&!race.roam&&!(session&&!session.done)&&(r.player?race.rank()<=3:race.order()[0]===r)?1:0;o.look=clamp((r.player?r.yaw||0:0)*.35,-.5,.5)});
  const me=race.riders.indexOf(race.me);if(mode==='race'&&race.phase!=='count'&&!turn_.held)replay.add(now,shown,race.riders.length,me);onPodium=mode==='result'&&podium.now(now,replay.on?replay.len+500:0);for(const o of shown)o.feet=0;if(mode==='result'&&!onPodium)replay.play(now,shown);if(onPodium)podium.place(shown,now);const list=[shown[me],...shown.filter((_,i)=>i!==me&&i<race.riders.length)];if(rival&&mode!=='result'){const g=rival.at(race.phase==='race'?race.clock:race.phase==='done'?race.me.done+race.after:0,T,shown[1]);g.y+=.02;list.push(g)};peloton.firstPerson(view===4&&!peek&&!(mode==='pause'&&orb.used)&&mode!=='menu'&&!(race.phase==='done'));peloton.update(list,dt,now/1000);lend(mode==='menu'||mode==='pause'||mode==='result'&&tier>1);if(lent)garage.bike.place(peloton.poses[0].parts);dashing(shown[me],mode==='pause'?0:dt);camera(shown[me],dt,now);fix?.(cam);peloton.fade(cam,list,dt,view<2&&!peek&&race.phase!=='done'?cam.position.distanceTo(tmp.set(shown[me].x,shown[me].y+1,shown[me].z))*.70:.95);const inset=view===3&&!peek&&mode==='race'&&race.phase!=='done';if($('ahead').hidden===inset)$('ahead').hidden=!inset;fx.rain=world.rain;if(street){if(walkers_)street.take(walkers_,!touch&&tier>1);street.frame(race,mode==='pause'?0:dt,race.now,world.night,mode!=='result')}fx.frame(race,list,cam,mode==='pause'?0:dt,now,{night:world.night,low:touch||tier<1,tags:!trial()&&mode==='race'&&race.phase!=='done',dash,calm,h:innerHeight*quality/(2*Math.tan(cam.fov*Math.PI/360))});
  world.tick(cam,tmp.set(shown[me].x+Math.cos(shown[me].h)*(mode==='menu'?0:9),shown[me].y,shown[me].z+Math.sin(shown[me].h)*(mode==='menu'?0:9)),now/1000);if(bigT&&now>bigT){$('big').textContent='';bigT=0}
- if(mode!=='menu')hud(now);teach();const nearStart=Math.min(race.me.s,T.L-race.me.s);sound.frame(race.me,dt,{quiet:mode!=='race',crowd:mode==='pause'?0:clamp(1-nearStart/70,0,1),sea:T.place==='coast'&&mode!=='pause'?1:0,wet:world.rain?1.7:world.night?1:0,rain:world.rain?1:0,birds:T.place==='mountain'?1:0,near:beside()});
+ if(mode!=='menu')hud(now);teach();const nearStart=Math.min(race.me.s,T.L-race.me.s);sound.frame(race.me,dt,{quiet:mode!=='race',crowd:mode==='pause'?0:clamp(1-nearStart/70,0,1),sea:T.place==='coast'&&mode!=='pause'?1:0,wet:world.rain?1.7:world.night&&T.place==='city'?1:0,rain:world.rain?1:0,birds:T.place==='mountain'&&!world.night?1:0,near:beside()});
  if((mode==='race'||mode==='pause'&&duel)&&race.phase==='done'&&now-finishAt>3400)result();
  cpu=cpu*.95+(performance.now()-t1)*.05;if(!spare(now)&&(!skip||drawn++%skip===0)){renderer.toneMappingExposure=world.exposure;if(tier&&!plain){post.ao=tier>1&&!lean;post.render(scene,cam,{exposure:world.exposure*(world.night?1.45:1.9),night:world.night,time:now/1000,blur:calm||onPodium||mode!=='race'&&!(mode==='result'&&replay.on)?0:Math.min(2.4,.55/60/Math.max(.004,raw))})}else renderer.render(scene,cam);if(inset)aheadView(shown[me])}
  // when frames take too long the picture gets a little coarser, and sharper again once there is room
