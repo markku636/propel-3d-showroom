@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#131415"><meta name="apple-mobile-web-app-title" content="海豹騎行">
 <!-- first of all: many browsers ignore an import map that comes after anything about modules, also the preload that the next script adds for English -->
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script>// the language, before anything is drawn: the last choice, else the first of the browser's languages that the game has, else English
-{let l;try{l=JSON.parse(localStorage.getItem('ride-lang'))}catch{}if(l!=='zh'&&l!=='en')l=[...navigator.languages||[],navigator.language].map(x=>/^(zh|en)\b/i.exec(x||'')?.[1].toLowerCase()).find(Boolean)||'en';globalThis.__lang=l;
+<script>// the language, before anything is drawn: the last choice, else Chinese for a browser set to Chinese (Taiwan, Hong Kong, China) and English for every other
+{let l;try{l=JSON.parse(localStorage.getItem('ride-lang'))}catch{}if(l!=='zh'&&l!=='en')l=/^zh\b/i.test(navigator.languages?.[0]||navigator.language||'')?'zh':'en';globalThis.__lang=l;
 if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01021216';d.head.append(p)}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="海豹騎行 Seal Ride"><meta property="og:title" content="海豹騎行：在瀏覽器裡騎公路車比賽"><meta property="og:description" content="手機和電腦都能玩，不用安裝。可以和朋友一起騎，也能接訓練台。"><meta property="og:url" content="https://markku636.github.io/propel-3d-showroom/game/"><meta property="og:image" content="https://markku636.github.io/propel-3d-showroom/game/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="戴高帽的海豹和海邊的公路車賽道"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="用鍵盤或觸控玩的 3D 公路車賽道遊戲，設計討論用的雛形，不是捷安特官方產品。">
