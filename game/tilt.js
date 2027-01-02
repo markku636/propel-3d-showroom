@@ -1,5 +1,5 @@
 // Steering by tilting the phone: the maths, the permission that iPhone asks for, and the switch in the menu and on the pause screen.
-import {tr} from './i18n.js?v=01020954';
+import {tr} from './i18n.js?v=01021216';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 export const DEAD=2.5;                                   // degrees around the middle that do nothing
 export const FULL={low:34,mid:25,high:17};               // degrees for the bars all the way over; below the angle at which a phone turns its picture
@@ -43,11 +43,11 @@ export class Aim{
 const turned=()=>{const a=typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0;return(a%360+360)%360};
 const APPLE=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const SAY={
- off:tr('打開後，左右傾斜手機就能轉彎。'),
- on:tr('左右傾斜手機就能轉彎，左右按鈕也能用。'),
+ off:tr('按畫面上的左右鈕轉彎。體感是左右傾斜手機來轉彎。'),
+ on:tr('左右傾斜手機就能轉彎，左右按鈕會收起來。'),
  wait:tr('正在等手機的傾斜資料。'),
- ask:tr('每次重新打開這一頁，iPhone 都可能再問一次。點「開」或開始騎，再按「允許」。'),
- denied:tr('沒有拿到動作感測的權限，請先用左右按鈕轉彎。要再試，先把瀏覽器完全關掉再打開這一頁，再點「開」，出現詢問時按「允許」。'),
+ ask:tr('每次重新打開這一頁，iPhone 都可能再問一次。點「體感」或開始騎，再按「允許」。'),
+ denied:tr('沒有拿到動作感測的權限，請先用左右按鈕轉彎。要再試，先把瀏覽器完全關掉再打開這一頁，再點「體感」，出現詢問時按「允許」。'),
  none:tr('這支手機沒有傳來傾斜資料，請用左右按鈕轉彎。可能是瀏覽器關掉了動作感測。'),
  never:tr('這個瀏覽器讀不到手機的傾斜，請用左右按鈕轉彎。')};
 
@@ -67,6 +67,8 @@ export class Tilt{
  // iPhone shows its question only straight after a tap, and wants it again on every new visit
  async allow(){if(!this.must){this.listen();return true}
   try{const r=await(this.asking??=this.E.requestPermission());if(r==='granted'){this.listen();return true}this.set('denied');this.keep(false)}catch{this.set('ask')}finally{this.asking=null}return false}
+ // the one button on the road: to the buttons and back. Whoever taps it again after a no wants to hear why once more
+ swap(){if(this.state==='on'||this.state==='wait')return this.off();this.told='';return this.on()}
  async on(){if(this.state==='never'||this.asking)return;await this.allow();if(this.state!=='denied')this.keep(true)}
  off(){window.removeEventListener('deviceorientation',this.hear);clearTimeout(this.timer);this.set('off');this.keep(false);this.free()}
  // called by the buttons that lead to a race, straight from the tap: `then` goes on at once, or after the question has been answered
@@ -74,7 +76,7 @@ export class Tilt{
  // adds the tilt to what the keys, buttons and controller say. Whoever presses left or right means it
  steer(k,dt,{settle,live}){if(this.state!=='on'||this.watts()||!live)return k;const t=this.aim.steer(dt,performance.now(),{turn:turned(),full:FULL[this.level],settle});if(!k.left&&!k.right)k[t<0?'left':'right']=Math.abs(t);return k}
  // once for each new state: what the rider has to know on the road
- note(){const s=this.watts()||this.state===this.told?'':this.state;if(s!=='ask'&&s!=='none'&&s!=='denied')return'';this.told=s;return s==='ask'?tr('傾斜轉向還沒打開，請按暫停再點「開」'):tr('傾斜不能用，請用左右按鈕轉彎')}
+ note(){const s=this.watts()||this.state===this.told?'':this.state;if(s!=='ask'&&s!=='none'&&s!=='denied')return'';this.told=s;return s==='ask'?tr('體感還沒打開，按左下的「按鍵」就能換'):tr('體感不能用，請用左右按鈕轉彎')}
  // the picture stays the way it is while riding. Only in full screen, and not at all on iPhone and iPad
  async hold(mode){this.show();if(mode==='menu'||mode==='garage')return this.free();if(mode!=='race'||!this.wanted||this.watts()||this.locked&&document.fullscreenElement||APPLE()||!screen.orientation?.lock)return;
   this.locked=true;try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen({navigationUI:'hide'});this.full=true}await screen.orientation.lock(screen.orientation.type)}catch{}
@@ -82,7 +84,7 @@ export class Tilt{
  free(force){if(!this.locked&&!force)return;this.locked=false;try{screen.orientation.unlock()}catch{}if(this.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.full=false}
  // the switch, the same in the menu and on the pause screen
  panel(el,middle){if(!this.touch){el.hidden=true;return}
-  el.innerHTML=`<div class="row"><span class="lab">${tr('傾斜')}</span><div class="pick" role="group" aria-label="${tr('傾斜轉向')}"><button type="button" data-on="0">${tr('關')}</button><button type="button" data-on="1">${tr('開')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:`<button type="button" class="text" data-try>${tr('試一下')}</button>`}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
+  el.innerHTML=`<div class="row"><span class="lab">${tr('轉彎')}</span><div class="pick" role="group" aria-label="${tr('轉彎的方式')}"><button type="button" data-on="1">${tr('體感')}</button><button type="button" data-on="0">${tr('螢幕按鍵')}</button></div>${middle?`<button type="button" class="text" data-mid>${tr('重新置中')}</button>`:`<button type="button" class="text" data-try>${tr('試一下')}</button>`}</div><div class="row" data-fine><span class="lab">${tr('靈敏度')}</span><div class="pick" role="group" aria-label="${tr('傾斜靈敏度')}">${LEVEL.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div><p class="lab" role="status"></p>`;
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.on==='1'){if(this.state!=='on')this.on()}else if(d.on==='0')this.off();else if(d.level)this.tune(d.level);else if('try'in d)this.trying?.();else if('mid'in d){this.aim.centre();this.show(tr('按「繼續」時，手機怎麼拿就是正中間。'))}});
   this.panels.push(el);this.show()}
  show(extra){this.heard?.();const s=this.state,on=this.wanted;for(const el of this.panels){const q=x=>el.querySelector(x);q('[data-on="1"]').setAttribute('aria-pressed',on);q('[data-on="0"]').setAttribute('aria-pressed',!on);q('[data-on="1"]').disabled=s==='never';q('[data-fine]').hidden=!on;for(const b of el.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===this.level);const m=q('[data-mid]');if(m)m.hidden=s!=='on';const y=q('[data-try]');if(y)y.hidden=s!=='on';

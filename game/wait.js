@@ -1,5 +1,5 @@
 // What the player sees while something is being prepared, and the preparing itself where the graphics chip needs time.
-import {tr} from './i18n.js?v=01020954';
+import {tr} from './i18n.js?v=01021216';
 import * as THREE from 'three';
 // how big the files are once unpacked, in bytes, so that a download can be shown as a share. tests/loading.test.mjs keeps the list true
 export const SIZE={'light-all':84154,'light-propel':56908,'light-sl':196347,'light-pro':198613,'light-tcr':259605,'fine-all':198042,'fine-propel':179764,'fine-sl':623304,'fine-pro':630362,'fine-tcr':828376,rivals:27011,rider:553692,surface:609835,seal:170604,helmets:174438,people:100391,walkers:153050,'scene-mountain':605122,'scene-coast':799523,'scene-city':486790};
