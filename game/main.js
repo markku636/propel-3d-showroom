@@ -1,43 +1,44 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01021401';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01021424';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01021401';
-import * as Kind from './kind.js?v=01021401';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021401';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021401';
-import {NIGHT} from './human.js?v=01021401';
-import {older,read as readKit} from './kits.js?v=01021401';
-import {Wardrobe} from './wardrobe.js?v=01021401';
-import {buildWorld} from './world.js?v=01021401';
-import {BIKES} from './paint.js?v=01021401';
+import {TRACKS,Track,wrap} from './track.js?v=01021424';
+import * as Kind from './kind.js?v=01021424';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021424';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021424';
+import {NIGHT} from './human.js?v=01021424';
+import {older,read as readKit} from './kits.js?v=01021424';
+import {Wardrobe} from './wardrobe.js?v=01021424';
+import {buildWorld} from './world.js?v=01021424';
+import {BIKES} from './paint.js?v=01021424';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01021401';
-import {Shop} from './shop.js?v=01021401';
-import {Garage} from './garage.js?v=01021401';
+import {safe,read,nameOf} from './finish.js?v=01021424';
+import {Shop} from './shop.js?v=01021424';
+import {Garage} from './garage.js?v=01021424';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01021255';
-import {Street} from './street.js?v=01021401';
+import {Street} from './street.js?v=01021424';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=01021401';
 import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01021401';
-import * as Ride from './ride.js?v=01021401';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01021401';
-import * as Goals from './goals.js?v=01021401';
-import {Coach} from './coach.js?v=01021401';
-import * as Progress from './progress.js?v=01021401';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021401';
-import {Lobby} from './lobby.js?v=01021401';
+import {Trainer,SLOTS} from './trainer.js?v=01021424';
+import * as Ride from './ride.js?v=01021424';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01021424';
+import {Book,stamp} from './stamps.js?v=01021424';
+import * as Goals from './goals.js?v=01021424';
+import {Coach} from './coach.js?v=01021424';
+import * as Progress from './progress.js?v=01021424';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021424';
+import {Lobby} from './lobby.js?v=01021424';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021401';
-import {TiltCard} from './tiltcard.js?v=01021401';
-import {Card} from './card.js?v=01021401';
-import {NAME} from './name.js?v=01021401';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021401';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021401';
+import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021424';
+import {TiltCard} from './tiltcard.js?v=01021424';
+import {Card} from './card.js?v=01021424';
+import {NAME} from './name.js?v=01021424';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021424';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021424';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -300,7 +301,7 @@ const logName=()=>{const T=TRACKS[race.key].zh;return session?later('課表')+' 
 // a ride without watts leaves one line: how far and how long, counted from where this rider came in
 function played(){if(!race||race.human||!['race','done'].includes(race.phase))return;const m=race.me,o=race.since||{clock:0,prog:0},secs=(m.done||race.clock)-o.clock;race.at??=Date.now()-Math.round(secs*1000);diarize({at:race.at,kind:'p',secs,dist:Math.max(0,m.prog-o.prog),name:logName(),done:!!m.done,best:{}})}
 function diarize(e){if(e.secs<Progress.MIN)return;race.week=Progress.note(e)?Progress.after(e):tr('瀏覽器沒有空間了，這次沒有存進進步紀錄。');logRow()}
-const logRow=()=>{$('b-log-t').textContent=Progress.menuText()};logRow();
+const stamps=new Book(store,()=>{try{return Object.keys(localStorage)}catch{return[]}}),logRow=()=>{$('b-log-t').textContent=Progress.menuText()+tr('，')+stamps.text;for(const b of $('o-track').children)b.classList.toggle('done',!!stamps.have[b.dataset.v])};logRow();
 const growth=new Progress.Panel($('l-prog'),k=>{$('l-full').hidden=k!=='w'||!Ride.rides().length;logShow();logRow()});
 const rideText=r=>tr`${(r.sum.dist/1000).toFixed(2)} 公里　${Ride.clock(r.secs)}　${r.sum.w} W${r.sum.bpm?`　${r.sum.bpm} bpm`:''}`,more=r=>[Ride.bests(r),r.sum.np?tr`標準化功率 <b>${r.sum.np} W</b>`:'',tr`作功 <b>${r.sum.kj} kJ</b>`,r.up>2?tr`爬升 <b>${r.up} 公尺</b>`:'',r.sum.rpm?tr`平均踏頻 <b>${r.sum.rpm}</b>`:''].filter(Boolean).join('　');
 function logShow(){const a=Ride.rides();$('l-list').innerHTML=a.map(r=>`<details data-at="${r.at}"><summary>${Ride.day(r)}　${rideName(r.name)}${r.done?'':tr('（沒騎完）')}<small>${rideText(r)}</small></summary>${Ride.chart(r)}<p class="lab">${more(r)}</p><div class="acts"><button type="button" class="text" data-do="get">${tr('下載紀錄')}</button><button type="button" class="text" data-do="del">${tr('刪除')}</button></div></details>`).join('')||`<p class="lab">${tr('還沒有紀錄。用真實功率騎滿一分鐘就會留下來。')}</p>`}
@@ -309,7 +310,7 @@ const coach=new Coach(store,gear,gearSave,Ride.rides,{change(){if(mode==='menu'&
 // the other language: kept for next time, and the page loads again in it, on the same screen. Not from a room, which would lose its host
 const speak=l=>{if(l===LANG||room.in)return;store.set('lang',l);tab.set('at',mode==='menu'?'menu':null);location.reload()};$('b-lang').onclick=()=>speak(LANG==='en'?'zh':'en');if(LANG==='en'){const b=$('b-lang');b.textContent=later('中文');b.lang='zh-Hant'}for(const b of $('o-lang').children)b.setAttribute('aria-pressed',b.dataset.v===LANG);$('o-lang').onclick=e=>{const b=e.target.closest('button');if(b)speak(b.dataset.v)};
 for(const id of['b-about','b-about2'])$(id).onclick=()=>{$('about').showModal();$('about').scrollTop=0};$('a-close').onclick=()=>$('about').close();
-$('b-log').onclick=()=>{growth.open();$('log').showModal();$('log').scrollTop=0};$('l-close').onclick=()=>$('log').close();
+$('b-log').onclick=()=>{$('l-stamps').innerHTML=stamps.html();growth.open();$('log').showModal();$('log').scrollTop=0};$('l-close').onclick=()=>$('log').close();
 $('l-list').onclick=e=>{const b=e.target.closest('button'),at=+b?.closest('details')?.dataset.at;if(!b)return;const r=Ride.rides().find(r=>r.at===at);if(b.dataset.do==='get'){if(r)Ride.download(r)}else if(b.dataset.sure){Ride.forget(at);Progress.drop(at);growth.show();growth.onkind(growth.kind)}else{b.dataset.sure=1;b.textContent=tr('再按一次就刪除')}};
 Ride.hover($('l-list'),at=>Ride.rides().find(r=>r.at===at));Ride.hover($('r-ride'),()=>race?.ridden);$('r-get').onclick=()=>race?.ridden&&Ride.download(race.ridden);
 
@@ -453,12 +454,12 @@ let lostT=0;function bumped(e){const m=race.me,o=e.who,q=clamp(e.power,0,1),x=(m
 // over a stone or a banana: a wobble and a little less speed
 function slower(lost,why){const k=Math.round(lost*3.6);if(k<1)return;lostT=performance.now()+1300;$('lost').textContent='−'+k;$('speed').classList.remove('lost');void $('speed').offsetWidth;$('speed').classList.add('lost');say(tr`${why}，慢了 ${k} km/h`,1700)}
 function tripped(e){const m=race.me,skin=e.kind===BANANA;shake=Math.min(1,shake+.12+e.power*.35);buzz(e.power*.6);fx.puff(0,m.x,m.y+.08,m.z,Math.cos(m.h)*m.v,Math.sin(m.h)*m.v,skin?3:6);slower(e.lost,skin?tr('壓到香蕉滑了一下'):tr('壓到小石頭'))}
-function events(){for(const e of race.events){sound.event(e);if(e.type==='beep')big(e.n);if(e.type==='go')big('GO');if(e.type==='sprint'){room.say('sprint',duel.n,{k:e.k,time:e.time});say(e.place<4?tr`衝刺點第 ${e.place} 個通過，加 ${4-e.place} 分`:tr('通過衝刺點'),2600)}if(e.type==='drink')say(tr('補到水，體力回來了'),1300);if(e.type==='hit'){const m=race.me,sd=Math.sign(m.d),o=race.track.at(m.s,m.d+sd*.35);fx.puff(1,o.x,o.y+.6,o.z,Math.cos(m.h)*m.v,Math.sin(m.h)*m.v,4+Math.round(e.power*16))}if(e.type==='hit')shake=Math.min(1,shake+.25+e.power*.8);if(e.type==='hit')buzz(e.power);if(e.type==='bump')bumped(e);if(e.type==='trip')tripped(e);if(e.type==='yield')say(tr('讓路人先過'),1500);if(e.type==='lap'){showLap();if(session)continue;const last=race.me.laps.length===race.laps-1;say(tr`第 ${e.n} 圈 ${lapText(e.time)}${last?tr('　最後一圈'):''}`,2600)}if(e.type==='finish'){finishAt=performance.now();endRide(true);fx.burst(race.track);if(duel){news=[];race.me.tally=race.tally.map(v=>Math.round(v));if(gear.share!=='w')race.me.tally[7]=0;if(gear.share==='off')race.me.tally[8]=0;room.say('fin',duel.n,{time:race.me.done,tally:race.me.tally})}else if(!session)record();big(session?tr('完成'):trial()?(news.includes('total')?tr('新紀錄'):tr('完成')):race.group?tr('完騎'):e.rank===1?tr('第一名'):tr`第 ${e.rank} 名~big`)}}race.events.length=0}
+function events(){for(const e of race.events){sound.event(e);if(e.type==='beep')big(e.n);if(e.type==='go')big('GO');if(e.type==='sprint'){room.say('sprint',duel.n,{k:e.k,time:e.time});say(e.place<4?tr`衝刺點第 ${e.place} 個通過，加 ${4-e.place} 分`:tr('通過衝刺點'),2600)}if(e.type==='drink')say(tr('補到水，體力回來了'),1300);if(e.type==='hit'){const m=race.me,sd=Math.sign(m.d),o=race.track.at(m.s,m.d+sd*.35);fx.puff(1,o.x,o.y+.6,o.z,Math.cos(m.h)*m.v,Math.sin(m.h)*m.v,4+Math.round(e.power*16))}if(e.type==='hit')shake=Math.min(1,shake+.25+e.power*.8);if(e.type==='hit')buzz(e.power);if(e.type==='bump')bumped(e);if(e.type==='trip')tripped(e);if(e.type==='yield')say(tr('讓路人先過'),1500);if(e.type==='lap'){showLap();if(session)continue;const last=race.me.laps.length===race.laps-1;say(tr`第 ${e.n} 圈 ${lapText(e.time)}${last?tr('　最後一圈'):''}`,2600)}if(e.type==='finish'){finishAt=performance.now();endRide(true);if(!session&&!race.roam){race.stamp=stamps.add(pick.track);logRow()}fx.burst(race.track);if(duel){news=[];race.me.tally=race.tally.map(v=>Math.round(v));if(gear.share!=='w')race.me.tally[7]=0;if(gear.share==='off')race.me.tally[8]=0;room.say('fin',duel.n,{time:race.me.done,tally:race.me.tally})}else if(!session)record();big(session?tr('完成'):trial()?(news.includes('total')?tr('新紀錄'):tr('完成')):race.group?tr('完騎'):e.rank===1?tr('第一名'):tr`第 ${e.rank} 名~big`)}}race.events.length=0}
 let finishAt=0,news=[];
 function record(){const p=race.me,r=store.get(recKey(),{}),lap=Math.min(...p.laps),k='t'+race.laps;news=[];if(!r.lap||lap<r.lap){r.lap=lap;news.push('lap')}if(!r[k]||p.done<r[k]){r[k]=p.done;news.push('total');if(tape&&trial())store.set(tapeKey(),tape.pack(p.done))}store.set(recKey(),r);
  if(race.goal){const i=Goals.rank(p.done,race.goal),was=store.get(goalKey(),3);if(i<was){store.set(goalKey(),i);news.push('goal')}}
  if(race.day){const d=days(),e=d[race.day]??={},q=race.human?'w':'p';if(!e[q]||p.done<e[q])e[q]=Math.round(p.done*100)/100;const l=Object.keys(d).sort();while(l.length>400)delete d[l.shift()];store.set('days',d)}}
-function result(){$('r-goal').hidden=!race.goal||!race.me.done;if(race.goal&&race.me.done){const i=Goals.rank(race.me.done,race.goal);$('r-goal').innerHTML=goals(race.goal,i)+`<p>${Goals.verdict(race.me.done,race.goal)}</p>`+(race.day?(s=>dots(s)+`<p>${tr`${Goals.told(s)}。明天換一條。`}</p>`)(Goals.streak(Object.keys(days()))):'')}put('r-week',race.week||'');$('r-week').hidden=!race.week;$('r-plan').hidden=true;const p=race.me,rank=race.rank(),won=duel?prizes(race):null,extra=r=>won&&r.done?`<small>${won.get(r)}${race.score(r)?tr`，衝刺 ${race.score(r)} 分`:''}</small>`:'';$('r-dare').hidden=!dared()||!tape||!p.done;$('r-dare').textContent=tr('把成績傳回去');$('r-title').textContent=dared()?(Math.abs(rival.total-p.done)<.005?tr`和${dare.name}一樣快`:tr`${p.done<rival.total?tr('贏了'):tr('輸給')}${dare.name} ${Math.abs(rival.total-p.done).toFixed(2)} 秒`):trial()?(news.includes('total')?(rival?tr`比上次快 ${(rival.total-p.done).toFixed(2)} 秒`:tr('第一筆成績')):tr`比最佳慢 ${(p.done-(rival?.total??p.done)).toFixed(2)} 秒`):race.group?tr('一起騎完了'):rank===1?tr('你贏了'):tr`第 ${rank} 名`;$('r-sum').innerHTML=`<div>${tr`總時間${news.includes('total')?tr('，新紀錄'):''}`}<span class="n">${fmt(p.done,2)}</span></div><div>${tr`最快單圈${news.includes('lap')?tr('，新紀錄'):''}`}<span class="n">${lapText(Math.min(...p.laps))}</span></div>`+(race.group?`<div>${tr('全隊一起騎')}<span class="n">${close(race)}%</span></div>`:'')+(work.t>5?`<div>${tr`平均功率，最高 ${Math.round(work.top)}`}<span class="n">${Math.round(work.w/work.t)} W</span></div>`:'')+(work.rt>5?`<div>${tr`平均踏頻，最高 ${Math.round(work.rtop)}`}<span class="n">${Math.round(work.r/work.rt)}</span></div>`:'')+(work.ht>5?`<div>${tr`平均心率，最高 ${work.htop}`}<span class="n">${Math.round(work.h/work.ht)}</span></div>`:'');{const o=race.ridden;$('r-rides').hidden=!o;if(o&&$('r-ride').dataset.at!==String(o.at)){$('r-ride').dataset.at=o.at;$('r-ride').innerHTML=Ride.chart(o)+`<p class="lab">${more(o)}${race.unsaved?tr('<br>瀏覽器沒有空間了，這次沒有存進紀錄，請現在下載。'):''}</p>`}}
+function result(){$('r-stamp').hidden=!race.stamp;if(race.stamp&&$('r-stamp').dataset.at!==pick.track){$('r-stamp').dataset.at=pick.track;$('r-stamp').innerHTML=stamp(pick.track)+`<div><b>${tr`拿到「${TRACKS[pick.track].name}」的路線章`}</b><small>${stamps.text}</small></div>`}$('r-goal').hidden=!race.goal||!race.me.done;if(race.goal&&race.me.done){const i=Goals.rank(race.me.done,race.goal);$('r-goal').innerHTML=goals(race.goal,i)+`<p>${Goals.verdict(race.me.done,race.goal)}</p>`+(race.day?(s=>dots(s)+`<p>${tr`${Goals.told(s)}。明天換一條。`}</p>`)(Goals.streak(Object.keys(days()))):'')}put('r-week',race.week||'');$('r-week').hidden=!race.week;$('r-plan').hidden=true;const p=race.me,rank=race.rank(),won=duel?prizes(race):null,extra=r=>won&&r.done?`<small>${won.get(r)}${race.score(r)?tr`，衝刺 ${race.score(r)} 分`:''}</small>`:'';$('r-dare').hidden=!dared()||!tape||!p.done;$('r-dare').textContent=tr('把成績傳回去');$('r-title').textContent=dared()?(Math.abs(rival.total-p.done)<.005?tr`和${dare.name}一樣快`:tr`${p.done<rival.total?tr('贏了'):tr('輸給')}${dare.name} ${Math.abs(rival.total-p.done).toFixed(2)} 秒`):trial()?(news.includes('total')?(rival?tr`比上次快 ${(rival.total-p.done).toFixed(2)} 秒`:tr('第一筆成績')):tr`比最佳慢 ${(p.done-(rival?.total??p.done)).toFixed(2)} 秒`):race.group?tr('一起騎完了'):rank===1?tr('你贏了'):tr`第 ${rank} 名`;$('r-sum').innerHTML=`<div>${tr`總時間${news.includes('total')?tr('，新紀錄'):''}`}<span class="n">${fmt(p.done,2)}</span></div><div>${tr`最快單圈${news.includes('lap')?tr('，新紀錄'):''}`}<span class="n">${lapText(Math.min(...p.laps))}</span></div>`+(race.group?`<div>${tr('全隊一起騎')}<span class="n">${close(race)}%</span></div>`:'')+(work.t>5?`<div>${tr`平均功率，最高 ${Math.round(work.top)}`}<span class="n">${Math.round(work.w/work.t)} W</span></div>`:'')+(work.rt>5?`<div>${tr`平均踏頻，最高 ${Math.round(work.rtop)}`}<span class="n">${Math.round(work.r/work.rt)}</span></div>`:'')+(work.ht>5?`<div>${tr`平均心率，最高 ${work.htop}`}<span class="n">${Math.round(work.h/work.ht)}</span></div>`:'');{const o=race.ridden;$('r-rides').hidden=!o;if(o&&$('r-ride').dataset.at!==String(o.at)){$('r-ride').dataset.at=o.at;$('r-ride').innerHTML=Ride.chart(o)+`<p class="lab">${more(o)}${race.unsaved?tr('<br>瀏覽器沒有空間了，這次沒有存進紀錄，請現在下載。'):''}</p>`}}
  if(session){coach.result(work);$('r-re').textContent=tr('再騎一次');$('r-menu').textContent=tr('回選單');$('r-wait').hidden=$('r-st').hidden=true;$('r-menu').hidden=false;if(mode!=='result'){replay.start(performance.now());open('result')}return}
  if(race.roam){const km=Math.max(0,p.prog)/1000,secs=p.done||race.clock;$('r-title').textContent=tr`騎了 ${km.toFixed(1)} 公里`;$('r-sum').innerHTML=`<div>${tr('時間')}<span class="n">${fmt(secs,0)}</span></div><div>${tr('均速')}<span class="n">${(km/secs*3600).toFixed(1)}</span></div>`+(work.t>5?`<div>${tr`平均功率，最高 ${Math.round(work.top)}`}<span class="n">${Math.round(work.w/work.t)} W</span></div>`:'')+(work.ht>5?`<div>${tr`平均心率，最高 ${work.htop}`}<span class="n">${Math.round(work.h/work.ht)}</span></div>`:'');$('r-list').innerHTML='';$('r-re').textContent=tr('再騎一次');$('r-menu').textContent=tr('回選單');$('r-wait').hidden=$('r-st').hidden=true;$('r-menu').hidden=false;if(mode!=='result'){replay.start(performance.now());open('result')}return}
  $('r-list').innerHTML=trial()?p.laps.map((t,i)=>`<li class="${t===Math.min(...p.laps)?'me':''}"><span class="n">${i+1}</span><span>${tr`第 ${i+1} 圈`}</span><span class="n">${fmt(t,2)}</span></li>`).join(''):[...race.riders].sort((a,b)=>race.guess(a)-race.guess(b)).map((r,i)=>`<li class="${r.player?'me':''}"><span class="n">${i+1}</span><span>${called(r)}${extra(r)}</span><span class="n">${r.player?fmt(r.done,2):r.out&&!r.done?tr('退出'):(q=>(r.done?'':tr('約 '))+(q>=0?'+':'−')+Math.abs(q).toFixed(1))(race.guess(r)-p.done)}</span></li>`).join('');{const again=rematch();$('r-re').textContent=again?tr`再騎一場（${again} 人）`:duel?tr('回房間'):tr('再騎一次');$('r-wait').hidden=!duel||!room.in;if(duel)put('r-wait',again?'':room.host?tr('大家都騎完，就能從這裡再騎一場。'):tr('房主開下一場時，你會直接一起出發。'));if(again)$('r-wait').hidden=true}$('r-st').hidden=!tour();$('r-menu').textContent=duel?tr('回房間'):tour()?tr('回選單'):tr('換賽道');$('r-menu').hidden=!!duel&&!rematch();if(tour())standings();if(mode!=='result'){const now=performance.now(),l=race.riders.filter(r=>!r.out||r.done).sort((a,b)=>race.guess(a)-race.guess(b)).map(r=>race.riders.indexOf(r)),me=race.riders.indexOf(race.me);replay.start(now);podium.stop();if(!trial()&&!race.group&&l.indexOf(me)<3){podium.start(now,race.track,l,me);fx.burst(race.track)}open('result')}}
@@ -570,5 +571,5 @@ async function boot(data){if(data?.pick)Object.assign(pick,data.pick);if(tour())
  setTrack(pick.track).then(()=>{drawRoads().catch(()=>{}).then(finer).catch(e=>console.warn('finer model',e));if(data?.race){race.load(data.race);prev=race.riders.map(snap);open('pause')}for(const k in BIKES)light.get(k).catch(()=>{})}).catch(fail)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 // for the automatic tests
-window.__ride={scene,get street(){return street},get fx(){return fx},set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
+window.__ride={scene,stamps,get street(){return street},get fx(){return fx},set fix(f){fix=f},get garage(){return garage},set peek(v){peek=v},set skip(n){skip=n;testing=true},get cpu(){return cpu},setQuality(q){quality=top_=q;size()},get race(){return race},room,get duel(){return duel},get mode(){return mode},get quality(){return quality},renderer,cam,start,open,trainer,gear,coach,lesson,set auto(f){auto=f},set view(v){view=v},pick,key};
 window.__ride.dress=(i,code,kit)=>peloton?.dress(i,code,kit);window.__ride.suit=code=>peloton?.suit(code);

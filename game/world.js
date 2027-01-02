@@ -1,12 +1,12 @@
 // Builds the surroundings of a circuit: far picture, land, road, barriers, plants, buildings and the start arch.
 // Pictures come from the showroom's own scene renderer; everything else is made here from numbers. No real place is copied.
-import {tr} from './i18n.js?v=01021401';
+import {tr} from './i18n.js?v=01021424';
 import * as THREE from 'three';
-import {wrap} from './track.js?v=01021401';
+import {wrap} from './track.js?v=01021424';
 import {LIN} from './post.js?v=12311358';
 import {pullJSON} from './mesh.js?v=12311358';
-import {turns,lit} from './wait.js?v=01021401';
-import {geom} from './riders.js?v=01021401';
+import {turns,lit} from './wait.js?v=01021424';
+import {geom} from './riders.js?v=01021424';
 import {treeKit} from './trees.js?v=12290900';
 import {LOOKS,LAMP,BLUEC,BRIDGE,SIGHT,gully} from './sky.js?v=01021401';
 import {hqSite,buildHQ} from './hq.js?v=01020640';

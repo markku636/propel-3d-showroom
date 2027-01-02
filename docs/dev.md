@@ -48,6 +48,7 @@
 - `rider-src/preview/seal.html`：只看海豹和安全帽的預覽頁
 - `game/derail.js`：後變速器的樣子。選了別款才下載，原廠的那顆從車子的模型裡找出來，換顏色或收起來
 - `game/parts.js`：零件清單、每個零件的遊戲數值、換算成比賽用的數字，還有「換輪組和零件」面板。零件的差別都是和那台車的原廠零件比，所以全部用原廠時等於沒有這個檔案
+- `game/stamps.js`：路線章的圖、哪些路線騎完了，還有進步紀錄最上面那一區
 - `game/goals.js`：金銀銅的目標時間、每日挑戰選哪條賽道、每週達標，還有陪騎的速度
 - `game/human.js`：騎士的車衣圖案、配件和動作
 - `game/rider.json`：騎士和裝備的 3D 模型，由 `rider-src/` 的程式算出來，沒有用掃描或別人的素材。重新產生：`npm i meshoptimizer` 後執行 `node rider-src/pack.mjs`

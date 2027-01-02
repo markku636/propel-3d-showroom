@@ -1,5 +1,5 @@
 // The card before the first ride on a phone: steer by tilting or with the buttons on the screen. After tilt it can be tried and centered. Tilt does the work, this shows it.
-import {tr,LANG} from './i18n.js?v=01021401';
+import {tr,LANG} from './i18n.js?v=01021424';
 const LEVEL=[['low',tr('低')],['mid',tr('中')],['high',tr('高')]],ENOUGH=.3;   // share of the bars that counts as having tried a side
 // what the card shows for each state of the tilt
 export const stage=s=>({off:'intro',ask:'intro',wait:'wait',on:'try',none:'none',denied:'denied'})[s]||'';

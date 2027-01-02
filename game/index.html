@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>// the language, before anything is drawn: the last choice, else Chinese for a browser set to Chinese (Taiwan, Hong Kong, China) and English for every other
 {let l;try{l=JSON.parse(localStorage.getItem('ride-lang'))}catch{}if(l!=='zh'&&l!=='en')l=/^zh\b/i.test(navigator.languages?.[0]||navigator.language||'')?'zh':'en';globalThis.__lang=l;
-if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01021401';d.head.append(p)}}</script>
+if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01021424';d.head.append(p)}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="海豹騎行 Seal Ride"><meta property="og:title" content="海豹騎行：在瀏覽器裡騎公路車比賽"><meta property="og:description" content="手機和電腦都能玩，不用安裝。可以和朋友一起騎，也能接訓練台。"><meta property="og:url" content="https://markku636.github.io/propel-3d-showroom/game/"><meta property="og:image" content="https://markku636.github.io/propel-3d-showroom/game/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="戴高帽的海豹和海邊的公路車賽道"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="用鍵盤或觸控玩的 3D 公路車賽道遊戲，設計討論用的雛形，不是捷安特官方產品。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +126,9 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #l-list details{border-top:1px solid var(--line);padding:12px 0}#l-list summary{cursor:pointer;color:var(--ink)}#l-list summary small{display:block;font-size:13px;color:var(--dim)}#l-list .acts{margin:8px 0 0}#l-list .lab b,#r-ride .lab b{font-weight:500;color:var(--ink)}.ridechart{display:grid;gap:4px;margin:12px 0;font-size:14px;color:var(--ink)}.ridechart p{display:flex;justify-content:space-between;gap:12px;min-height:22px}.ridechart small{font-size:13px;color:var(--dim)}.ridechart output{color:var(--dim);white-space:nowrap}
 .strip{position:relative;height:64px;margin-bottom:8px;touch-action:pan-y;cursor:crosshair}.strip svg{display:block;width:100%;height:100%;overflow:visible}.strip i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.6;pointer-events:none}#r-get{color:var(--mark);text-align:left}#r-get:hover{color:var(--ink)}
 /* progress, week by week */
+#l-stamps{display:grid;gap:8px;padding-bottom:20px;border-bottom:1px solid var(--line)}.s-head{display:flex;justify-content:space-between;align-items:baseline}.s-head .n{font-size:19px;font-weight:300}.stamps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px;text-align:center}.stamps b{display:block;margin-top:8px;font-size:14px;font-weight:500;color:var(--dim)}.stamps .on b{color:var(--ink)}.stamps small{font-size:12px;color:var(--dim)}
+.stamp{width:78px;height:78px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(var(--t))}.stamp .thin{stroke-width:.8}.stamp .f{fill:var(--ink);stroke:none}.stamp.no{--ink:rgba(238,237,234,.26);stroke-width:1.2}.stamp.no .ring{stroke-dasharray:3 4}.stamp.no .thin{display:none}#r-stamp{display:flex;align-items:center;gap:16px}#r-stamp b{display:block;font-weight:500}#r-stamp small{font-size:13px;color:var(--dim)}#r-stamp .stamp{flex:none;width:72px;height:72px;animation:press .5s cubic-bezier(.3,.9,.4,1) .35s both}@keyframes press{0%{opacity:0;transform:scale(1.9) rotate(calc(var(--t) - 14deg))}55%{opacity:1;transform:scale(.95) rotate(var(--t))}100%{transform:rotate(var(--t))}}@media(prefers-reduced-motion:reduce){#r-stamp .stamp{animation:none}}
+#o-track .done small::before{content:"";display:inline-block;width:9px;height:5px;margin-right:9px;border:solid var(--mark);border-width:0 0 1.5px 1.5px;transform:translateY(-4px) rotate(-45deg)}
 #l-prog{display:grid;gap:18px}#log h3{margin:0;font-size:19px;font-weight:500}#l-full{display:grid;gap:8px;margin-top:6px}#l-prog .week{display:grid;gap:10px}#l-prog .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;font-size:14px;color:var(--dim)}#l-prog .sum .n{display:block;font-size:30px;font-weight:300;color:var(--ink);margin:6px 0 4px;white-space:nowrap}#l-prog .sum em{font:400 14px/1 "Hanken Grotesk","Noto Sans TC",sans-serif;margin:0 5px 0 4px}#l-prog small{display:block;font-size:13px;color:var(--dim)}#l-prog .turn{display:flex;flex-wrap:wrap;gap:0 40px;margin-bottom:-6px}#l-prog .turn .pick{gap:20px}
 .weeks{position:relative;padding-top:20px}.weeks>span{position:absolute;left:0;font-size:12px;line-height:16px;color:var(--dim)}.weeks .hi{top:0}.weeks .lo{top:146px}.plot{position:relative;height:150px;display:flex;border-top:1px solid var(--line);border-bottom:1px solid rgba(238,237,234,.34)}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.plot polyline{fill:none;stroke:#6f97a8;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.plot button{flex:1;position:relative;height:100%}.plot button:hover{background:rgba(238,237,234,.05)}.plot button:focus-visible{outline-offset:-2px}
 .plot i{position:absolute;left:50%;bottom:0;width:min(24px,64%);transform:translateX(-50%);min-height:2px;border-radius:4px 4px 0 0;background:#6f97a8;transition:background .2s}.plot button[aria-pressed=true] i{background:#cfe6ef}.line .plot i{width:10px;height:10px;min-height:0;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--ground)}.plot b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:500 13px/16px "Hanken Grotesk","Noto Sans TC",sans-serif;color:var(--ink);white-space:nowrap;background:var(--ground);padding:0 3px}.plot b.l{left:0;transform:none}.plot b.r{left:auto;right:0;transform:none}.days{display:flex;font-size:12px;color:var(--dim);margin-top:5px}.days span{flex:1;display:flex;justify-content:center;white-space:nowrap}
@@ -210,53 +213,54 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01021401">
+<link rel="modulepreload" href="./main.js?v=01021424">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01021401">
-<link rel="modulepreload" href="./i18n.js?v=01021401">
-<link rel="modulepreload" href="./name.js?v=01021401">
-<link rel="modulepreload" href="./lesson.js?v=01021401">
-<link rel="modulepreload" href="./track.js?v=01021401">
-<link rel="modulepreload" href="./physics.js?v=01021401">
-<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01021401">
-<link rel="modulepreload" href="./paint.js?v=01021401">
+<link rel="modulepreload" href="./wait.js?v=01021424">
+<link rel="modulepreload" href="./i18n.js?v=01021424">
+<link rel="modulepreload" href="./name.js?v=01021424">
+<link rel="modulepreload" href="./lesson.js?v=01021424">
+<link rel="modulepreload" href="./track.js?v=01021424">
+<link rel="modulepreload" href="./physics.js?v=01021424">
+<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01021424">
+<link rel="modulepreload" href="./paint.js?v=01021424">
 <link rel="modulepreload" href="./looks.js?v=12292400">
-<link rel="modulepreload" href="./finish.js?v=01021401">
-<link rel="modulepreload" href="./human.js?v=01021401">
+<link rel="modulepreload" href="./finish.js?v=01021424">
+<link rel="modulepreload" href="./human.js?v=01021424">
 <link rel="modulepreload" href="./seal.js?v=01021312">
-<link rel="modulepreload" href="./kind.js?v=01021401"><link rel="modulepreload" href="./kits.js?v=01021401">
+<link rel="modulepreload" href="./kind.js?v=01021424"><link rel="modulepreload" href="./kits.js?v=01021424">
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
-<link rel="modulepreload" href="./wardrobe.js?v=01021401">
-<link rel="modulepreload" href="./world.js?v=01021401">
+<link rel="modulepreload" href="./wardrobe.js?v=01021424">
+<link rel="modulepreload" href="./world.js?v=01021424">
 <link rel="modulepreload" href="./sky.js?v=01021401">
 <link rel="modulepreload" href="./hq.js?v=01020640">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
-<link rel="modulepreload" href="./shop.js?v=01021401">
-<link rel="modulepreload" href="./garage.js?v=01021401">
+<link rel="modulepreload" href="./shop.js?v=01021424">
+<link rel="modulepreload" href="./garage.js?v=01021424">
 <link rel="modulepreload" href="./audio.js?v=01020640">
 <link rel="modulepreload" href="./fx.js?v=01021255">
 <link rel="modulepreload" href="./dare.js?v=01021401">
-<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01021401">
+<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01021424">
 <link rel="modulepreload" href="./trucks.js?v=01020640">
 <link rel="modulepreload" href="./podium.js?v=01020640">
 <link rel="modulepreload" href="./tape.js?v=12301900">
 <link rel="modulepreload" href="./replay.js?v=12290900">
-<link rel="modulepreload" href="./trainer.js?v=01021401">
-<link rel="modulepreload" href="./ride.js?v=01021401">
-<link rel="modulepreload" href="./progress.js?v=01021401">
-<link rel="modulepreload" href="./goals.js?v=01021401">
-<link rel="modulepreload" href="./parts.js?v=01021401">
-<link rel="modulepreload" href="./coach.js?v=01021401">
-<link rel="modulepreload" href="./plan.js?v=01021401">
-<link rel="modulepreload" href="./net.js?v=01021401">
+<link rel="modulepreload" href="./trainer.js?v=01021424">
+<link rel="modulepreload" href="./ride.js?v=01021424">
+<link rel="modulepreload" href="./progress.js?v=01021424">
+<link rel="modulepreload" href="./goals.js?v=01021424">
+<link rel="modulepreload" href="./stamps.js?v=01021424">
+<link rel="modulepreload" href="./parts.js?v=01021424">
+<link rel="modulepreload" href="./coach.js?v=01021424">
+<link rel="modulepreload" href="./plan.js?v=01021424">
+<link rel="modulepreload" href="./net.js?v=01021424">
 <link rel="modulepreload" href="./qr.js?v=12311112">
-<link rel="modulepreload" href="./lobby.js?v=01021401">
-<link rel="modulepreload" href="./tilt.js?v=01021401">
+<link rel="modulepreload" href="./lobby.js?v=01021424">
+<link rel="modulepreload" href="./tilt.js?v=01021424">
 <link rel="modulepreload" href="./turn.js?v=01021240">
-<link rel="modulepreload" href="./tiltcard.js?v=01021401">
-<link rel="modulepreload" href="./card.js?v=01021401">
+<link rel="modulepreload" href="./tiltcard.js?v=01021424">
+<link rel="modulepreload" href="./card.js?v=01021424">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=01012144',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -360,7 +364,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 </div>
 
 <div class="sheet" id="pause" hidden><div><h2 id="p-title">暫停</h2><p class="lab" id="p-hint">拖曳畫面可以繞著車看，滾輪或兩指放大</p><div class="tilt" id="p-tilt"></div><div class="acts"><button type="button" class="main" id="p-on">繼續</button><button type="button" class="text" id="p-gear">感測器</button><button type="button" class="text" id="p-re">重新開始</button><button type="button" class="text" id="p-menu">回選單</button></div></div></div>
-<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div class="sum" id="r-sum"></div><div id="r-goal" hidden></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-card">分享成績</button><button type="button" class="text" id="r-dare" hidden>傳給朋友挑戰</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
+<div class="sheet" id="res" hidden><div><h2 id="r-title"></h2><div id="r-stamp" hidden></div><div class="sum" id="r-sum"></div><div id="r-goal" hidden></div><div id="r-plan" hidden><div id="r-pic"></div><small><i></i>你踩的功率　色塊是課表</small><p id="r-found" class="lab"></p><button type="button" class="text" id="r-ftp" hidden></button></div><div id="r-rides" hidden><div id="r-ride"></div><button type="button" class="text" id="r-get">下載紀錄（可以上傳到 Strava 或 Garmin Connect）</button></div><p id="r-week" class="lab" hidden></p><ol id="r-list"></ol><p id="r-wait" class="lab" hidden></p><div class="acts"><button type="button" class="main" id="r-re">再騎一次</button><button type="button" class="text" id="r-card">分享成績</button><button type="button" class="text" id="r-dare" hidden>傳給朋友挑戰</button><button type="button" class="text" id="r-st" hidden>重騎這站</button><button type="button" class="text" id="r-menu">換賽道</button></div></div></div>
 <dialog id="gear" aria-labelledby="t-title"><div class="m-top"><h2 id="t-title" tabindex="-1" autofocus>訓練台和感測器</h2><button type="button" class="text" id="t-close">關閉</button></div>
   <div id="t-none" hidden><p id="t-nohead"></p><ul id="t-nolist"></ul><div class="acts"><a class="main" id="t-out" hidden>用外部瀏覽器打開</a><button type="button" class="main" id="t-send">傳這個網址</button></div></div>
   <ol id="t-steps"><li>插上電，踩幾下，讓它醒來</li><li>關掉 Zwift、原廠 App 和車錶<small>訓練台通常一次只能連一個，被占住就不會出現在清單裡</small></li><li>按下面的按鈕，在瀏覽器的清單裡點你的裝置</li></ol>
@@ -401,7 +405,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <p>我是 Mark Ku，寫程式超過十年的軟體工程師，2022 年完成 IRONMAN 澎湖 226。海豹是我部落格的標誌，現在也來騎車。</p>
 <nav aria-label="我的網站"><a href="https://blog.markkulab.net/" target="_blank" rel="noopener"><b>部落格</b><small>寫程式和工具的筆記</small></a><a href="../" target="_blank" rel="noopener"><b>3D 展示間</b><small>慢慢看車，換零件和車色</small></a></nav>
 <p class="lab">海豹騎行（Seal Ride）是設計討論用的雛形，不是捷安特官方產品。</p><button type="button" class="main" id="a-close">關閉</button></dialog>
-<dialog id="log" aria-labelledby="l-title"><h2 id="l-title">進步紀錄</h2><div id="l-prog"></div><div id="l-full" hidden><h3>每次騎乘</h3><p class="lab">最近 30 次的完整曲線。更早的只留下里程、時間和最佳功率。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div></div><p class="lab">紀錄只存在這台裝置的這個瀏覽器，不會跟著你換手機或電腦。清除瀏覽資料時會一起消失。iPhone 和 iPad 的 Safari 超過 7 天沒有打開這個遊戲，也可能自動清掉。</p><button type="button" class="text" id="l-close">關閉</button></dialog>
+<dialog id="log" aria-labelledby="l-title"><h2 id="l-title" tabindex="-1" autofocus>進步紀錄</h2><div id="l-stamps"></div><div id="l-prog"></div><div id="l-full" hidden><h3>每次騎乘</h3><p class="lab">最近 30 次的完整曲線。更早的只留下里程、時間和最佳功率。下載的檔案含功率、踏頻和心率。</p><div id="l-list"></div></div><p class="lab">紀錄只存在這台裝置的這個瀏覽器，不會跟著你換手機或電腦。清除瀏覽資料時會一起消失。iPhone 和 iPad 的 Safari 超過 7 天沒有打開這個遊戲，也可能自動清掉。</p><button type="button" class="text" id="l-close">關閉</button></dialog>
 <dialog id="lean" aria-labelledby="tc-title"></dialog>
 <dialog id="room" aria-labelledby="m-title"><div class="m-top"><h2 id="m-title" tabindex="-1" autofocus>和朋友一起騎</h2><button type="button" class="text" id="m-close">關閉</button></div>
   <p id="m-state" role="status"></p><p id="m-err" role="alert" hidden></p>
@@ -431,6 +435,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),en=__lang==='en',late=setTimeout(()=>{if(!window.__ride)t.textContent=en?'Slow network, still downloading':'網路比較慢，還在下載'},8000);if(en){t.previousElementSibling.previousElementSibling.textContent='Seal Ride';t.textContent='Loading';b.textContent='Try again'};addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent=en?'Loading failed. Please check your connection.':'沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01021401"></script>
+<script type="module" src="./main.js?v=01021424"></script>
 </body>
 </html>

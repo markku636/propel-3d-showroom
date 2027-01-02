@@ -1,6 +1,6 @@
 // Bluetooth: a smart trainer, a power meter, a cadence sensor and a heart rate strap or watch, each found, read and kept connected on its own, and the slope of the road for the trainer.
 // Standard services only: Cycling Power (0x1818), Fitness Machine (0x1826) for numbers and resistance, Cycling Speed and Cadence (0x1816), Heart Rate (0x180D), Battery (0x180F).
-import {tr} from './i18n.js?v=01021401';
+import {tr} from './i18n.js?v=01021424';
 const CPS=0x1818,FTMS=0x1826,CSC=0x1816,HRS=0x180d,BATTERY=0x180f,INFO=0x180a,POWER=0x2a63,BIKE=0x2ad2,CONTROL=0x2ad9,STATUS=0x2ada,FEATURE=0x2acc,TURNS=0x2a5b,CAN=0x2a5c,PULSE=0x2a37,LEVEL=0x2a19,RANGE=0x2ad8;
 // Two makers' own ways to set the resistance: CycleOps' service, and Wahoo's characteristic inside Cycling Power. Only looked for and reported, never written to: nobody here has seen them work on this trainer.
 const OWN='c0f4013a-a837-4165-bab9-654ef70747c6',WAHOO='a026e005-0a7d-4ab3-97fa-f1500f9feb8b';

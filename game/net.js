@@ -2,7 +2,7 @@
 // Only the first handshake goes through a public PeerJS server (0.peerjs.com); the room code is part of the name under which the hub can be found there.
 // When the hub goes away, the rider who has been in the room longest becomes the new hub under the next name, and the others move over while they keep riding.
 // Everything that arrives comes from someone else's browser, so it is checked here before the game sees it.
-import {tr,later} from './i18n.js?v=01021401';
+import {tr,later} from './i18n.js?v=01021424';
 export const MAX=6,PROTO=3;
 export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:7000,second:1500,turn:9000,search:40000,load:45000,find:90000,again:1500};   // ms; the tests shorten these
 // kind 'play': everyone on keys, touch or a game controller. kind 'watt': only riders with a real power source ride. It is chosen when the room is opened and stays
