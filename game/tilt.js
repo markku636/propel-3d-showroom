@@ -1,5 +1,5 @@
 // Steering by tilting the phone: the maths, the permission that iPhone asks for, and the switch in the menu and on the pause screen.
-import {tr} from './i18n.js?v=01021216';
+import {tr} from './i18n.js?v=01021224';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 export const DEAD=2.5;                                   // degrees around the middle that do nothing
 export const FULL={low:34,mid:25,high:17};               // degrees for the bars all the way over; below the angle at which a phone turns its picture

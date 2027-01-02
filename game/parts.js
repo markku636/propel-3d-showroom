@@ -1,8 +1,8 @@
 // Parts to change on the own bike: names, sizes and weights are from Giant's, CADEX's and Shimano's public pages (docs/game.md lists them). Nobody publishes what one part does to the speed, so every effect here is a setting of this game, small on purpose.
 // Each part is described on its own; what counts is the difference from the part that the bike comes with. A bike with its own parts rides exactly as it did before there was a choice.
-import {tr} from './i18n.js?v=01021216';
-import {BIKES} from './paint.js?v=01021216';
-import {pull,BIKE,FLAT} from './physics.js?v=01021216';
+import {tr} from './i18n.js?v=01021224';
+import {BIKES} from './paint.js?v=01021224';
+import {pull,BIKE,FLAT} from './physics.js?v=01021224';
 // by: who makes it. g: grams. air: how much more the air holds rider and bike back, in percent. roll: rolling resistance of the tyres, in percent. grip, rest (stamina coming back), top, push, climb: in percent, more is better. rim: depth in mm. tall: how far a turn of the pedals goes
 export const PARTS={
  wheels:{name:tr('輪組'),list:{

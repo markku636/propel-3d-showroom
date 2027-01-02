@@ -1,6 +1,6 @@
 // The picture of a result: what it says and what it leaves out, and that a file is handed over the way phones want it. Run with node --test tests/*.test.mjs
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {lines,fileName,fit,draw,SIZES} from '../game/card.js';
+import {lines,fileName,fit,draw,SIZES,POSTS,postLink,words,nextStep} from '../game/card.js';
 const ride={title:'第 2 名，共 6 人',where:'海邊，2 圈，2.9 公里',time:'3:12.40',best:'1:35.10',speed:'52.1',watts:231,pulse:148,kg:70,bike:'Propel Advanced SL，白晝流星',date:new Date(2026,0,5),map:[[0,0],[10,0],[10,6]]};
 const paper=()=>{const said=[],g={addColorStop(){}},x=new Proxy({said},{get:(o,k)=>k==='measureText'?t=>({width:t.length*20}):k==='createLinearGradient'?()=>g:k==='fillText'?t=>said.push(t):k==='said'?said:()=>{},set:()=>true});return{x,getContext:()=>x}};
 test('watts and heart rate only when asked for, body weight never',()=>{assert.deepEqual(lines(ride).map(l=>l[0]),['最快單圈','平均時速']);assert.deepEqual(lines(ride,{watts:true,pulse:true}).map(l=>l[1]),['1:35.10','52.1 km/h','231 W','148 bpm']);assert.deepEqual(lines({...ride,watts:0},{watts:true}).length,2);
@@ -9,3 +9,7 @@ test('no name unless there is one; long texts are cut',()=>{const c=paper();draw
 test('the file is a picture with the day as its name',()=>{assert.equal(fileName(new Date(2026,0,5)),'ride-20260105.jpg');
  // phones only let a page share while the press is fresh: nothing may be waited for between the press and the call
  const src=readFileSync(new URL('../game/card.js',import.meta.url),'utf8'),send=src.slice(src.indexOf('async send(){'),src.indexOf('navigator.share({files'));assert.doesNotMatch(send,/await(?! *$)/)});
+
+test('the windows for a post: real addresses, the link to the game in each, words only where the site takes them',()=>{const g='https://example.org/game/',t=words(ride);assert.match(t,/海邊，2 圈/);assert.match(t,/3:12\.40/);assert.doesNotMatch(t,/231|148|70/);assert.ok(t.length<120);
+ const want={facebook:['www.facebook.com','u'],x:['x.com','url'],linkedin:['www.linkedin.com','url']};assert.deepEqual(Object.keys(POSTS),Object.keys(want));for(const[k,[host,key]]of Object.entries(want)){const u=new URL(postLink(k,g,t));assert.equal(u.protocol,'https:');assert.equal(u.host,host);assert.equal(u.searchParams.get(key),g);assert.equal(u.searchParams.get('text'),k==='x'?t:null)}});
+test('never says that the picture was copied when it was not, and always names another way',()=>{for(const k in POSTS){assert.match(nextStep(k,true,false),/Ctrl\+V/);assert.match(nextStep(k,true,true),/⌘V/);assert.match(nextStep(k,true,false),/下載圖片/);assert.doesNotMatch(nextStep(k,false,false),/已複製/);assert.match(nextStep(k,false,false),/下載圖片/);assert.doesNotMatch(nextStep(k,false,false,true),/已複製|下載/)}});
