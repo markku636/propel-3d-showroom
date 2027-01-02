@@ -1,5 +1,5 @@
 // The two ways to ride alone: with keys, buttons or a pad, or on real watts. Rooms carry the same two words, so the words in links stay 'play' and 'watt'. No page here.
-import {tr} from './i18n.js?v=01020640';
+import {tr} from './i18n.js?v=01020954';
 export const NAMES={play:tr('一般版'),watt:tr('訓練台版')};
 // what was chosen last; somebody who used a trainer before there was a choice stays with it
 export const begin=(kept,known={})=>kept==='play'||kept==='watt'?kept:known.trainer||known.power?'watt':'play';

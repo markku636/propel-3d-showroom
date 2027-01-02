@@ -1,6 +1,6 @@
 // The circuits: three short ones, and in the same three places a long one. Each is a closed curve through hand-placed points [x, z, height], in metres. None follows a real road.
 // place: whose land, plants and light it uses (its own name when left out). gates: sprint points in each lap of a shared race
-import {tr,later} from './i18n.js?v=01020640';
+import {tr,later} from './i18n.js?v=01020954';
 export const TRACKS={
  mountain:{name:later('山路'),half:4.3,wall:6.0,laps:3,pts:[[-70,0,0],[30,0,0],[120,-8,1.5],[192,12,5],[222,66,9],[190,112,13],[128,112,16],[92,146,18.5],[122,196,21],[184,214,23],[206,262,24],[162,306,24],[88,296,22.5],[40,246,20],[-14,226,17],[-72,256,14],[-140,250,11],[-168,196,8],[-132,146,5.5],[-150,96,3],[-186,48,1],[-146,4,0]]},
  coast:{name:later('海邊'),half:4.8,wall:6.5,laps:3,pts:[[-80,0,0],[40,-2,0],[150,-14,.4],[238,14,1.2],[262,88,2.4],[214,146,3.6],[226,216,3],[184,284,1.6],[92,300,.6],[20,262,.8],[-52,286,1.8],[-128,322,2.6],[-206,284,2],[-226,206,.9],[-184,146,.4],[-212,76,.2],[-168,14,0]]},

@@ -24,7 +24,7 @@ export default {
 '正在請海豹過來':'Calling the seal over','海豹沒有過來，看一下網路':'The seal did not come. Please check your connection.','正在下載安全帽':'Downloading the helmets','安全帽沒有下載成功，看一下網路':'The helmets did not download. Please check your connection.',
 
 // ---- choosing the bike
-'拖曳轉動，滾輪或兩指放大':'Drag to turn, scroll or pinch to zoom','看車的角度':'View of the bike','正面':'Front','側面':'Side','後面':'Rear','上面':'Top','車款':'Bike',
+'拖曳轉動，滾輪或兩指放大':'Drag to turn, scroll or pinch to zoom','拖曳轉動，兩指放大':'Drag to turn, pinch to zoom','看車的角度':'View of the bike','正面':'Front','側面':'Side','後面':'Rear','上面':'Top','車款':'Bike',
 '車手':'Rider','換車手':'Change rider','換帽子':'Change hat','車架塗裝':'Frame finish','自己配色':'Own colors','換輪組和零件':'Parts','官網車色':'Official','捷安特官網的車色':'Colors from the official Giant site',
 '。性能是遊戲設定，不是官方數據。':'. Performance is set for the game, not official data.','極速':'Top speed','加速':'Acceleration','過彎':'Cornering','體力恢復':'Recovery','原廠零件':'Stock parts','換了 {0} 樣零件':n=>many(n,'part')+' changed',
 '和朋友一起騎':'Ride with friends','開房間，傳連結邀請':'Invite with a link','選賽道':'Pick a route','海豹上車了':'The seal is on the bike','準備出發':'Ready to go',

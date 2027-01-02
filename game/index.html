@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>// the language, before anything is drawn: the last choice, else the first of the browser's languages that the game has, else English
 {let l;try{l=JSON.parse(localStorage.getItem('ride-lang'))}catch{}if(l!=='zh'&&l!=='en')l=[...navigator.languages||[],navigator.language].map(x=>/^(zh|en)\b/i.exec(x||'')?.[1].toLowerCase()).find(Boolean)||'en';globalThis.__lang=l;
-if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01020640';d.head.append(p)}}</script>
+if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01020954';d.head.append(p)}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="海豹騎行 Seal Ride"><meta property="og:title" content="海豹騎行：在瀏覽器裡騎公路車比賽"><meta property="og:description" content="手機和電腦都能玩，不用安裝。可以和朋友一起騎，也能接訓練台。"><meta property="og:url" content="https://markku636.github.io/propel-3d-showroom/game/"><meta property="og:image" content="https://markku636.github.io/propel-3d-showroom/game/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="戴高帽的海豹和海邊的公路車賽道"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="用鍵盤或觸控玩的 3D 公路車賽道遊戲，設計討論用的雛形，不是捷安特官方產品。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,14 +181,27 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 #veil{position:fixed;inset:0;background:var(--ground);opacity:0;pointer-events:none;transition:opacity .28s;z-index:2}#veil.on{opacity:1}
 #garage,#menu,.sheet>div{animation:in .5s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0}}
 @media(max-width:1000px){#g-panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px}#g-go{grid-column:2;flex-direction:row}#g-stats{grid-row:2;grid-column:1}#bars+p{margin-top:5px}}
-@media(max-width:560px){#garage header{padding-top:calc(14px + var(--st));padding-right:calc(18px + var(--sr))}#garage header img{width:40px}#g-views{position:static;margin:auto calc(18px + var(--sr)) 4px;justify-content:space-between}#g-panel{gap:10px 20px;padding-bottom:calc(18px + var(--sb));grid-template-columns:minmax(0,1fr) auto}#o-bike button{font-size:21px;min-height:40px}#g-spec{margin-top:2px}#g-stats{grid-column:1/-1;grid-row:auto}#g-go{grid-column:1/-1}#g-fin{grid-column:1/-1}#g-fin>.lab{display:none}#bars{gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-height:800px){#menu{gap:18px}#o-track button{min-height:60px}.duo .pick button{min-height:38px}.keys{line-height:1.4}}
 @media(max-width:760px),(max-height:520px){#place #rank{font-size:34px}#place{gap:16px;left:calc(18px + var(--sl))}#gaps{top:calc(62px + var(--st));left:calc(18px + var(--sl));font-size:13px}#clock .n{font-size:21px}#map{width:92px;height:92px;right:calc(14px + var(--sr))}#big{font-size:92px}#say{font-size:16px}.touch #speed{left:calc(18px + var(--sl))}#tools{right:calc(8px + var(--sr))}}
 @media(max-width:700px) and (orientation:portrait){#big{top:max(31%,calc(272px + var(--st)))}.team #place,.planned #place{flex-direction:column;gap:4px;top:calc(14px + var(--st))}#menu{inset:auto 0 0 0;width:auto;max-height:66%;padding:20px calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));gap:12px}#menu h1{display:none}#o-track button{min-height:56px}#o-track svg{height:36px}.keys{display:none}#clock{left:auto;right:calc(18px + var(--sr));top:calc(60px + var(--st));transform:none;text-align:right}#map{top:max(28%,calc(106px + var(--st)))}#say{top:calc(max(28%,106px + var(--st)) + 96px)}#crew:not([hidden])~#say{top:calc(322px + var(--st))}#crew:not([hidden])~#big{top:calc(350px + var(--st))}#crew:has(li:nth-child(5))~#say{top:calc(398px + var(--st))}#crew:has(li:nth-child(5))~#big{top:calc(424px + var(--st))}.sheet{align-items:end}.sheet>div{height:auto;max-height:86%;padding-top:28px;gap:20px}.sheet h2{font-size:30px}}
-@media(max-height:520px) and (orientation:landscape){#big{top:calc(128px + var(--st))}#garage header p,#g-stats,#g-spec{display:none}#g-panel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;padding-bottom:calc(14px + var(--sb))}#g-go{grid-column:auto;flex-direction:column}#o-bike button{font-size:19px;min-height:40px}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
-@media(max-width:560px) and (max-height:720px){#g-spec,#bars+p{display:none}#g-panel{row-gap:6px}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}}
+@media(max-height:520px) and (orientation:landscape){#big{top:calc(128px + var(--st))}#menu{width:min(480px,56vw);gap:8px;padding-top:14px}#menu h1{display:none}#o-track button{min-height:48px}#o-track svg{height:32px}.duo{margin:0}.keys,.proto{display:none}.sheet>div{padding-top:18px;gap:12px}.sheet h2{font-size:26px}}
+
 @media(orientation:portrait) and (max-width:1000px){#suits{height:58%}#w-say{margin:0}#w-who img{max-height:max(110px,calc(58vh - 278px))}#suits.ask{height:72%}.ask #w-say,.ask .ways small{display:none}.ask .ways button{min-height:44px;padding:6px 13px}.ask #w-who img{max-height:max(96px,calc(72vh - 318px))}#shop,#suits,#fits{position:relative;width:auto;height:54%;flex:none;padding:14px calc(18px + var(--sr)) 0 calc(18px + var(--sl));gap:6px}#shop h2,#suits h2,#fits h2,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}.shopping #g-views{right:calc(var(--gut) + var(--sr))}}
-@media(max-height:520px) and (orientation:landscape){#room{padding-top:calc(14px + var(--st))}#room[open]{gap:8px}#room h2{font-size:22px}#shop,#suits,#fits{padding-top:6px;gap:4px}#suits{padding-top:0}#w-say{display:none}#w-who img{max-height:calc(100vh - 204px)}.ask .ways small,.ask #w-say{display:none}.ask .ways button{min-height:40px;padding:4px 12px}.ask #w-who img{max-height:max(70px,calc(100vh - 290px))}#suits .two-btn{gap:12px}#suits .main{white-space:nowrap;padding:0 14px}.caps{grid-template-columns:repeat(4,1fr)}#w-list>div{gap:0}#w-list .pick button{min-height:38px}#f-list .ring svg{width:32px;height:32px}#f-list .rims button{padding:6px 5px;gap:0 6px;grid-template-columns:32px minmax(0,1fr)}#shop h2,#suits h2,#fits h2,#shop .proto,#suits .proto,#s-how .lab,#g-fin>.lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}#g-panel{grid-template-columns:auto minmax(0,1fr) auto}}
+@media(max-height:520px) and (orientation:landscape){#room{padding-top:calc(14px + var(--st))}#room[open]{gap:8px}#room h2{font-size:22px}#shop,#suits,#fits{padding-top:6px;gap:4px}#suits{padding-top:0}#w-say{display:none}#w-who img{max-height:calc(100vh - 204px)}.ask .ways small,.ask #w-say{display:none}.ask .ways button{min-height:40px;padding:4px 12px}.ask #w-who img{max-height:max(70px,calc(100vh - 290px))}#suits .two-btn{gap:12px}#suits .main{white-space:nowrap;padding:0 14px}.caps{grid-template-columns:repeat(4,1fr)}#w-list>div{gap:0}#w-list .pick button{min-height:38px}#f-list .ring svg{width:32px;height:32px}#f-list .rims button{padding:6px 5px;gap:0 6px;grid-template-columns:32px minmax(0,1fr)}#shop h2,#suits h2,#fits h2,#shop .proto,#suits .proto,#s-how .lab{display:none}#s-how{display:flex;justify-content:space-between}#s-how .pick{gap:18px}}
+/* the choosing screen on a phone: the bike as large as the screen allows, then the three bikes side by side, what they can do, a row of colours to swipe, four places to change something, and the two ways on. Upright the panel is below, sideways it is at the right */
+@media(max-width:560px),(max-height:520px) and (orientation:landscape){
+ #garage header{gap:10px;padding:calc(10px + var(--st)) calc(18px + var(--sr)) 0 calc(18px + var(--sl))}#garage header img{width:38px}#garage header p{margin-top:-2px;font-size:12px;line-height:1.3}
+ #g-views{position:static;margin:auto 0 0;justify-content:center;gap:14px}#g-views button{min-width:54px;font-size:14px;color:#b4b5b8}#g-views button[aria-pressed=true]{color:var(--ink)}#g-views button::after{left:13px;right:13px}
+ #g-panel{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.22fr);gap:10px 8px;align-items:center;padding:2px calc(18px + var(--sr)) calc(14px + var(--sb)) calc(18px + var(--sl))}
+ #g-panel>div:not(#g-go,#g-stats),#g-panel .who,#g-panel .now,#g-panel .do{display:contents}#g-panel :is(.who>.lab,#w-now,#g-spec,#g-fin>.lab,.fin>.lab){display:none}
+ #o-bike{order:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;box-shadow:inset 0 -1px var(--line)}#o-bike button{position:relative;font-size:17px;font-weight:500;line-height:1.15;min-height:50px;padding:2px 0 8px}#o-bike span{display:block;font-size:13px;font-weight:400}#o-bike button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}#o-bike button[aria-pressed=true]::after{transform:none}
+ #g-stats{order:2;grid-area:auto/1/auto/-1}#bars{grid-template:auto auto/none;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:6px 12px;font-size:12px;line-height:1.3}#bars+p{font-size:12px;line-height:1.3;margin-top:8px}
+ #g-paint{order:3;grid-column:1/-1;line-height:1.3;margin-bottom:-8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#g-panel #g-paint small{display:inline;margin-left:8px}
+ .fin{order:4;grid-column:1/-1;display:block}#o-prod{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 calc(-18px - var(--sr)) 0 calc(-18px - var(--sl));padding:0 9px}#o-prod::-webkit-scrollbar{display:none}#o-prod button{flex:none}
+ #g-panel .do button{order:5;min-height:44px;padding:4px 2px;font-size:13px;line-height:1.2;color:var(--ink);background:rgba(238,237,234,.09);border-radius:2px}
+ #g-go{order:6;grid-area:auto/1/auto/-1;flex-direction:row;gap:8px}#g-go button{padding:0 8px}#next{flex-grow:1.25!important}}
+@media(max-width:560px) and (max-height:640px){#bars+p{display:none}}@media(max-width:560px) and (max-height:600px){#g-stats{display:none}#g-panel{row-gap:8px}}@media(max-width:560px) and (max-height:500px) and (orientation:portrait){#g-views,#garage header p{display:none}}
+@media(max-height:520px) and (orientation:landscape){#g-panel{position:absolute;right:0;top:0;bottom:0;width:max(300px,46vw);align-content:center;row-gap:9px;padding:8px calc(18px + var(--sr)) calc(8px + var(--sb)) 18px}#o-prod{margin:0;padding:0;margin-left:-9px}#g-views{margin-right:max(300px,46vw);margin-bottom:calc(4px + var(--sb))}.shopping #g-views{margin-right:min(440px,44vw)}#garage header{padding-right:0;width:54vw}}@media(max-height:330px) and (orientation:landscape){#g-stats{display:none}}@media(max-height:375px) and (orientation:landscape){#bars+p{display:none}}
 /* beside an open panel the two small buttons would reach the views */
 @media(max-height:520px) and (orientation:landscape){.shopping #b-about{display:none}}.m-top>.text{flex:none}
 /* English words are longer */
@@ -196,51 +209,51 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01020800">
+<link rel="modulepreload" href="./main.js?v=01020954">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01020640">
-<link rel="modulepreload" href="./i18n.js?v=01020640">
-<link rel="modulepreload" href="./name.js?v=01020640">
-<link rel="modulepreload" href="./lesson.js?v=01020640">
-<link rel="modulepreload" href="./track.js?v=01020640">
-<link rel="modulepreload" href="./physics.js?v=01020640">
-<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01020740">
-<link rel="modulepreload" href="./paint.js?v=01020740">
+<link rel="modulepreload" href="./wait.js?v=01020954">
+<link rel="modulepreload" href="./i18n.js?v=01020954">
+<link rel="modulepreload" href="./name.js?v=01020954">
+<link rel="modulepreload" href="./lesson.js?v=01020954">
+<link rel="modulepreload" href="./track.js?v=01020954">
+<link rel="modulepreload" href="./physics.js?v=01020954">
+<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01020954">
+<link rel="modulepreload" href="./paint.js?v=01020954">
 <link rel="modulepreload" href="./looks.js?v=12292400">
-<link rel="modulepreload" href="./finish.js?v=01020740">
-<link rel="modulepreload" href="./human.js?v=01020740">
+<link rel="modulepreload" href="./finish.js?v=01020954">
+<link rel="modulepreload" href="./human.js?v=01020954">
 <link rel="modulepreload" href="./seal.js?v=01020640">
-<link rel="modulepreload" href="./kind.js?v=01020640"><link rel="modulepreload" href="./kits.js?v=01020740">
+<link rel="modulepreload" href="./kind.js?v=01020954"><link rel="modulepreload" href="./kits.js?v=01020954">
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
-<link rel="modulepreload" href="./wardrobe.js?v=01020740">
-<link rel="modulepreload" href="./world.js?v=01020740">
+<link rel="modulepreload" href="./wardrobe.js?v=01020954">
+<link rel="modulepreload" href="./world.js?v=01020954">
 <link rel="modulepreload" href="./hq.js?v=01020640">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
-<link rel="modulepreload" href="./shop.js?v=01020740">
-<link rel="modulepreload" href="./garage.js?v=01020740">
+<link rel="modulepreload" href="./shop.js?v=01020954">
+<link rel="modulepreload" href="./garage.js?v=01020954">
 <link rel="modulepreload" href="./audio.js?v=01020640">
 <link rel="modulepreload" href="./fx.js?v=01020640">
 <link rel="modulepreload" href="./dare.js?v=12311158">
-<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01020740">
+<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01020954">
 <link rel="modulepreload" href="./trucks.js?v=01020640">
 <link rel="modulepreload" href="./podium.js?v=01020640">
 <link rel="modulepreload" href="./tape.js?v=12301900">
 <link rel="modulepreload" href="./replay.js?v=12290900">
-<link rel="modulepreload" href="./trainer.js?v=01020640">
-<link rel="modulepreload" href="./ride.js?v=01020640">
-<link rel="modulepreload" href="./progress.js?v=01020640">
-<link rel="modulepreload" href="./goals.js?v=01020640">
-<link rel="modulepreload" href="./parts.js?v=01020740">
-<link rel="modulepreload" href="./coach.js?v=01020640">
-<link rel="modulepreload" href="./plan.js?v=01020640">
-<link rel="modulepreload" href="./net.js?v=01020640">
+<link rel="modulepreload" href="./trainer.js?v=01020954">
+<link rel="modulepreload" href="./ride.js?v=01020954">
+<link rel="modulepreload" href="./progress.js?v=01020954">
+<link rel="modulepreload" href="./goals.js?v=01020954">
+<link rel="modulepreload" href="./parts.js?v=01020954">
+<link rel="modulepreload" href="./coach.js?v=01020954">
+<link rel="modulepreload" href="./plan.js?v=01020954">
+<link rel="modulepreload" href="./net.js?v=01020954">
 <link rel="modulepreload" href="./qr.js?v=12311112">
-<link rel="modulepreload" href="./lobby.js?v=01020640">
-<link rel="modulepreload" href="./tilt.js?v=01020640">
-<link rel="modulepreload" href="./tiltcard.js?v=01020640">
-<link rel="modulepreload" href="./card.js?v=01020640">
+<link rel="modulepreload" href="./lobby.js?v=01020954">
+<link rel="modulepreload" href="./tilt.js?v=01020954">
+<link rel="modulepreload" href="./tiltcard.js?v=01020954">
+<link rel="modulepreload" href="./card.js?v=01020954">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=01012144',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -412,6 +425,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),en=__lang==='en',late=setTimeout(()=>{if(!window.__ride)t.textContent=en?'Slow network, still downloading':'網路比較慢，還在下載'},8000);if(en){t.previousElementSibling.previousElementSibling.textContent='Seal Ride';t.textContent='Loading';b.textContent='Try again'};addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent=en?'Loading failed. Please check your connection.':'沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01020800"></script>
+<script type="module" src="./main.js?v=01020954"></script>
 </body>
 </html>

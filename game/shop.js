@@ -1,8 +1,8 @@
 // The paint shop on the choosing screen: the production colours of Giant Taiwan's site, and own colours from the showroom's whole chart. Every pick shows on the bike at once and is kept per bike.
-import {tr} from './i18n.js?v=01020640';
-import {PAINTS,GROUPS,TYPES,chip} from '../paint.js?v=01020740dbe80c4';
-import {PRODS,BIKES} from './paint.js?v=01020740';
-import {START,read,write,safe,settle,blocked,slots,nameOf,inks} from './finish.js?v=01020740';
+import {tr} from './i18n.js?v=01020954';
+import {PAINTS,GROUPS,TYPES,chip} from '../paint.js?v=01020954';
+import {PRODS,BIKES} from './paint.js?v=01020954';
+import {START,read,write,safe,settle,blocked,slots,nameOf,inks} from './finish.js?v=01020954';
 const $=id=>document.getElementById(id),LABEL={main:tr('主色'),second:'',logo:tr('商標')};
 // a small round picture of a finish: one colour, a cut, or a fade
 function dot(code){const f=read(code);if(f.prod)return PRODS[f.prod][1];const[a,b]=inks(f);return f.type===1?chip(a):f.type===2?`linear-gradient(120deg,${a.c} 58%,${b.c} 58%)`:`linear-gradient(120deg,${a.c} 25%,${b.c} 85%)`}
@@ -25,7 +25,7 @@ export class Shop{
  take(code,live=false,mine=live){const{pick,store}=this;pick.prod=safe(code,pick.bike);store.set('prod-'+pick.bike,pick.prod);store.set('pick',pick);if(mine)store.set('own-'+pick.bike,pick.prod);this.show();this.changed(live)}
  // the row of production colours, then the own colours if there are any, and the name of the one in use. A design from an earlier version of the game counts as own colours.
  show(){const{pick}=this,b=pick.bike,f=read(pick.prod),own=[...new Set([this.own,f.prod?'':pick.prod])].filter(Boolean);$('o-prod').innerHTML=BIKES[b].prods.map(k=>button(k,PRODS[k][0]+tr('，')+PRODS[k][2])).join('')+own.map(c=>button(c,tr('自己的配色，')+nameOf(c))).join('');
-  for(const e of $('o-prod').children)e.setAttribute('aria-pressed',e.dataset.code===pick.prod);$('g-paint').innerHTML=`${nameOf(pick.prod)}<small>${f.prod?PRODS[f.prod][2]:tr('自己配色，')+TYPES[f.type][0]+(f.matte?tr('，消光'):'')}</small>`}
+  const row=$('o-prod');for(const e of row.children){const on=e.dataset.code===pick.prod;e.setAttribute('aria-pressed',on);if(on&&row.scrollWidth>row.clientWidth)row.scrollLeft+=e.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-44)/2}$('g-paint').innerHTML=`${nameOf(pick.prod)}<small>${f.prod?PRODS[f.prod][2]:tr('自己配色，')+TYPES[f.type][0]+(f.matte?tr('，消光'):'')}</small>`}
  open(){const{pick}=this,f=read(this.before=pick.prod);this.beforeOwn=this.own;this.f=f.prod?read(this.own||START[pick.bike]):f;this.f={second:'BU-003',...Object.fromEntries(Object.entries(this.f).filter(([,v])=>v!==undefined))};this.slot='main';this.on=true;this.panels();if(f.prod)this.apply();else this.mark();$('s-type').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  close(){this.on=false;this.panels();this.show();$('b-shop').focus({preventScroll:true})}
  panels(){$('g-panel').hidden=this.on;$('shop').hidden=!this.on;$('garage').classList.toggle('shopping',this.on);$('shop').scrollTop=0}

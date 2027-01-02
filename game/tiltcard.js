@@ -1,5 +1,5 @@
 // The card that offers steering by tilt before the first ride on a phone: one tap turns it on, then it can be tried and centered, or refused for the buttons. Tilt does the work, this shows it.
-import {tr,LANG} from './i18n.js?v=01020640';
+import {tr,LANG} from './i18n.js?v=01020954';
 const LEVEL=[['low',tr('低')],['mid',tr('中')],['high',tr('高')]],ENOUGH=.3;   // share of the bars that counts as having tried a side
 // what the card shows for each state of the tilt
 export const stage=s=>({off:'intro',ask:'intro',wait:'wait',on:'try',none:'none',denied:'denied'})[s]||'';

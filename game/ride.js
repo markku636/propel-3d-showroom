@@ -1,5 +1,5 @@
-import {tr,rideName} from './i18n.js?v=01020640';
-import {NAME} from './name.js?v=01020640';
+import {tr,rideName} from './i18n.js?v=01020954';
+import {NAME} from './name.js?v=01020954';
 // A ride on real watts: the road ahead, a record of every second, what it adds up to, a file for other training sites, and the list of earlier rides. Everything stays in this browser.
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,most=a=>a.reduce((m,v)=>Math.max(m,v),0),esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 export const clock=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`};
