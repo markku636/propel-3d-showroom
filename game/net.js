@@ -2,7 +2,7 @@
 // Only the first handshake goes through a public PeerJS server (0.peerjs.com); the room code is part of the name under which the hub can be found there.
 // When the hub goes away, the rider who has been in the room longest becomes the new hub under the next name, and the others move over while they keep riding.
 // Everything that arrives comes from someone else's browser, so it is checked here before the game sees it.
-import {tr,later} from './i18n.js?v=01021328';
+import {tr,later} from './i18n.js?v=01021343';
 export const MAX=6,PROTO=3;
 export const TIME={beat:2000,silent:10000,hold:25000,broker:15000,dial:10000,redial:7000,second:1500,turn:9000,search:40000,load:45000,find:90000,again:1500};   // ms; the tests shorten these
 // kind 'play': everyone on keys, touch or a game controller. kind 'watt': only riders with a real power source ride. It is chosen when the room is opened and stays
@@ -20,8 +20,8 @@ export const NOBODY=tr('車友');
 export const cleanName=s=>[...String(s??'').slice(0,200).replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`]/gu,'').trim()].slice(0,8).join('').trim().replace(/^車友(?=\d*$)/,()=>NOBODY)||NOBODY;
 export const cleanCode=s=>{const t=String(s??'').trim(),m=/[?&]room=([^&#]+)/.exec(t);return(m?m[1]:t).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)};
 // long routes came on 2026-12-30. A page from before does not know them and would build another road, so it is asked to reload before it can ride one
-const long=o=>/L$/.test(o?.track??''),/* r tells which roads a page knows: 0 only the short ones, 1 the first three long ones, 2 the blue road too */ROADS=2,needs=o=>({blueL:2})[o?.track]??(long(o)?1:0);
-export const cleanSet=o=>({track:['mountain','coast','city','mountainL','coastL','cityL','blueL'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race',kind:o?.kind==='watt'?'watt':'play',...(o?.open===true?{open:true}:{})});   // open: the host has put the room on the public list
+const long=o=>/L$/.test(o?.track??''),/* r tells which roads a page knows: 0 only the short ones, 1 the first three long ones, 2 the blue road too, 3 the Yangjin road */ROADS=3,needs=o=>({blueL:2,yangjinL:3})[o?.track]??(long(o)?1:0);
+export const cleanSet=o=>({track:['mountain','coast','city','mountainL','coastL','cityL','blueL','yangjinL'].includes(o?.track)?o.track:'mountain',dir:o?.dir==='b'?'b':'a',light:o?.light==='dusk'?'dusk':'day',level:['easy','mid','hard'].includes(o?.level)?o.level:'mid',laps:[1,2,3].includes(o?.laps)?o.laps:2,ride:o?.ride==='group'?'group':'race',kind:o?.kind==='watt'?'watt':'play',...(o?.open===true?{open:true}:{})});   // open: the host has put the room on the public list
 export const cleanLook=s=>typeof s==='string'&&/^[\w:.-]{1,32}$/.test(s)?s:'';   // bike and finish, or the rider's outfit (kit), as one short code; the game decides what an unknown one looks like. A page of before 2026-12-30 sends no kit, and leaves it out when it is the hub. suit: the same outfit in the newer form (r3), which pages of before 2026-12-31 neither read nor pass on
 const cleanKey=s=>typeof s==='string'&&/^[0-9a-f]{0,16}$/.test(s)?s:'',cleanOne=p=>({id:int(p?.id,0,1e6),name:cleanName(p?.name),watt:!!p?.watt,look:cleanLook(p?.look),kit:cleanLook(p?.kit),suit:cleanLook(p?.suit),r:int(p?.r,0,99),busy:!!p?.busy,host:!!p?.host,away:!!p?.away,seat:!!p?.seat,ok:!!p?.ok,wins:int(p?.wins,0,99),k:cleanKey(p?.k)});
 const cleanList=a=>(Array.isArray(a)?a:[]).slice(0,MAX).map(cleanOne);

@@ -69,7 +69,7 @@
 - `far-*.json`：大螢幕用的高解析度遠景，同樣由 `scenes-src/` 的程式畫出來
 - `hd.js`、`hd-mesh.json`：高精細版的程式和模型
 - `hd-a.json`、`hd-b.json`、`hd-c.json`（電腦）和 `hd-s-*.json`（手機）：高精細版的貼圖，由 `hd-src/` 的程式算出來，沒有用照片或別人的素材
-- `game/track.js`：七條賽道的路線、坡度和爬坡路段。`game/world.js` 把路和周圍畫出來，長途只畫看得到的範圍，遠處用比較粗的地形
+- `game/track.js`：八條賽道的路線、坡度和爬坡路段。`game/world.js` 把路和周圍畫出來，長途只畫看得到的範圍，遠處用比較粗的地形。`game/sky.js` 是照真實路線做的賽道：光線、地形和用算式畫的天空
 - `game/net.js`：多人房間、連線和資料檢查。`game/vendor/peerjs.min.js` 是 PeerJS 1.5.5，MIT 授權，見 `game/vendor/LICENSE.txt`
 - `game/lobby.js`：公開房間清單的前端。清單服務沒有設定或沒有回應時，畫面上不會出現清單，其他功能照常
 - `rooms/`：公開房間清單的後端，見 `rooms/README.md`

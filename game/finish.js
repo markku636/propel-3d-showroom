@@ -2,9 +2,9 @@
 //   pro-3g-BK003-BU003-GY001   Propel Advanced Pro, TYPE 3, gloss, main colour, second colour, word mark
 //   tcr-1m-SD002-GY001         TCR, TYPE 1 (one colour, so no second one), matt
 // The colours are those of the showroom's chart. The same text is kept in the browser and can be sent to other riders. No page elements and no 3D here.
-import {tr} from './i18n.js?v=01021328';
-import {PAINTS} from '../paint.js?v=01021328';
-import {PRODS,BIKES,FACTORY} from './paint.js?v=01021328';
+import {tr} from './i18n.js?v=01021343';
+import {PAINTS} from '../paint.js?v=01021343';
+import {PRODS,BIKES,FACTORY} from './paint.js?v=01021343';
 const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),short=id=>id.replace('-','');
 export const isPlate=id=>PAINTS[id].kind===4;
 // what the own-colours panel starts from

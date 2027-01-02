@@ -2,8 +2,8 @@
 // A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
 // r3 is for everything that came on 2026-12-31: the seal, three helmets, four colours, matt and pearl. It has two more fields, and pages from before cannot read it, so the others in a room get the closest older rider beside it (older).
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
-import {tr} from './i18n.js?v=01021328';
-import {colours} from './finish.js?v=01021328';
+import {tr} from './i18n.js?v=01021343';
+import {colours} from './finish.js?v=01021343';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
  {name:tr('跟車同色'),note:tr('顏色跟著車架走，胸口斜斜分成兩色'),c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
