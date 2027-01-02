@@ -1,7 +1,7 @@
 // A finished ride as a short text, small enough for a link: a friend who opens it rides against its shadow, whenever they like and without any server.
 // The text holds the circuit, the total time and about fifty moments along the way; the shadow is drawn through those. What arrives may come from anyone, so it is checked before it is used.
 import {Tape} from './tape.js?v=12301900';
-const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',KEYS=['mountain','coast','city','mountainL','coastL','cityL','blueL','yangjinL'],START=-3.2,G=9.81;
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',KEYS=['mountain','coast','city','mountainL','coastL','cityL','blueL','yangjinL','northL'],START=-3.2,G=9.81;
 const out=(v,n)=>{let s='';for(let i=n-1;i>=0;i--)s+=ABC[Math.floor(v/64**i)%64];return s},num=s=>{let v=0;for(const c of s){const i=ABC.indexOf(c);if(i<0)return NaN;v=v*64+i}return v},lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 // 'b', circuit, direction and laps and kind, total in hundredths, number of parts, then for each moment the time since the one before (1/40 s) and the side of the road (quarter metres)
 export function pack({track,dir,laps,watt,total},tape,L){const dist=L*laps,N=lim(Math.round(dist/60),20,60);let s='b'+out(KEYS.indexOf(track),1)+out((dir==='b'?1:0)+(watt?2:0)+(laps-1)*4,1)+out(Math.round(total*100),4)+out(N,1),was=0;

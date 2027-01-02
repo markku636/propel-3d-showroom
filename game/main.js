@@ -1,43 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01021343';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01021401';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01021343';
-import * as Kind from './kind.js?v=01021343';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021343';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021343';
-import {NIGHT} from './human.js?v=01021343';
-import {older,read as readKit} from './kits.js?v=01021343';
-import {Wardrobe} from './wardrobe.js?v=01021343';
-import {buildWorld} from './world.js?v=01021343';
-import {BIKES} from './paint.js?v=01021343';
+import {TRACKS,Track,wrap} from './track.js?v=01021401';
+import * as Kind from './kind.js?v=01021401';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021401';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021401';
+import {NIGHT} from './human.js?v=01021401';
+import {older,read as readKit} from './kits.js?v=01021401';
+import {Wardrobe} from './wardrobe.js?v=01021401';
+import {buildWorld} from './world.js?v=01021401';
+import {BIKES} from './paint.js?v=01021401';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01021343';
-import {Shop} from './shop.js?v=01021343';
-import {Garage} from './garage.js?v=01021343';
+import {safe,read,nameOf} from './finish.js?v=01021401';
+import {Shop} from './shop.js?v=01021401';
+import {Garage} from './garage.js?v=01021401';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01021255';
-import {Street} from './street.js?v=01021343';
+import {Street} from './street.js?v=01021401';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
-import * as Dare from './dare.js?v=01021343';
+import * as Dare from './dare.js?v=01021401';
 import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01021343';
-import * as Ride from './ride.js?v=01021343';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01021343';
-import * as Goals from './goals.js?v=01021343';
-import {Coach} from './coach.js?v=01021343';
-import * as Progress from './progress.js?v=01021343';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021343';
-import {Lobby} from './lobby.js?v=01021343';
+import {Trainer,SLOTS} from './trainer.js?v=01021401';
+import * as Ride from './ride.js?v=01021401';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01021401';
+import * as Goals from './goals.js?v=01021401';
+import {Coach} from './coach.js?v=01021401';
+import * as Progress from './progress.js?v=01021401';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021401';
+import {Lobby} from './lobby.js?v=01021401';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021343';
-import {TiltCard} from './tiltcard.js?v=01021343';
-import {Card} from './card.js?v=01021343';
-import {NAME} from './name.js?v=01021343';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021343';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021343';
+import {Turn} from './turn.js?v=01021240';import {Tilt,turned,APPLE} from './tilt.js?v=01021401';
+import {TiltCard} from './tiltcard.js?v=01021401';
+import {Card} from './card.js?v=01021401';
+import {NAME} from './name.js?v=01021401';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021401';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021401';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -142,7 +142,7 @@ function newRace(){endRide();const D=duel,plan=planned(),free=roam(),own=fitted(
 const marks=[];const seg=(id,items,key,cb,pick_=pick)=>{const el=$(id);el.innerHTML=items.map(([v,t,s,sw,off])=>`<button type="button" data-v="${v}" ${off?'disabled':''} ${sw&&key==='prod'?`aria-label="${t}" title="${t}"`:''}>${sw?(key==='prod'?`<i style="background:${sw}"></i>`:sw+`<b>${t}</b>`):t}${s?`<small>${s}</small>`:''}</button>`).join('');const mark=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(pick_[key]))};mark();if(pick_===pick)marks.push(mark);
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=key==='laps'?+b.dataset.v:b.dataset.v;if(String(pick_[key])===String(v))return;pick_[key]=v;mark();if(pick_===pick){store.set('pick',pick);best();room.change(pick);room.tellMe({look:lookCode()})}cb?.(v)}};
 // the lengths are written down here so that nothing has to be worked out before the first picture; tests/routes.test.mjs checks them. The line drawings follow when the page has a moment
-const KM={mountain:'1.5',coast:'1.5',city:'1.2',mountainL:'6.3',coastL:'6.0',cityL:'4.8',blueL:'7.5',yangjinL:'8.7'};
+const KM={mountain:'1.5',coast:'1.5',city:'1.2',mountainL:'6.3',coastL:'6.0',cityL:'4.8',blueL:'7.5',yangjinL:'8.7',northL:'8.2'};
 seg('o-track',Object.entries(TRACKS).map(([k,t])=>[k,t.name,tr`${KM[k]} 公里`,'<svg viewBox="0 0 58 46" aria-hidden="true"></svg>']),'track',k=>setTrack(k).catch(fail));
 async function drawRoads(){for(const b of [...$('o-track').children].sort((a,b)=>a.hidden-b.hidden)){await rest_(20);b.querySelector('svg').outerHTML=outline(new Track(b.dataset.v))}}
 // short or long: the same three places. Each length remembers its own number of laps
@@ -464,7 +464,7 @@ function result(){$('r-goal').hidden=!race.goal||!race.me.done;if(race.goal&&rac
  $('r-list').innerHTML=trial()?p.laps.map((t,i)=>`<li class="${t===Math.min(...p.laps)?'me':''}"><span class="n">${i+1}</span><span>${tr`第 ${i+1} 圈`}</span><span class="n">${fmt(t,2)}</span></li>`).join(''):[...race.riders].sort((a,b)=>race.guess(a)-race.guess(b)).map((r,i)=>`<li class="${r.player?'me':''}"><span class="n">${i+1}</span><span>${called(r)}${extra(r)}</span><span class="n">${r.player?fmt(r.done,2):r.out&&!r.done?tr('退出'):(q=>(r.done?'':tr('約 '))+(q>=0?'+':'−')+Math.abs(q).toFixed(1))(race.guess(r)-p.done)}</span></li>`).join('');{const again=rematch();$('r-re').textContent=again?tr`再騎一場（${again} 人）`:duel?tr('回房間'):tr('再騎一次');$('r-wait').hidden=!duel||!room.in;if(duel)put('r-wait',again?'':room.host?tr('大家都騎完，就能從這裡再騎一場。'):tr('房主開下一場時，你會直接一起出發。'));if(again)$('r-wait').hidden=true}$('r-st').hidden=!tour();$('r-menu').textContent=duel?tr('回房間'):tour()?tr('回選單'):tr('換賽道');$('r-menu').hidden=!!duel&&!rematch();if(tour())standings();if(mode!=='result'){const now=performance.now(),l=race.riders.filter(r=>!r.out||r.done).sort((a,b)=>race.guess(a)-race.guess(b)).map(r=>race.riders.indexOf(r)),me=race.riders.indexOf(race.me);replay.start(now);podium.stop();if(!trial()&&!race.group&&l.indexOf(me)<3){podium.start(now,race.track,l,me);fx.burst(race.track)}open('result')}}
 // ---- the picture of the result
 // where on each road the photograph is taken, in shares of a lap ridden forwards
-const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3,blueL:.46,yangjinL:.05};
+const SPOT={mountain:.43,mountainL:.36,coast:.722,coastL:.254,city:.2,cityL:.3,blueL:.46,yangjinL:.05,northL:.622};
 // the rider's own bike on the road that was just ridden, seen by a photographer beside it: n goes through the angles. Draws one picture on the game's canvas in this size, copies it, and puts the size back before anything is shown
 function photo(w,h,n){const T=race.track,L=T.L,k=SPOT[race.key]??.3,s=back()?L-k*L:k*L,put_=(ds,d,i)=>{const o=T.at((s+ds+L)%L,d);return{x:o.x,y:o.y+T.crown(d),z:o.z,h:Math.atan2(o.tz,o.tx),lean:0,crank:1.15+i*1.9,wheel:.4+i,steer:0,barAngle:0,v:11,sprint:0,pedal:1,grade:o.g||0,tuck:0,cheer:0,look:0,feet:0}};
  const me=put_(0,-.6,0),list=[me,...race.riders.slice(1).map((r,i)=>{const o=put_(n%3===2?7+i*4.5:-6.5-i*5,i%2?1.1:-1.5,i+1);if(trial()||session||r.out||i>2)o.y-=900;return o})],fx_=Math.cos(me.h),fz=Math.sin(me.h),V=[[.25,4.9,.80,.86,29],[4.45,2.15,.92,.86,29],[-4.2,2.35,1.2,.90,29]][n%3],at=(a,b,y)=>[me.x+fx_*a-fz*b,me.y+y,me.z+fz*a+fx_*b];

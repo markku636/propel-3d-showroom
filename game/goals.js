@@ -1,9 +1,9 @@
 // What to ride for: three target times on every circuit, one challenge a day with a count of the weeks, and the rider who keeps an even speed beside the player. No page and no 3D here.
-import {tr} from './i18n.js?v=01021343';
-import {pull,BIKE} from './physics.js?v=01021343';
+import {tr} from './i18n.js?v=01021401';
+import {pull,BIKE} from './physics.js?v=01021401';
 export const MEDALS=[tr('金'),tr('銀'),tr('銅')];
 // seconds that the careful driver of the tests (robot in physics.js) needs alone on the standard bike: first lap from standing, later laps; then the same in the other direction. tests/goals.test.mjs measures them again
-export const LAPS={mountain:[98.8,95.4,97.5,94.3],coast:[95.9,92.7,95,91.9],city:[80.3,77,79.9,77],mountainL:[400.6,397.5,402.6,399.5],coastL:[375.5,372.7,377.4,374.4],cityL:[295.9,293,296.2,293.4],blueL:[486.6,483.7,484.8,481.7],yangjinL:[549.4,546.3,547.2,544.0]};
+export const LAPS={mountain:[98.8,95.4,97.5,94.3],coast:[95.9,92.7,95,91.9],city:[80.3,77,79.9,77],mountainL:[400.6,397.5,402.6,399.5],coastL:[375.5,372.7,377.4,374.4],cityL:[295.9,293,296.2,293.4],blueL:[486.6,483.7,484.8,481.7],yangjinL:[549.4,546.3,547.2,544.0],northL:[514.6,511.4,515.1,512.3]};
 const SHARE=[1.02,1.08,1.17],round=t=>Math.round(t*2)/2;
 // how long somebody who holds these watts needs, braking for the bends as the bike does by itself
 export function ride(T,laps,watts,kg){let s=0,v=0,t=0;const end=T.L*laps,dt=.2;while(s<end&&t<6e4){const i=Math.floor(s/T.ds)%T.n;v+=pull(watts,v,T.g[i],kg+BIKE)*dt;v=Math.max(.6,Math.min(v,T.v[(i+6)%T.n]*1.03));s+=v*dt;t+=dt}return t-(s-end)/v}
