@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>// the language, before anything is drawn: the last choice, else Chinese for a browser set to Chinese (Taiwan, Hong Kong, China) and English for every other
 {let l;try{l=JSON.parse(localStorage.getItem('ride-lang'))}catch{}if(l!=='zh'&&l!=='en')l=/^zh\b/i.test(navigator.languages?.[0]||navigator.language||'')?'zh':'en';globalThis.__lang=l;
-if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01021424';d.head.append(p)}}</script>
+if(l==='en'){const d=document,q=s=>d.querySelector(s);d.documentElement.lang='en';d.title='Seal Ride';q('link[rel=manifest]').href='./app.en.webmanifest';q('meta[name=apple-mobile-web-app-title]').content='Seal Ride';const p=d.createElement('link');p.rel='modulepreload';p.href='./en.js?v=01021437';d.head.append(p)}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="海豹騎行 Seal Ride"><meta property="og:title" content="海豹騎行：在瀏覽器裡騎公路車比賽"><meta property="og:description" content="手機和電腦都能玩，不用安裝。可以和朋友一起騎，也能接訓練台。"><meta property="og:url" content="https://markku636.github.io/propel-3d-showroom/game/"><meta property="og:image" content="https://markku636.github.io/propel-3d-showroom/game/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="戴高帽的海豹和海邊的公路車賽道"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="用鍵盤或觸控玩的 3D 公路車賽道遊戲，設計討論用的雛形，不是捷安特官方產品。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,7 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 /* the rider's clothes */
 .who .do{display:flex;gap:18px}.who .do button{color:var(--mark)}.who .do button:hover{color:var(--ink)}#w-now{font-weight:500}#w-list>div{display:grid;gap:4px}#w-list>div[hidden],#w-who[hidden]{display:none}#w-t{outline:0}#w-say{margin-top:-6px}
 #w-who,.caps{--card:#2b333c;flex:none;display:grid;gap:12px;grid-template-columns:1fr 1fr}#w-who button,.caps button{position:relative;display:grid;justify-items:center;background:var(--card);border:2px solid transparent;text-align:center;color:#c3c9cf;min-width:0}#w-who img{display:block;width:100%;aspect-ratio:320/440;max-height:44vh;object-fit:contain}#w-who b{font-size:19px;font-weight:500;padding:10px 0 13px;width:100%;background:rgba(0,0,0,.22)}#w-who button:hover,.caps button:hover{background-color:#343e49}#w-who [aria-pressed=true],.caps [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}#w-who [aria-pressed=true]::after,.caps [aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--ground);font:600 16px/26px system-ui}.caps [aria-pressed=true]::after{right:5px;top:5px;width:20px;height:20px;font-size:12px;line-height:20px}
-.caps{grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}.caps i{display:block;aspect-ratio:4/3;background:url(./brand/heads.webp?v=2) 0 0/900% 100%;width:100%}.caps button{font-size:15px;line-height:1.3;padding-bottom:8px}#w-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--mark);list-style:none}#w-more summary::-webkit-details-marker{display:none}#w-more summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .2s}#w-more[open] summary::before{transform:rotate(45deg)}
+.caps{grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}.caps i{display:block;aspect-ratio:4/3;background:url(./brand/heads.webp?v=3) 0 0/1200% 100%;width:100%}.caps button:disabled{cursor:default;opacity:1}.caps button:disabled:hover{background:var(--card)}.caps button:disabled i{opacity:.28}.caps button:disabled span{color:var(--dim)}.caps button small{font-size:12px;color:var(--dim)}.caps button{font-size:15px;line-height:1.3;padding-bottom:8px}#w-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--mark);list-style:none}#w-more summary::-webkit-details-marker{display:none}#w-more summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .2s}#w-more[open] summary::before{transform:rotate(45deg)}
 #w-tabs i{display:none}.steps #w-tabs i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:14px;line-height:1;margin-right:8px}.steps #w-tabs [aria-pressed=true] i{background:var(--ink);color:var(--ground)}
 #w-show{position:absolute;left:0;right:0;bottom:calc(34px + var(--sb));display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}#w-show[hidden]{display:none}#w-show p{font-size:24px;font-weight:500;text-shadow:0 1px 10px #000}#w-show button{pointer-events:auto;min-height:46px;padding:0 26px;border:1px solid var(--line);background:rgba(19,20,21,.6)}#garage.riding>header,#garage.riding>#g-views,#garage.riding>#g-panel{visibility:hidden}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}#w-tabs[hidden]{display:none}#w-tabs{gap:26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--ground);flex:none}#w-tabs button{min-height:46px;font-size:16px}#w-tabs button::after{bottom:-1px}#w-list .row{gap:0}#w-list .row>.lab{width:64px}#w-list .pick{flex-wrap:wrap;gap:0 20px}#w-list button:disabled{opacity:.35;cursor:default}
@@ -213,54 +213,55 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 <!-- ask for everything the first picture needs at once, instead of one file after another. tests/loading.test.mjs checks that this list matches what the game really loads -->
-<link rel="modulepreload" href="./main.js?v=01021424">
+<link rel="modulepreload" href="./main.js?v=01021437">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./wait.js?v=01021424">
-<link rel="modulepreload" href="./i18n.js?v=01021424">
-<link rel="modulepreload" href="./name.js?v=01021424">
-<link rel="modulepreload" href="./lesson.js?v=01021424">
-<link rel="modulepreload" href="./track.js?v=01021424">
-<link rel="modulepreload" href="./physics.js?v=01021424">
-<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01021424">
-<link rel="modulepreload" href="./paint.js?v=01021424">
+<link rel="modulepreload" href="./wait.js?v=01021437">
+<link rel="modulepreload" href="./i18n.js?v=01021437">
+<link rel="modulepreload" href="./name.js?v=01021437">
+<link rel="modulepreload" href="./lesson.js?v=01021437">
+<link rel="modulepreload" href="./track.js?v=01021437">
+<link rel="modulepreload" href="./physics.js?v=01021437">
+<link rel="modulepreload" href="./rimmark.js?v=01020640"><link rel="modulepreload" href="./riders.js?v=01021437">
+<link rel="modulepreload" href="./paint.js?v=01021437">
 <link rel="modulepreload" href="./looks.js?v=12292400">
-<link rel="modulepreload" href="./finish.js?v=01021424">
-<link rel="modulepreload" href="./human.js?v=01021424">
-<link rel="modulepreload" href="./seal.js?v=01021312">
-<link rel="modulepreload" href="./kind.js?v=01021424"><link rel="modulepreload" href="./kits.js?v=01021424">
+<link rel="modulepreload" href="./finish.js?v=01021437">
+<link rel="modulepreload" href="./human.js?v=01021437">
+<link rel="modulepreload" href="./seal.js?v=01021437">
+<link rel="modulepreload" href="./kind.js?v=01021437"><link rel="modulepreload" href="./kits.js?v=01021437">
 <link rel="modulepreload" href="./mesh.js?v=12311358">
 <link rel="modulepreload" href="./vendor/libs/meshopt_decoder.js">
-<link rel="modulepreload" href="./wardrobe.js?v=01021424">
-<link rel="modulepreload" href="./world.js?v=01021424">
+<link rel="modulepreload" href="./wardrobe.js?v=01021437">
+<link rel="modulepreload" href="./world.js?v=01021437">
 <link rel="modulepreload" href="./sky.js?v=01021401">
 <link rel="modulepreload" href="./hq.js?v=01020640">
 <link rel="modulepreload" href="./post.js?v=12311358">
 <link rel="modulepreload" href="./trees.js?v=12290900">
-<link rel="modulepreload" href="./shop.js?v=01021424">
-<link rel="modulepreload" href="./garage.js?v=01021424">
+<link rel="modulepreload" href="./shop.js?v=01021437">
+<link rel="modulepreload" href="./garage.js?v=01021437">
 <link rel="modulepreload" href="./audio.js?v=01020640">
 <link rel="modulepreload" href="./fx.js?v=01021255">
 <link rel="modulepreload" href="./dare.js?v=01021401">
-<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01021424">
+<link rel="modulepreload" href="./hazards.js?v=01020640"><link rel="modulepreload" href="./street.js?v=01021437">
 <link rel="modulepreload" href="./trucks.js?v=01020640">
 <link rel="modulepreload" href="./podium.js?v=01020640">
 <link rel="modulepreload" href="./tape.js?v=12301900">
 <link rel="modulepreload" href="./replay.js?v=12290900">
-<link rel="modulepreload" href="./trainer.js?v=01021424">
-<link rel="modulepreload" href="./ride.js?v=01021424">
-<link rel="modulepreload" href="./progress.js?v=01021424">
-<link rel="modulepreload" href="./goals.js?v=01021424">
-<link rel="modulepreload" href="./stamps.js?v=01021424">
-<link rel="modulepreload" href="./parts.js?v=01021424">
-<link rel="modulepreload" href="./coach.js?v=01021424">
-<link rel="modulepreload" href="./plan.js?v=01021424">
-<link rel="modulepreload" href="./net.js?v=01021424">
+<link rel="modulepreload" href="./trainer.js?v=01021437">
+<link rel="modulepreload" href="./ride.js?v=01021437">
+<link rel="modulepreload" href="./progress.js?v=01021437">
+<link rel="modulepreload" href="./goals.js?v=01021437">
+<link rel="modulepreload" href="./hats.js?v=01021437">
+<link rel="modulepreload" href="./stamps.js?v=01021437">
+<link rel="modulepreload" href="./parts.js?v=01021437">
+<link rel="modulepreload" href="./coach.js?v=01021437">
+<link rel="modulepreload" href="./plan.js?v=01021437">
+<link rel="modulepreload" href="./net.js?v=01021437">
 <link rel="modulepreload" href="./qr.js?v=12311112">
-<link rel="modulepreload" href="./lobby.js?v=01021424">
-<link rel="modulepreload" href="./tilt.js?v=01021424">
+<link rel="modulepreload" href="./lobby.js?v=01021437">
+<link rel="modulepreload" href="./tilt.js?v=01021437">
 <link rel="modulepreload" href="./turn.js?v=01021240">
-<link rel="modulepreload" href="./tiltcard.js?v=01021424">
-<link rel="modulepreload" href="./card.js?v=01021424">
+<link rel="modulepreload" href="./tiltcard.js?v=01021437">
+<link rel="modulepreload" href="./card.js?v=01021437">
 <script>{let b;try{b=JSON.parse(localStorage.getItem('ride-pick')).bike}catch{}if(!/^(sl|pro|tcr)$/.test(b))b='sl';for(const u of['./logos.json?v=01012144',...['light-all',...(b==='tcr'?[]:['light-propel']),'light-'+b].map(f=>`./bikes/${f}.bin?v=12302200`)]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}</script>
 </head>
 <body>
@@ -435,6 +436,6 @@ h1,h2,p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}h1,h2{font-weight:400;line
 <div id="wait" role="status" hidden><span></span><div class="run"><i></i></div><button type="button" hidden>再試一次</button></div>
 <script>// until the game itself is here: say so when the line is slow, and offer another try when a part of it does not come
 {const t=document.getElementById('lt'),b=document.getElementById('l-re'),en=__lang==='en',late=setTimeout(()=>{if(!window.__ride)t.textContent=en?'Slow network, still downloading':'網路比較慢，還在下載'},8000);if(en){t.previousElementSibling.previousElementSibling.textContent='Seal Ride';t.textContent='Loading';b.textContent='Try again'};addEventListener('error',e=>{if(e.target?.type!=='module'||window.__ride)return;clearTimeout(late);t.textContent=en?'Loading failed. Please check your connection.':'沒有載入成功，看一下網路';document.getElementById('load').classList.add('stuck');b.hidden=false;b.onclick=()=>location.reload()},true)}</script>
-<script type="module" src="./main.js?v=01021424"></script>
+<script type="module" src="./main.js?v=01021437"></script>
 </body>
 </html>

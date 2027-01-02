@@ -2,8 +2,8 @@
 // A rider in one of the eight ready sets is written in the older, shorter form (r1 and the fields of OLD), so pages from before 2026-12-30 still show it.
 // r3 is for everything that came on 2026-12-31: the seal, three helmets, four colours, matt and pearl. It has two more fields, and pages from before cannot read it, so the others in a room get the closest older rider beside it (older).
 // The text is kept in the browser and sent to the others in a room. No page elements and no 3D here.
-import {tr} from './i18n.js?v=01021424';
-import {colours} from './finish.js?v=01021424';
+import {tr} from './i18n.js?v=01021437';
+import {colours} from './finish.js?v=01021437';
 // ready-made sets, all drawn for this game; the number is also the number of the pattern: name, the four colours (body, second, third, shorts), sleeves (0 short, 1 long), socks, shoes, gloves, what the head wears with it (helmet, eyes, lens)
 export const OUTFITS=[
  {name:tr('跟車同色'),note:tr('顏色跟著車架走，胸口斜斜分成兩色'),c:['#e6e3da','#26344f','#a9cbd8','#101114'],sleeve:0,socks:'#ecebe6',shoes:'#ecebe6',gloves:'#131417',head:[1,0,1]},
@@ -23,11 +23,13 @@ export const HELMETS=[tr('通風款'),tr('流線款'),tr('面罩款'),tr('長尾
 export const LENS=[[tr('煙黑'),'#2b2f36','#6b7079'],[tr('藍紫'),'#5a35d6','#25c3e8'],[tr('火紅'),'#e0301e','#ffb12a'],[tr('冰藍'),'#7fd6ff','#e8fbff'],[tr('翠綠'),'#0fae6a','#c8f04a'],[tr('玫瑰金'),'#e58a7c','#ffd9a8']];
 export const SKINS=['#e6b899','#d29a75','#b97f58','#95603f','#6d4229','#43281b'],TONES=[0,.17,.36,.58,.80,1];
 export const HAIR=[[tr('黑'),'#0f0d0c'],[tr('深棕'),'#2e1c12'],[tr('棕'),'#6a4123'],[tr('金~hair'),'#c79a52'],[tr('紅棕'),'#8c3518'],[tr('銀'),'#b9bcc2'],[tr('湖藍'),'#1f93a8'],[tr('粉'),'#d8628f']];
+// hats that route stamps bring (stamps.js) and only the seal wears, with how many stamps each one takes; their number in the field `seal` is 3, 4 and 5 (hats.js draws them)
+export const GIFTS=[{key:'straw',name:tr('草帽'),need:3},{key:'wreath',name:tr('花圈'),need:6},{key:'crown',name:tr('小皇冠'),need:9}];
 // field and how many choices it has
 const P=PAINT.length+2,P2=18,H2=5,FACE=[['eyes',EYES.length],['lens',LENS.length],['skin',SKINS.length],['hair',HAIRS.length],['dye',HAIR.length],['beard',BEARDS.length],['build',BUILDS.length]];
 export const FIELDS=[['pattern',PATTERNS.length],['c0',P],['c1',P],['c2',P],['sleeve',SLEEVES.length],['helmet',HELMETS.length],['h0',P],['h1',P],...FACE],OLD=[['outfit',OUTFITS.length],['helmet',3],...FACE],
- // surface: gloss, matt, pearl. seal: 0 a person, 1 the seal in its top hat, 2 the seal in a helmet; it keeps the choices of the person it stands in for
- NEW=[...FIELDS,['surface',SURFACE.length],['seal',3]],OLDER=FIELDS.map(([f,n])=>[f,f==='helmet'?H2:/^[ch]\d$/.test(f)?P2:n]);
+ // surface: gloss, matt, pearl. seal: 0 a person, 1 the seal in its top hat, 2 the seal in a helmet, 3 to 5 the seal in a hat it was given (hats.js); it keeps the choices of the person it stands in for
+ NEW=[...FIELDS,['surface',SURFACE.length],['seal',6]],OLDER=FIELDS.map(([f,n])=>[f,f==='helmet'?H2:/^[ch]\d$/.test(f)?P2:n]);
 // a set puts its pattern, colours, sleeves and what the head wears on a rider; face, hair and build stay
 export const fitted=(k,outfit)=>{const o=OUTFITS[outfit],[helmet,eyes,lens]=o.head,c=outfit?0:1;return{...k,pattern:outfit,c0:c,c1:c,c2:c,sleeve:o.sleeve,h0:0,h1:0,helmet,eyes,lens}};
 // the set that jersey and helmet colours still are, or -1 once something about them was changed

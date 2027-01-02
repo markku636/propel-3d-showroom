@@ -1,6 +1,7 @@
 // The stamp book: one round stamp, drawn for this game, for every road that was ridden to the end. Kept in this browser only.
-import {tr} from './i18n.js?v=01021424';
-import {TRACKS} from './track.js?v=01021424';
+import {tr} from './i18n.js?v=01021437';
+import {TRACKS} from './track.js?v=01021437';
+import {GIFTS} from './kits.js?v=01021437';
 export const ROADS=['mountain','coast','city','mountainL','coastL','cityL','blueL','yangjinL','northL'];
 // what each stamp shows, in lines on a 64 x 64 ground; f: filled
 const W='<path d="M12 44q4-3 8 0t8 0 8 0 8 0 8 0"/><path d="M17 49q4-3 8 0t8 0 8 0 6 0"/>',ART={
@@ -23,7 +24,11 @@ export class Book{
  get count(){return ROADS.filter(k=>this.have[k]).length}
  // one more ride to the end of this road; true when it is the first
  add(k,at=Date.now()){if(!ROADS.includes(k))return false;this.have=clean({...this.have,...this.store.get('stamps',{})});const o=this.have[k],first=!o;this.have[k]={n:(o?.n||0)+1,at:o?.at||at};this.store.set('stamps',this.have);return first}
+ // the hats that this many stamps have brought, the newest one if the last stamp brought it, and what the next one takes
+ has(g){return this.count>=g.need}
+ get fresh(){return GIFTS.find(g=>g.need===this.count)}
+ get next(){const g=GIFTS.find(g=>g.need>this.count);return g?tr`再 ${g.need-this.count} 個章，海豹就能戴${g.name}。`:tr('三頂新帽子都拿到了，在「換帽子」裡。')}
  get text(){return tr`路線章 ${this.count}/${ROADS.length}`}
- html(){return`<div class="s-head"><h3>${tr('路線章')}</h3><span class="n">${this.count}/${ROADS.length}</span></div><p class="lab">${this.count<ROADS.length?tr('每條路線騎完一次，就會蓋一個章。'):tr('九條路線都騎完了。')}</p><ul class="stamps">${ROADS.map(k=>{const o=this.have[k];return`<li class="${o?'on':''}">${stamp(k,!!o)}<b>${TRACKS[k].name}</b><small>${o?tr`騎完 ${o.n} 次`:tr('還沒騎完')}</small></li>`}).join('')}</ul>`}}
+ html(){return`<div class="s-head"><h3>${tr('路線章')}</h3><span class="n">${this.count}/${ROADS.length}</span></div><p class="lab">${this.count<ROADS.length?tr('每條路線騎完一次，就會蓋一個章。'):tr('九條路線都騎完了。')}${this.next}</p><ul class="stamps">${ROADS.map(k=>{const o=this.have[k];return`<li class="${o?'on':''}">${stamp(k,!!o)}<b>${TRACKS[k].name}</b><small>${o?tr`騎完 ${o.n} 次`:tr('還沒騎完')}</small></li>`}).join('')}</ul>`}}
 // one stamp: pressed a little askew, each at its own angle, in its own ink; one that is still to be had is only a faint drawing
 export const stamp=(k,on=true)=>{const t=[-7,5,-3,8,-9,4,-5,6,-4][ROADS.indexOf(k)];return`<svg class="stamp${on?'':' no'}" viewBox="0 0 64 64" aria-hidden="true" style="${on?`--ink:${INK[k]};`:''}--t:${on?t:0}deg"><circle class="ring" cx="32" cy="32" r="30"/><circle class="thin" cx="32" cy="32" r="27"/><g transform="translate(32 32) scale(1.1) translate(-32 -32)">${ART[k]}</g></svg>`};

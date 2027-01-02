@@ -1,11 +1,12 @@
 // Bikes and riders: loads the light models and puts every moving part in place each frame; what the riders look like and how they move is in human.js. The player gets the detailed bike with the real paint, the rivals share simpler ones.
 import * as THREE from 'three';
-import {patch,ZONE,FACTORY} from './paint.js?v=01021424';
+import {patch,ZONE,FACTORY} from './paint.js?v=01021437';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
-import {read,colours,inks} from './finish.js?v=01021424';
-import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01021424';
-import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01021312';
-import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01021424';
+import {read,colours,inks} from './finish.js?v=01021437';
+import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01021437';
+import {GIFT} from './hats.js?v=01021437';
+import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01021437';
+import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01021437';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';
 import {RimMark} from './rimmark.js?v=01020640';
@@ -164,7 +165,7 @@ export class Peloton{
  // the seal's shapes arrive only once somebody in the group is one. They are drawn when `flying` is set, after their shaders are ready
  flock(d){if(this.me.seal)return;this.me.seal=seals(this.me.mesh.torso.parent,geom,d.hi,1,partMaterial(0,false,true));if(this.others)this.others.seal=seals(this.scene,geom,d.lo,this.n-1,partMaterial(this.seen,false,true),SHADE);for(let i=0;i<this.n;i++)this.caps(i)}
  get seals(){return[...Object.values(this.me.seal||{}),...Object.values(this.others?.seal||{})]}
- caps(i){const f=this.fits[i];if(!f)return;if(f.helmet>4&&f.seal!==1&&!this.table.caps)this.onhelmet?.();if(!f.seal)return;if(!this.me.seal){this.onseal?.();return}const h=f.seal===1?f.h:null;if(i)hat(this.others.seal,i-1,h,f.h);else hat(this.me.seal,0,h,f.h)}
+ caps(i){const f=this.fits[i];if(!f)return;if(f.helmet>4&&(!f.seal||f.seal===2)&&!this.table.caps)this.onhelmet?.();if(!f.seal)return;if(!this.me.seal){this.onseal?.();return}const h=f.seal===1?f.h:null,g=Math.max(0,f.seal-2);if(i)hat(this.others.seal,i-1,h,f.h,g);else hat(this.me.seal,0,h,f.h,g)}
  // the three later helmets have arrived: everyone who waits for one puts it on
  helmets(d){if(this.table.caps)return;this.table.caps=true;capped(this.me.mesh,geom,d.hi.cap);if(this.others)capped(this.others.mesh,geom,d.lo.cap);if(this.fp)this.me.mesh.cap.visible=false;this.worn.forEach((a,i)=>a&&this.wear(i,...a));this.show(this.many,this.shade)}
  isSeal(i){return!!(this.flying&&this.fits[i]?.seal&&!(i&&this.shade))}
@@ -194,7 +195,7 @@ export class Peloton{
  show(n,ghost=false){this.shade=ghost;this.many=n;if(!this.others)return;if(this.others.seal)for(const m of Object.values(this.others.seal))m.count=n*m.userData.per;for(const k in this.others.mesh){const m=this.others.mesh[k];m.count=n*m.userData.per;m.visible=n>0;m.material=!ghost?m.userData.own:m.userData.bends===undefined?this.ghost.bike:this.ghost.cloth[+m.userData.bends];m.castShadow=m.receiveShadow=!ghost;m.renderOrder=ghost?3:0}}
  // a rival who comes between the camera and the player turns see-through as a whole
  fade(cam,list,dt,lim){for(let i=0;i<5;i++){const r=list[i+1];if(!r)continue;const d=Math.hypot(cam.position.x-r.x,cam.position.y-r.y-1,cam.position.z-r.z),to=d<lim*(this.seen[i]<.5?1.12:1)?0:1;this.seen[i]+=(to-this.seen[i])*(1-Math.exp(-dt*11));visible(this.table,i+1).x=this.seen[i]}}
- firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','cap','face','leg','shoe'])if(this.me.mesh[k])this.me.mesh[k].visible=!on;if(this.me.seal)for(const k of['body','head','leg','foot'])this.me.seal[k].hide=on}
+ firstPerson(on){if(this.fp===on)return;this.fp=on;for(const k of['torso','head','cap','face','leg','shoe'])if(this.me.mesh[k])this.me.mesh[k].visible=!on;if(this.me.seal)for(const k of['body','head','leg','foot',...GIFT])this.me.seal[k].hide=on}
  dispose(){}
 }
 export const BIKE={RX,FX,AY,FLOOR,MID,HEAD,AX};

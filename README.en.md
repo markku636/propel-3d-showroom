@@ -73,7 +73,9 @@ There are three places, mountain, coast and city at night, each with a short cir
 
 Every route has a gold, a silver and a bronze time. After a ride you see how many seconds you were from the next one.
 
-The first time you finish a route you get its **stamp**. There are nine, one for each route. Press **Progress** to see which ones you have.
+The first time you finish a route you get its **stamp**. There are nine, one for each route. Press **Progress** to see which ones you have. With 3, 6 and 9 stamps the seal gets another hat: a straw hat, a flower wreath and a small crown. Put them on under **Change hat**.
+
+![The seal wearing a flower wreath, with the hats to choose from on the right](docs/img/en/hats.jpg)
 
 For your first ride, pick **Easy** and one lap, then press **Start**.
 

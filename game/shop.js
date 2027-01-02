@@ -1,8 +1,8 @@
 // The paint shop on the choosing screen: the production colours of Giant Taiwan's site, and own colours from the showroom's whole chart. Every pick shows on the bike at once and is kept per bike.
-import {tr} from './i18n.js?v=01021424';
-import {PAINTS,GROUPS,TYPES,chip} from '../paint.js?v=01021424';
-import {PRODS,BIKES} from './paint.js?v=01021424';
-import {START,read,write,safe,settle,blocked,slots,nameOf,inks} from './finish.js?v=01021424';
+import {tr} from './i18n.js?v=01021437';
+import {PAINTS,GROUPS,TYPES,chip} from '../paint.js?v=01021437';
+import {PRODS,BIKES} from './paint.js?v=01021437';
+import {START,read,write,safe,settle,blocked,slots,nameOf,inks} from './finish.js?v=01021437';
 const $=id=>document.getElementById(id),LABEL={main:tr('主色'),second:'',logo:tr('商標')};
 // a small round picture of a finish: one colour, a cut, or a fade
 function dot(code){const f=read(code);if(f.prod)return PRODS[f.prod][1];const[a,b]=inks(f);return f.type===1?chip(a):f.type===2?`linear-gradient(120deg,${a.c} 58%,${b.c} 58%)`:`linear-gradient(120deg,${a.c} 25%,${b.c} 85%)`}
