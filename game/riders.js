@@ -4,7 +4,7 @@ import {patch,ZONE,FACTORY} from './paint.js?v=01021240';
 import {MARKS,DRAWN} from './looks.js?v=12292400';
 import {read,colours,inks} from './finish.js?v=01021240';
 import {table,visible,wear,people,trim,capped,cloth as clothes,pose,still,TIME} from './human.js?v=01021240';
-import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01020640';
+import {seals,settle as seat,pose as flop,bends,hat,FIT} from './seal.js?v=01021312';
 import {BUNCH,GUESTS,FIRST,safe,frameOf,read as kitOf} from './kits.js?v=01021240';
 import {fetchModels} from './mesh.js?v=12311358';
 import {MeshoptDecoder as MD} from './vendor/libs/meshopt_decoder.js';

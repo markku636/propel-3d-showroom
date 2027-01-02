@@ -4,19 +4,19 @@ import * as THREE from 'three';
 import {TRACKS,Track,wrap} from './track.js?v=01021240';
 import * as Kind from './kind.js?v=01021240';
 import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021240';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021240';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021312';
 import {NIGHT} from './human.js?v=01021240';
 import {older,read as readKit} from './kits.js?v=01021240';
-import {Wardrobe} from './wardrobe.js?v=01021240';
-import {buildWorld} from './world.js?v=01021240';
+import {Wardrobe} from './wardrobe.js?v=01021312';
+import {buildWorld} from './world.js?v=01021312';
 import {BIKES} from './paint.js?v=01021240';
 import {pullJSON} from './mesh.js?v=12311358';
 import {safe,read,nameOf} from './finish.js?v=01021240';
 import {Shop} from './shop.js?v=01021240';
-import {Garage} from './garage.js?v=01021240';
+import {Garage} from './garage.js?v=01021312';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01021255';
-import {Street} from './street.js?v=01021240';
+import {Street} from './street.js?v=01021312';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
@@ -37,7 +37,7 @@ import {TiltCard} from './tiltcard.js?v=01021240';
 import {Card} from './card.js?v=01021240';
 import {NAME} from './name.js?v=01021240';
 import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021240';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021240';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021312';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -549,7 +549,7 @@ function ridersIn(){return(async()=>{const seal=readKit(wardrobe.code)?.seal;if(
   // what the player has chosen in the meantime counts, not what was chosen when this began
   peloton=garage.crew=p;if(p.kit!==wardrobe.code)p.suit(wardrobe.code);if(p.bike.prod!==pick.prod)await p.paint(pick.prod);rims();garage.rider(wardrobe.on||riding)})().catch(e=>{riders=null;throw e})}
 // the seal, for whoever chose it: fetched the first time somebody in the group is one, or quietly beforehand while a new player is still choosing. Until it can be drawn, its rider looks like everyone else; a ride does not begin before it is here (sealed)
-let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01012130',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
+let sealGot=null,sealPart=()=>{};const sealFile=()=>sealGot??=getJSON('./seal.json?v=01021312',k=>sealPart(k)).catch(e=>{sealGot=null;throw e});
 let flock=null,asked_=false;const sealIn=p=>flock??=(async()=>{const j=wait.begin(tr('正在請海豹過來'),{seen:()=>asked_});for(;;){let n=0;try{sealPart=k=>j.say('',.7*(n+=k)/SIZE.seal);const d=await sealFile();await unfold(d,turns());p.flock(d);const road=()=>warm(renderer,cam,p.seals,{env:world.env,fog:world.fog,lights:lightsOf(world.group)},targets(),{onto:q=>j.say('',.85+.15*q,false)});
    // in the garage it comes out as soon as it can stand there; the road is made ready for it behind the scenes
    if(mode==='garage')await studio(Object.values(p.me.seal),undefined,q=>j.say('',.7+.15*q,false));else if(world)await road();p.flying=true;garage?.near!==undefined&&wardrobe.on&&garage.look(garage.near);if(mode==='garage'&&world)await road();j.end();return}catch(e){console.error(e);await j.fail(tr('海豹沒有過來，看一下網路'))}}})();
