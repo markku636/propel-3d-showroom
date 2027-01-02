@@ -1,6 +1,6 @@
 // The first ride explains itself: one short line at a time, gone as soon as the rider has done it. What was learned is kept, so nobody reads it twice. No drawing in Lesson, so the tests can ride with it.
 // the keys, in the order in which a rider needs them: a row of them stands on the screen while the countdown runs, and the page before the ride lists all
-import {tr} from './i18n.js?v=01021224';
+import {tr} from './i18n.js?v=01021229';
 export const KEYS=[['↑',tr('踩踏')],['← →',tr('轉彎')],[tr('空白鍵'),tr('衝刺')],['↓',tr('煞車')],['C',tr('換視角')],['P',tr('暫停')]],MORE=[['B',tr('按住回頭看')],['R',tr('重新開始')]];
 export const keyRow=l=>l.map(([k,t])=>`<span>${k.split(' ').map(c=>`<kbd>${c}</kbd>`).join('')}${t}</span>`).join('');
 export const STEPS=['go','turn','draft','sprint','drink','brake'];
@@ -40,5 +40,5 @@ export class Lesson{
   const doing={go:p.v>4,turn:Math.abs(p.steer)>.18,draft:p.draft>.4,sprint:p.sprint>.5,brake:!!inp.brake,drink:p.power-this.had>.15}[k];if(doing)this.held+=dt;if(k==='drink')this.had=Math.min(this.had,p.power);
   // reading counts for the lines that have nothing to press
   if(k==='go'&&(this.way==='touch'||this.way==='tilt')?this.t>1.6:this.held>={go:.4,turn:.6,draft:1,sprint:.9,brake:.25,drink:0}[k]&&this.held>0){this.done.add(k);if(k==='go')this.step='';else this.good=1.1;this.onlearn?.();return}
-  if(this.t>{go:9,turn:9,draft:11,sprint:8,brake:3,drink:7}[k]){this.tries[k]=(this.tries[k]||0)+1;this.step='';this.rest=1.5}}
+  if(this.t>{go:9,turn:this.way==='touch'||this.way==='tilt'?4:9,draft:11,sprint:8,brake:3,drink:7}[k]){this.tries[k]=(this.tries[k]||0)+1;this.step='';this.rest=1.5}}
 }

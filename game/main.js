@@ -1,43 +1,43 @@
 // The game itself: menu, keys and touch, camera, display, and the loop that ties the race rules to the picture.
-import {tr,later,LANG,page,rideName} from './i18n.js?v=01021224';
+import {tr,later,LANG,page,rideName} from './i18n.js?v=01021229';
 import * as THREE from 'three';
-import {TRACKS,Track,wrap} from './track.js?v=01021224';
-import * as Kind from './kind.js?v=01021224';
-import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021224';
-import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021224';
-import {NIGHT} from './human.js?v=01021224';
-import {older,read as readKit} from './kits.js?v=01021224';
-import {Wardrobe} from './wardrobe.js?v=01021224';
-import {buildWorld} from './world.js?v=01021224';
-import {BIKES} from './paint.js?v=01021224';
+import {TRACKS,Track,wrap} from './track.js?v=01021229';
+import * as Kind from './kind.js?v=01021229';
+import {Race,LEVELS,tell,prizes,close,saved} from './physics.js?v=01021229';
+import {Peloton,Models,rivals,open as unfold} from './riders.js?v=01021229';
+import {NIGHT} from './human.js?v=01021229';
+import {older,read as readKit} from './kits.js?v=01021229';
+import {Wardrobe} from './wardrobe.js?v=01021229';
+import {buildWorld} from './world.js?v=01021229';
+import {BIKES} from './paint.js?v=01021229';
 import {pullJSON} from './mesh.js?v=12311358';
-import {safe,read,nameOf} from './finish.js?v=01021224';
-import {Shop} from './shop.js?v=01021224';
-import {Garage} from './garage.js?v=01021224';
+import {safe,read,nameOf} from './finish.js?v=01021229';
+import {Shop} from './shop.js?v=01021229';
+import {Garage} from './garage.js?v=01021229';
 import {Sound} from './audio.js?v=01020640';
 import {Extras} from './fx.js?v=01020640';
-import {Street} from './street.js?v=01021224';
+import {Street} from './street.js?v=01021229';
 import {BANANA} from './hazards.js?v=01020640';
 import {Post} from './post.js?v=12311358';
 import {Tape} from './tape.js?v=12301900';
 import * as Dare from './dare.js?v=12311158';
 import {Podium} from './podium.js?v=01020640';
 import {Replay} from './replay.js?v=12290900';
-import {Trainer,SLOTS} from './trainer.js?v=01021224';
-import * as Ride from './ride.js?v=01021224';
-import {Fitting,mount,changed,stockMark} from './parts.js?v=01021224';
-import * as Goals from './goals.js?v=01021224';
-import {Coach} from './coach.js?v=01021224';
-import * as Progress from './progress.js?v=01021224';
-import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021224';
-import {Lobby} from './lobby.js?v=01021224';
+import {Trainer,SLOTS} from './trainer.js?v=01021229';
+import * as Ride from './ride.js?v=01021229';
+import {Fitting,mount,changed,stockMark} from './parts.js?v=01021229';
+import * as Goals from './goals.js?v=01021229';
+import {Coach} from './coach.js?v=01021229';
+import * as Progress from './progress.js?v=01021229';
+import {Room,cleanName,cleanCode,NOBODY} from './net.js?v=01021229';
+import {Lobby} from './lobby.js?v=01021229';
 import {qr,qrPath} from './qr.js?v=12311112';
-import {Tilt} from './tilt.js?v=01021224';
-import {TiltCard} from './tiltcard.js?v=01021224';
-import {Card} from './card.js?v=01021224';
-import {NAME} from './name.js?v=01021224';
-import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021224';
-import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021224';
+import {Tilt} from './tilt.js?v=01021229';
+import {TiltCard} from './tiltcard.js?v=01021229';
+import {Card} from './card.js?v=01021229';
+import {NAME} from './name.js?v=01021229';
+import {Lesson,STEPS,KEYS,MORE,keyRow} from './lesson.js?v=01021229';
+import {Wait,warm,count,turns,pause as rest_,SIZE,bytes} from './wait.js?v=01021229';
 const $=id=>document.getElementById(id),store={get(k,d){try{return JSON.parse(localStorage.getItem('ride-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{}}};
 page();
 // what someone else wears: the newer form if this page can read it
@@ -124,7 +124,7 @@ const hintNow=()=>hinting&&keysOn&&mode==='race'&&(race.phase==='grid'||race.pha
 // one button on a phone says how it is steered and changes it, and under tilt the two arrows go away. Not with real watts, where the bike follows the road by itself
 let steered='';function steerShow(){const s=tilt.state,gone=!touch||s==='never'||pedals(),on=s==='on'||s==='wait',k=gone?'-':s;if(k===steered)return;steered=k;const b=$('steer');b.hidden=gone;b.classList.toggle('tilts',on);b.style.opacity=s==='wait'?.6:1;put('steer-t',on?tr('體感'):tr('按鍵'));b.setAttribute('aria-label',on?tr('現在是體感，按一下換成按鍵'):tr('現在是按鍵，按一下換成體感'));$('pad').classList.toggle('leans',!gone&&s==='on');held.clear();turn();lesson.way=wayOf()}
 $('steer').onclick=()=>{store.set('steer-asked',true);tilt.swap();steerShow()};
-const steerLine=()=>!touch||mode!=='race'||pedals()||tilt.state==='never'||race.phase!=='grid'&&race.phase!=='count'?'':tilt.state==='on'||tilt.state==='wait'?tr('左右傾斜手機就能轉彎。按左下的「體感」可以換成按鍵'):tr('按左右兩顆鈕轉彎。按左下的「按鍵」可以換成體感');
+const steerLine=()=>!touch||mode!=='race'||pedals()||tilt.state==='never'||race.phase!=='grid'&&race.phase!=='count'?'':tilt.state==='on'||tilt.state==='wait'?tr('左右傾斜手機轉彎。左下角可以換成按鍵'):tr('按左右兩顆鈕轉彎。左下角可以換成體感');
 function teach(){steerShow();const way=steerLine(),hint=hintNow();if($('hint').hidden===hint)$('hint').hidden=!hint;if(hint)for(const[e,k]of capList)e.classList.toggle('on',!!key[k]);const t=way||(mode==='race'&&!(hint&&lesson.step==='go')?lesson.text:''),c=t&&!way?lesson.cue.join():'';$('tip').hidden=!t;if(t)put('tip',t);$('tip').classList.toggle('done',!way&&lesson.good>0);if(c!==cued){cued=c;for(const b of $('pad').children)b.classList.toggle('cue',c.split(',').includes(b.id))}}
 // own parts count when nobody else is measured against them: not in a room, not in the challenge of the day, not in a friend's challenge
 const fitted=()=>!duel&&!room.in&&!daily()&&!dared()&&changed(fitting.now)>0;
