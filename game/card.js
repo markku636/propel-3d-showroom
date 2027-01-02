@@ -8,6 +8,12 @@ export function lines(f,show={}){const out=[];if(f.best)out.push(['最快單圈'
  if(show.watts&&f.watts)out.push(['平均功率',f.watts+' W']);if(show.pulse&&f.pulse)out.push(['平均心率',f.pulse+' bpm']);return out}
 export const fileName=d=>`ride-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.jpg`;
 const dateText=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+// where a post can be written, and the address that opens that window with the link to the game already in it. Only X takes words as well; the others read the picture and the title from the page behind the link. None of them lets a page put a picture in, so the rider pastes it
+export const POSTS={facebook:{name:'Facebook',to:u=>'https://www.facebook.com/sharer/sharer.php?u='+u},x:{name:'X',to:(u,t)=>`https://x.com/intent/post?text=${t}&url=${u}`},linkedin:{name:'LinkedIn',to:u=>'https://www.linkedin.com/sharing/share-offsite/?url='+u}};
+export const postLink=(site,url,text='')=>POSTS[site].to(encodeURIComponent(url),encodeURIComponent(text));
+export const words=f=>`我在${NAME}騎了${f.where}，${f.time}，${f.title}。`;
+// what to do next, once the window for the post is open
+export const nextStep=(site,copied,mac,touch=false)=>{const n=POSTS[site].name;return copied?`圖片已複製。在 ${n} 的貼文框${touch?'長按，選「貼上」':`按 ${mac?'⌘V':'Ctrl+V'} 貼上`}。貼不上的話，先${touch?'儲存':'下載'}圖片，再到 ${n} 上傳。`:`這個瀏覽器沒辦法幫你複製圖片。先${touch?'長按上面的圖儲存':'按「下載圖片」'}，再到 ${n} 的貼文上傳。`};
 // cuts a text that is too long for its place
 export function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 export function draw(cv,photo,f,show,size){const{w,h}=size,x=cv.getContext('2d'),M=72;cv.width=w;cv.height=h;
@@ -35,20 +41,25 @@ export class Card{
   $('s-size').innerHTML=Object.entries(SIZES).map(([k,s])=>`<button type="button" data-v="${k}">${s.name}</button>`).join('');$('s-size').onclick=e=>{const v=e.target.dataset?.v;if(v){this.size=v;this.make()}};
   $('s-shot').onclick=()=>{this.shot++;this.make()};for(const k of['watts','pulse'])$('s-'+k).onchange=e=>{this.show[k]=e.target.checked;this.make()};
   $('s-name').onchange=()=>{this.on.name($('s-name').value);$('s-name').value=this.on.name();this.make()};
-  $('s-go').onclick=()=>this.send();$('s-copy').onclick=()=>this.copy();$('s-dare').onclick=()=>{$('card').close();this.on.dare()};$('s-close').onclick=()=>$('card').close()}
+  $('s-go').onclick=()=>this.send();$('s-copy').onclick=()=>this.copy();$('s-to').innerHTML=Object.entries(POSTS).map(([k,o])=>`<button type="button" class="text" data-v="${k}">${o.name}</button>`).join('');$('s-to').onclick=e=>{const v=e.target.dataset?.v;if(v)this.post(v)};$('s-dare').onclick=()=>{$('card').close();this.on.dare()};$('s-close').onclick=()=>$('card').close()}
  async open(){const f=this.on.facts();this.shot=0;$('s-name').value=this.on.name();$('s-watts').checked=this.show.watts=false;$('s-pulse').checked=this.show.pulse=false;$('s-wr').hidden=!f.watts;$('s-pr').hidden=!f.pulse;$('s-dr').hidden=!this.on.canDare();$('card').showModal();await this.make()}
- async make(){const run=this.run=(this.run||0)+1,s=SIZES[this.size],f={...this.on.facts(),name:this.on.name()};this.file=null;for(const b of $('s-size').children)b.setAttribute('aria-pressed',b.dataset.v===this.size);$('s-go').disabled=$('s-copy').disabled=true;this.words();const busy=this.on.wait?.('正在拍照');try{await this.shoot(run,s,f)}finally{busy?.end()}}
+ async make(){const run=this.run=(this.run||0)+1,s=SIZES[this.size],f={...this.on.facts(),name:this.on.name()};this.file=this.png=null;$('s-open').hidden=true;for(const b of $('s-to').children)b.disabled=true;for(const b of $('s-size').children)b.setAttribute('aria-pressed',b.dataset.v===this.size);$('s-go').disabled=$('s-copy').disabled=true;this.words();const busy=this.on.wait?.('正在拍照');try{await this.shoot(run,s,f)}finally{busy?.end()}}
  async shoot(run,s,f){
   // let the dialog show itself before the browser is busy
   await new Promise(r=>setTimeout(r,30));await Promise.race([Promise.all([200,300,400].map(w=>document.fonts?.load(`${w} 40px "Noto Sans TC"`,f.title+f.where+f.bike+(f.name||'')+NAME+'設計討論用雛形非官方產品最快單圈平均時速功率心率達標時間一起騎').catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);if(run!==this.run)return;
   const cv=this.cv??=document.createElement('canvas');draw(cv,this.on.photo(s.w,s.h,this.shot),f,this.show,s);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(run!==this.run||!blob)return;
-  this.blob=blob;this.file=new File([blob],fileName(f.date),{type:'image/jpeg'});
+  this.blob=blob;this.png=new Promise(r=>cv.toBlob(r,'image/png'));this.file=new File([blob],fileName(f.date),{type:'image/jpeg'});
   // a data address, so that pressing on the picture can save it in browsers inside other apps too
-  const url=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(blob)});if(run!==this.run)return;const i=$('s-pic');i.width=s.w;i.height=s.h;i.src=url;i.alt=`成績圖：${f.title}，${f.where}，${f.time}`;$('s-go').disabled=$('s-copy').disabled=false}
- words(t){put('s-go',this.can?'分享圖片':this.apple||matchMedia('(pointer:coarse)').matches?'儲存圖片':'下載圖片');$('s-copy').hidden=this.can||!(navigator.clipboard?.write&&window.ClipboardItem);put('s-copy','複製圖片');
-  put('s-tip',t||(this.can?this.apple?'按「分享圖片」後選 LINE 或 Instagram。要存到照片，選「儲存影像」。':'按「分享圖片」後選 LINE、Instagram 或相簿。':matchMedia('(pointer:coarse)').matches?'這個瀏覽器不能直接傳圖片。長按上面的圖就能儲存，再到 LINE 或 Instagram 貼上。':'下載後就能傳到 LINE 或 Instagram，也可以直接複製再貼上。'))}
+  const url=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(blob)});if(run!==this.run)return;const i=$('s-pic');i.width=s.w;i.height=s.h;i.src=url;i.alt=`成績圖：${f.title}，${f.where}，${f.time}`;$('s-go').disabled=$('s-copy').disabled=false;for(const b of $('s-to').children)b.disabled=false}
+ words(t){const touch=this.apple||matchMedia('(pointer:coarse)').matches;$('s-tr').hidden=this.can;put('s-go',this.can?'分享圖片':this.apple||matchMedia('(pointer:coarse)').matches?'儲存圖片':'下載圖片');$('s-copy').hidden=this.can||!(navigator.clipboard?.write&&window.ClipboardItem);put('s-copy','複製圖片');
+  put('s-tip',t||(this.can?`按「分享圖片」，手機會列出能收圖片的 App，選一個就會帶著圖片打開。要存到相簿${this.apple?'，選「儲存影像」':'也在那裡選'}。`:touch?'這個瀏覽器不能直接傳圖片。先長按上面的圖儲存，再到貼文裡上傳。':'選一個網站，會打開貼文視窗，放好遊戲連結，圖片也會先幫你複製，貼上就好。'))}
+ // copy the picture first and open the window after: a page may only copy while it is the one in front
+ post(site){const url=postLink(site,location.origin+location.pathname,words(this.on.facts())),touch=this.apple||matchMedia('(pointer:coarse)').matches,mac=/Mac|iPhone|iPad/.test(navigator.userAgent);$('s-open').hidden=true;let done=false;
+  const open=copied=>{if(done)return;done=true;const w=window.open(url,'_blank',touch?'':'popup,width=680,height=760');if(w)try{w.opener=null}catch{}else{const a=$('s-open');a.href=url;a.textContent=`打開 ${POSTS[site].name}`;a.hidden=false}put('s-tip',(w?'':'瀏覽器擋住了新視窗，按下面的連結打開。')+nextStep(site,copied,mac,touch))};
+  if(!this.png||!navigator.clipboard?.write||!window.ClipboardItem)return open(false);
+  try{navigator.clipboard.write([new ClipboardItem({'image/png':this.png})]).then(()=>open(true),()=>open(false));setTimeout(()=>open(false),1500)}catch{open(false)}}
  // the file is ready before the press: a browser only lets a page share while the press is still fresh
- async send(){const f=this.file;if(!f)return;if(this.can)try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;this.can=false;this.words('傳不出去。長按上面的圖就能儲存，再到 LINE 或 Instagram 貼上。');return}
+ async send(){const f=this.file;if(!f)return;if(this.can)try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;this.can=false;this.words('傳不出去。長按上面的圖就能儲存，再到你要的 App 上傳。');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);put('s-tip',this.apple||matchMedia('(pointer:coarse)').matches?'沒有看到檔案的話，長按上面的圖也能儲存。':'已下載。')}
- async copy(){try{const c=document.createElement('canvas');c.width=this.cv.width;c.height=this.cv.height;c.getContext('2d').drawImage(this.cv,0,0);await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>c.toBlob(r,'image/png'))})]);put('s-copy','已複製')}catch{put('s-copy','複製不了，請用下載')}setTimeout(()=>put('s-copy','複製圖片'),2200)}
+ async copy(){try{await navigator.clipboard.write([new ClipboardItem({'image/png':this.png})]);put('s-copy','已複製')}catch{put('s-copy','複製不了，請用下載')}setTimeout(()=>put('s-copy','複製圖片'),2200)}
 }
